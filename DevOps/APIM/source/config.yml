@@ -1,0 +1,33 @@
+version: 0.0.1
+apimServiceName: ut-apim
+apis:
+  - name: mscbm
+    openApiSpec: https://dev-aks.unitedtractors.com:32262/swagger/v1/swagger.json
+    policy: D:\Development\CBM\Postgre Migration\Backend\MsCBM\DevOps\APIM\mscbm\policies\Backend-Policy.xml
+    suffix: cbm/mscbm
+    subscriptionRequired: true
+    isCurrent: true
+    protocols: https
+    revision: 1
+    revisionDescription: MSCBM first revision
+    products: CBM
+backends:
+    - title: CBM-MSCBM
+      description: CBM-MSCBM
+      url: https://dev-aks.unitedtractors.com:32262
+      protocol: http
+      tls:
+        validateCertificateChain: false
+        validateCertificateName: false
+products:
+    - name: CBM
+      displayName: CBM
+      description: Condition-Based Maintenance
+      terms: some terms
+      subscriptionRequired: true
+      approvalRequired: false
+      state: published
+outputLocation:  D:\Development\APIM\result
+linked: true
+linkedTemplatesBaseUrl : https://utseacstapinpsta.blob.core.windows.net/cbm/mscbm
+linkedTemplatesUrlQueryString : query

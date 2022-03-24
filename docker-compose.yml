@@ -1,0 +1,12 @@
+version: '3.4'
+
+services:
+  mscbm:
+    image: mscbm
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_URLS: "http://*:8080"
+    build:
+      context: .
+      dockerfile: Dockerfile

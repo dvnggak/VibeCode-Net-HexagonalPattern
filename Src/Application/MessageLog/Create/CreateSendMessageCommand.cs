@@ -1,0 +1,56 @@
+﻿using System.Threading;
+using System.Threading.Tasks;
+using MediatR;
+using Microsoft.Extensions.Logging;
+using MsCbm.Application.Common.Interfaces;
+using MsCbm.Domain.Entities;
+
+namespace MsCbm.Application.MessageLog.Create;
+
+/// <summary>
+/// CreateSendMessageCommand
+/// </summary>
+public class CreateSendMessageCommand : IRequest<Unit>
+{
+#pragma warning disable
+    public KafkaMessage Message { get; set; }
+#pragma warning restore
+
+    /// <summary>
+    /// Handling CreateSendMessageCommand
+    /// </summary>
+    public class CreateSendMessageCommandHandler : IRequestHandler<CreateSendMessageCommand, Unit>
+    {
+        private readonly IApplicationDbContext _context;
+        private readonly ILogger _logger;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CreateSendMessageCommandHandler"/> class.
+        /// </summary>
+        /// <param name="context">Set context to perform CRUD into Database</param>
+        /// <param name="logger">Set logger to perform logging</param>
+        public CreateSendMessageCommandHandler(IApplicationDbContext context, ILogger<CreateSendMessageCommandHandler> logger)
+        {
+            _context = context;
+            _logger = logger;
+        }
+
+        /// <summary>
+        /// Handle Create Send Message Command
+        /// </summary>
+        /// <param name="request">
+        /// The encapsulated request body
+        /// </param>
+        /// <param name="cancellationToken">
+        /// The cancellation token to perform cancel the operation
+        /// </param>
+        /// <returns></returns>
+        public async Task<Unit> Handle(CreateSendMessageCommand request, CancellationToken cancellationToken)
+        {
+            _context.KafkaMessage.Add(request.Message);
+            await _context.SaveChangesAsync(cancellationToken);
+            _logger.LogDebug("Save send message success");
+            return Unit.Value;
+        }
+    }
+}

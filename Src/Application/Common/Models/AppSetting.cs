@@ -1,0 +1,700 @@
+// ------------------------------------------------------------------------------------
+// AppSetting.cs  2021
+// Copyright Ahmad Ilman Fadilah. All rights reserved.
+// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+
+using System.Collections.Generic;
+
+namespace MsCbm.Application.Common.Models;
+
+/// <summary>
+/// AppSetting
+/// </summary>
+public record AppSetting
+{
+    /// <summary>
+    /// Gets or sets app
+    /// </summary>
+    /// <returns></returns>
+    public App App { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether isEnableAuth
+    /// </summary>
+    /// <value></value>
+    public bool IsEnableAuth { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether isEnableDetailError
+    /// </summary>
+    /// <value></value>
+    public bool IsEnableDetailError { get; set; }
+
+    /// <summary>
+    /// Gets or sets requestPerformanceInMs
+    /// </summary>
+    /// <value></value>
+    public int RequestPerformanceInMs { get; set; } = 60000;
+
+    /// <summary>
+    /// Gets or sets corsOrigin
+    /// </summary>
+    /// <value></value>
+    public string CorsOrigin { get; set; } = "https://*.unitedtractors.com";
+
+    /// <summary>
+    /// Gets or sets kestrel
+    /// </summary>
+    /// <returns></returns>
+    public Kestrel Kestrel { get; set; }
+
+    /// <summary>
+    /// Gets or sets connectionStrings
+    /// </summary>
+    /// <returns></returns>
+    public ConnectionStrings ConnectionStrings { get; set; }
+
+    /// <summary>
+    /// Gets or sets databaseSettings
+    /// </summary>
+    /// <returns></returns>
+    public DatabaseSettings DatabaseSettings { get; set; }
+
+    /// <summary>
+    /// Gets or sets messaging
+    /// </summary>
+    /// <returns></returns>
+    public Messaging Messaging { get; set; }
+
+    /// <summary>
+    /// Gets or sets redisServer
+    /// </summary>
+    /// <returns></returns>
+    public RedisServer RedisServer { get; set; }
+
+    /// <summary>
+    /// Gets or sets authorizationServer
+    /// </summary>
+    /// <returns></returns>
+    public AuthorizationServer AuthorizationServer { get; set; }
+
+    /// <summary>
+    /// Gets or sets backgroundJob
+    /// </summary>
+    /// <returns></returns>
+    public BackgroundJob BackgroundJob { get; set; }
+
+    /// <summary>
+    /// Gets or sets dataLifetime
+    /// </summary>
+    /// <returns></returns>
+    public DataLifetime DataLifetime { get; set; }
+
+    /// <summary>
+    /// Gets or sets bot
+    /// </summary>
+    /// <returns></returns>
+    public Bot Bot { get; set; }
+
+    /// <summary>
+    /// Gets or sets serverApi
+    /// </summary>
+    /// <returns></returns>
+    public ServerApi ServerApi { get; set; }
+}
+
+/// <summary>
+/// App
+/// </summary>
+public record App
+{
+    /// <summary>
+    /// Gets or sets title
+    /// </summary>
+    /// <value></value>
+    public string Title { get; set; } = "MsCbm API";
+
+    /// <summary>
+    /// Gets or sets description
+    /// </summary>
+    /// <value></value>
+    public string Description { get; set; } = "CBM (Condition Based Maintenance)";
+
+    /// <summary>
+    /// Gets or sets version
+    /// </summary>
+    /// <value></value>
+    public string Version { get; set; } = "2.0.0";
+
+    /// <summary>
+    /// Gets or sets urlWeb
+    /// </summary>
+    public string UrlWeb { get; set; } = "https://app-dev.unitedtractors.com/portalsvc/cbm";
+
+    /// <summary>
+    /// Gets or sets appContact
+    /// </summary>
+    /// <value></value>
+    public AppContact AppContact { get; set; }
+
+    /// <summary>
+    /// Gets or sets namespace
+    /// </summary>
+    /// <value></value>
+    public string Namespace { get; set; } = "MsCbm";
+}
+
+/// <summary>
+/// AppContact
+/// </summary>
+public record AppContact
+{
+    /// <summary>
+    /// Gets or sets company
+    /// </summary>
+    /// <value></value>
+    public string Company { get; set; } = "PT United Tractors Tbk";
+
+    /// <summary>
+    /// Gets or sets email
+    /// </summary>
+    /// <value></value>
+    public string Email { get; set; } = "helpdesk.service@unitedtractors.com";
+
+    /// <summary>
+    /// Gets or sets uri
+    /// </summary>
+    /// <value></value>
+    public string Uri { get; set; } = "https://www.unitedtractors.com";
+}
+
+/// <summary>
+/// Kestrel
+/// </summary>
+public record Kestrel
+{
+    /// <summary>
+    /// Gets or sets keepAliveTimeoutInM
+    /// </summary>
+    /// <value></value>
+    public int KeepAliveTimeoutInM { get; set; } = 2;
+
+    /// <summary>
+    /// Gets or sets minRequestBodyDataRate
+    /// </summary>
+    /// <value></value>
+    public MinRequestBodyDataRate MinRequestBodyDataRate { get; set; }
+
+    /// <summary>
+    /// Gets or sets minResponseDataRate
+    /// </summary>
+    /// <value></value>
+    public MinResponseDataRate MinResponseDataRate { get; set; }
+}
+
+/// <summary>
+/// MinRequestBodyDataRate
+/// </summary>
+public record MinRequestBodyDataRate
+{
+    /// <summary>
+    /// Gets or sets bytesPerSecond
+    /// </summary>
+    /// <value></value>
+    public double BytesPerSecond { get; set; } = 100;
+
+    /// <summary>
+    /// Gets or sets gracePeriod
+    /// </summary>
+    /// <value></value>
+    public int GracePeriod { get; set; } = 10;
+}
+
+/// <summary>
+/// MinResponseDataRate
+/// </summary>
+public record MinResponseDataRate
+{
+    /// <summary>
+    /// Gets or sets bytesPerSecond
+    /// </summary>
+    /// <value></value>
+    public double BytesPerSecond { get; set; } = 100;
+
+    /// <summary>
+    /// Gets or sets gracePeriod
+    /// </summary>
+    /// <value></value>
+    public int GracePeriod { get; set; } = 10;
+}
+
+/// <summary>
+/// ConnectionStrings
+/// </summary>
+public record ConnectionStrings
+{
+    /// <summary>
+    /// Gets or sets defaultConnection
+    /// </summary>
+    /// <value></value>
+    public string DefaultConnection { get; set; } = "MsCbm.db";
+}
+
+/// <summary>
+/// DatabaseSettings
+/// </summary>
+public record DatabaseSettings
+{
+    /// <summary>
+    /// Gets or sets maxRetryDelay
+    /// </summary>
+    /// <value></value>
+    public int MaxRetryDelay { get; set; } = 5;
+
+    /// <summary>
+    /// Gets or sets maxRetryCount
+    /// </summary>
+    /// <value></value>
+    public int MaxRetryCount { get; set; } = 100;
+
+    /// <summary>
+    /// Gets or sets commandTimeout
+    /// </summary>
+    /// <value></value>
+    public int CommandTimeout { get; set; } = 60;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether migrations
+    /// </summary>
+    /// <value></value>
+    public bool Migrations { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether seedData
+    /// </summary>
+    /// <value></value>
+    public bool SeedData { get; set; }
+}
+
+/// <summary>
+/// Messaging
+/// </summary>
+public record Messaging
+{
+    /// <summary>
+    /// Gets or sets azure
+    /// </summary>
+    /// <value></value>
+    public List<AzureEventHub> AzureEventHub { get; set; }
+
+    /// <summary>
+    /// Gets or sets configuration
+    /// </summary>
+    /// <value></value>
+    public Configuration Configuration { get; set; }
+}
+
+/// <summary>
+/// Azure
+/// </summary>
+public record AzureEventHub
+{
+    /// <summary>
+    /// Gets or sets name
+    /// </summary>
+    /// <value></value>
+    public string Name { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets connectionString
+    /// </summary>
+    /// <value></value>
+    public string ConnectionString { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets storageAccount
+    /// </summary>
+    /// <value></value>
+    public string StorageAccount { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets blobContainerName
+    /// </summary>
+    /// <value></value>
+    public string BlobContainerName { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets topics
+    /// </summary>
+    /// <value></value>
+    public List<Topics> Topics { get; set; }
+}
+
+/// <summary>
+/// Topics
+/// </summary>
+public record Topics
+{
+    /// <summary>
+    /// Gets or sets name
+    /// </summary>
+    public string Name { get; set; }
+
+    /// <summary>
+    /// Gets or sets groupName
+    /// </summary>
+    public string GroupName { get; set; }
+
+    /// <summary>
+    /// Gets or sets value
+    /// </summary>
+    public string Value { get; set; }
+}
+
+/// <summary>
+/// Configuration
+/// </summary>
+public record Configuration
+{
+    /// <summary>
+    /// Gets or sets a value indicating whether saveToDb For Debug Message
+    /// </summary>
+    public bool SaveToDb { get; set; }
+
+    /// <summary>
+    /// Gets or sets max data
+    /// </summary>
+    public int MaxData { get; set; } = Constants.MaxData;
+
+    /// <summary>
+    /// Gets or sets message To Process
+    /// </summary>
+    public int MessageToProcess { get; set; } = 25;
+
+    /// <summary>
+    /// Gets or sets process delay
+    /// </summary>
+    public int ProcessDelay { get; set; } = 30;
+}
+
+/// <summary>
+/// RedisServer
+/// </summary>
+public record RedisServer
+{
+    /// <summary>
+    /// Gets or sets server
+    /// </summary>
+    /// <value></value>
+    public string Server { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets instanceName
+    /// </summary>
+    /// <value></value>
+    public string InstanceName { get; set; } = "redis";
+
+    /// <summary>
+    /// Gets or sets databaseNumber
+    /// </summary>
+    public int DatabaseNumber { get; set; }
+
+    /// <summary>
+    /// Gets or sets defaultExpiryInDays
+    /// </summary>
+    /// <value></value>
+    public int DefaultExpiryInDays { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets requestExpiryInMinutes
+    /// </summary>
+    /// <value></value>
+    public int RequestExpiryInMinutes { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets messageExpiryInDays
+    /// </summary>
+    /// <value></value>
+    public int MessageExpiryInDays { get; set; } = 180;
+
+    /// <summary>
+    /// Gets or sets policy
+    /// </summary>
+    /// <value></value>
+    public List<Policy> Policy { get; set; }
+}
+
+/// <summary>
+/// Policy
+/// </summary>
+public record Policy
+{
+    /// <summary>
+    /// Gets or sets name
+    /// </summary>
+    /// <value></value>
+    public string Name { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets a value indicating whether isCheck
+    /// </summary>
+    /// <value></value>
+    public bool IsCheck { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether isCache
+    /// </summary>
+    /// <value></value>
+    public bool IsCache { get; set; }
+}
+
+/// <summary>
+/// AuthorizationServer
+/// </summary>
+public record AuthorizationServer
+{
+    /// <summary>
+    /// Gets or sets aPIConnect
+    /// </summary>
+    /// <value></value>
+    public string Gateway { get; set; } = "https://apigateway-dev.unitedtractors.com/ucp/user-management";
+
+    /// <summary>
+    /// Gets or sets address
+    /// </summary>
+    /// <value></value>
+    public string Address { get; set; } = "https://dev-aks.unitedtractors.com:31863";
+
+    /// <summary>
+    /// Gets or sets whiteListPathSegment
+    /// </summary>
+    /// <value></value>
+    public string WhiteListPathSegment { get; set; } = "/swagger,/health";
+
+    /// <summary>
+    /// Gets or sets header
+    /// </summary>
+    public string Header { get; set; } = "Ocp-Apim-Subscription-Key";
+
+    /// <summary>
+    /// Gets or sets secret
+    /// </summary>
+    /// <value></value>
+    public string Secret { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets service
+    /// </summary>
+    /// <value></value>
+    public string Service { get; set; } = "mscbm";
+
+    /// <summary>
+    /// Gets or sets policy
+    /// </summary>
+    /// <value></value>
+    public List<Policy> Policy { get; set; }
+}
+
+/// <summary>
+/// BackgroundJob
+/// </summary>
+public record BackgroundJob
+{
+    /// <summary>
+    /// Gets or sets a value indicating whether isEnable
+    /// </summary>
+    public bool IsEnable { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets HostName
+    /// </summary>
+    public string HostName { get; set; } = "local";
+
+    /// <summary>
+    /// Gets or sets DefaultMaxRunTime
+    /// </summary>
+    public int DefaultMaxRunTime { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether usePersistentStore
+    /// </summary>
+    public bool UsePersistentStore { get; set; }
+
+    /// <summary>
+    /// Gets or sets persistentStore
+    /// </summary>
+    public PersistentStore PersistentStore { get; set; }
+
+    /// <summary>
+    /// Gets or sets jobs
+    /// </summary>
+    public List<Job> Jobs { get; set; }
+}
+
+/// <summary>
+/// PersistentStore
+/// </summary>
+public record PersistentStore
+{
+    /// <summary>
+    /// Gets or sets connectionString
+    /// </summary>
+    public string ConnectionString { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets a value indicating whether UseCluster
+    /// </summary>
+    public bool UseCluster { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether ignoreDuplicates
+    /// </summary>
+    public bool IgnoreDuplicates { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether overWriteExistingData
+    /// </summary>
+    public bool OverWriteExistingData { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets maxConcurrency
+    /// </summary>
+    public int MaxConcurrency { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets retryInterval
+    /// </summary>
+    public int RetryInterval { get; set; } = 15;
+
+    /// <summary>
+    /// Gets or sets checkInInterval
+    /// </summary>
+    public int CheckInInterval { get; set; } = 15000;
+
+    /// <summary>
+    /// Gets or sets checkInMisfireThreshold
+    /// </summary>
+    public int CheckInMisfireThreshold { get; set; } = 15000;
+
+    /// <summary>
+    /// Gets or sets misfireThreshold
+    /// </summary>
+    public int MisfireThreshold { get; set; } = 15000;
+
+    /// <summary>
+    /// Gets or sets tablePrefix
+    /// </summary>
+    public string TablePrefix { get; set; } = "QRTZ_";
+}
+
+/// <summary>
+/// Job
+/// </summary>
+public record Job
+{
+    /// <summary>
+    /// Gets or sets name
+    /// </summary>
+    public string Name { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets a value indicating whether isParallel
+    /// </summary>
+    public bool IsParallel { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether isEnable
+    /// </summary>
+    public bool IsEnable { get; set; }
+
+    /// <summary>
+    /// Gets or sets schedule
+    /// </summary>
+    public string Schedule { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets a value indicating whether ignoreMisfire
+    /// </summary>
+    public bool IgnoreMisfire { get; set; }
+
+    /// <summary>
+    /// Gets or sets description
+    /// </summary>
+    public string Description { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets parameters
+    /// </summary>
+    public List<object> Parameters { get; set; }
+}
+
+/// <summary>
+/// DataLifetime
+/// </summary>
+public record DataLifetime
+{
+    /// <summary>
+    /// Gets or sets changelog
+    /// </summary>
+    /// <value></value>
+    public int Changelog { get; set; } = 180;
+}
+
+/// <summary>
+/// Bot
+/// </summary>
+public record Bot
+{
+    /// <summary>
+    /// Gets or sets a value indicating whether isEnable
+    /// </summary>
+    /// <value></value>
+    public bool IsEnable { get; set; }
+
+    /// <summary>
+    /// Gets or sets serviceName
+    /// </summary>
+    /// <value></value>
+    public string ServiceName { get; set; } = "CBM - MsCbm";
+
+    /// <summary>
+    /// Gets or sets serviceDomain
+    /// </summary>
+    /// <value></value>
+    public string ServiceDomain { get; set; } = "mscbm.dev-aks.unitedtractors.com";
+
+    /// <summary>
+    /// Gets or sets address
+    /// </summary>
+    /// <value></value>
+    public string Address { get; set; } = "https://apigateway-dev.unitedtractors.com/dad/msteam";
+
+    /// <summary>
+    /// Gets or sets header
+    /// </summary>
+    public string Header { get; set; } = "Ocp-Apim-Subscription-Key";
+
+    /// <summary>
+    /// Gets or sets secret
+    /// </summary>
+    /// <value></value>
+    public string Secret { get; set; } = "";
+
+    /// <summary>
+    /// Gets or sets cacheMSTeam
+    /// </summary>
+    /// <value></value>
+    public CacheMSTeam CacheMSTeam { get; set; }
+}
+
+/// <summary>
+/// ServerApi
+/// </summary>
+public record ServerApi
+{
+    /// <summary>
+    /// Gets or sets predictiveMaintenance
+    /// </summary>
+    public string PredictiveMaintenance { get; set; } = "https://dev-aks.unitedtractors.com:31176/health_score";
+}

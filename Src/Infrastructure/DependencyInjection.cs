@@ -1,0 +1,138 @@
+﻿// ------------------------------------------------------------------------------------
+// DependencyInjection.cs  2021
+// Copyright Ahmad Ilman Fadilah. All rights reserved.
+// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+
+using System;
+using System.Linq;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using MsCbm.Application.Common.Interfaces;
+using MsCbm.Application.Common.Models;
+using MsCbm.Infrastructure.Persistence;
+using MsCbm.Infrastructure.Services;
+using MsCbm.Infrastructure.Services.Cache;
+using MsCbm.Infrastructure.Services.Message;
+using Quartz;
+
+namespace MsCbm.Infrastructure;
+
+/// <summary>
+/// DependencyInjection
+/// </summary>
+public static class DependencyInjection
+{
+    /// <summary>
+    /// AddInfrastructure
+    /// </summary>
+    /// <param name="services"></param>
+    /// <param name="environment"></param>
+    /// <param name="appSetting"></param>
+    public static void AddInfrastructure(
+        this IServiceCollection services, IWebHostEnvironment environment, AppSetting appSetting)
+    {
+        services.AddEntityFrameworkNpgsql()
+            .AddDbContext<ApplicationDbContext>(
+                (provider, options) =>
+                    options
+                        .UseInternalServiceProvider(provider)
+                        .UseNpgsql(
+                            appSetting.ConnectionStrings.DefaultConnection,
+                            x =>
+                            {
+                                x.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
+                                x.CommandTimeout(appSetting.DatabaseSettings.CommandTimeout);
+                                x.EnableRetryOnFailure(
+                                    appSetting.DatabaseSettings.MaxRetryCount,
+                                    TimeSpan.FromSeconds(appSetting.DatabaseSettings.MaxRetryDelay),
+                                    null);
+
+                                if (!environment.IsProduction())
+                                {
+                                    options.EnableSensitiveDataLogging();
+                                    options.EnableDetailedErrors();
+                                }
+                            }),
+                ServiceLifetime.Transient);
+
+        services.AddTransient<IApplicationDbContext>(provider => provider.GetService<ApplicationDbContext>());
+        services.AddTransient<IDateTime, DateTimeService>();
+        services.AddScoped<IDomainEventService, DomainEventService>();
+
+        services.AddScoped<IUserAuthorizationService, UserAuthorizationService>();
+        services.AddSingleton<IAuthorizationHandler, UserAuthorizationHandlerService>();
+
+        services.AddSingleton<IRedisService, RedisService>();
+        services.AddSingleton<IProducerService, ProducerService>();
+        services.AddHostedService<ConsumerService>();
+
+        services.AddHostedService<LifetimeEventsHostedService>();
+
+        if (!appSetting.BackgroundJob.IsEnable)
+            return;
+
+        services.Configure<QuartzOptions>(options =>
+        {
+            options.Scheduling.IgnoreDuplicates = appSetting.BackgroundJob.PersistentStore.IgnoreDuplicates;
+            options.Scheduling.OverWriteExistingData = appSetting.BackgroundJob.PersistentStore.OverWriteExistingData;
+        });
+
+        services.AddQuartz(q =>
+        {
+            q.UseMicrosoftDependencyInjectionJobFactory();
+            q.UseJobAutoInterrupt(options =>
+            {
+                options.DefaultMaxRunTime = TimeSpan.FromMinutes(appSetting.BackgroundJob.DefaultMaxRunTime);
+            });
+            q.InterruptJobsOnShutdown = false;
+            q.InterruptJobsOnShutdownWithWait = true;
+
+            if (appSetting.BackgroundJob.UsePersistentStore)
+            {
+                q.SchedulerId = appSetting.App.Title;
+                q.SchedulerName = $"{appSetting.App.Title} Scheduler";
+                q.MaxBatchSize = 10;
+
+                q.UsePersistentStore(s =>
+                {
+                    s.UsePostgres(options =>
+                    {
+                        options.ConnectionString = appSetting.BackgroundJob.PersistentStore.ConnectionString;
+                        options.TablePrefix = appSetting.BackgroundJob.PersistentStore.TablePrefix;
+                    });
+                    s.RetryInterval = TimeSpan.FromSeconds(appSetting.BackgroundJob.PersistentStore.RetryInterval);
+                    s.UseJsonSerializer();
+
+                    if (appSetting.BackgroundJob.PersistentStore.UseCluster)
+                    {
+                        s.UseClustering(cfg =>
+                        {
+                            cfg.CheckinInterval =
+                                TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.CheckInInterval);
+                            cfg.CheckinMisfireThreshold =
+                                TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.CheckInMisfireThreshold);
+                        });
+                    }
+                });
+                q.MisfireThreshold = TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.MisfireThreshold);
+                q.UseDefaultThreadPool(tp =>
+                {
+                    tp.MaxConcurrency = appSetting.BackgroundJob.PersistentStore.MaxConcurrency;
+                });
+            }
+
+            var jobs = appSetting.BackgroundJob.Jobs
+                .Select(x => x.Name)
+                .ToList();
+
+            foreach (var jobName in jobs)
+                q.AddJobAndTrigger(jobName, appSetting);
+        });
+
+        services.AddQuartzHostedService(q => q.WaitForJobsToComplete = true);
+    }
+}

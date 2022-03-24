@@ -1,0 +1,287 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: mscbm
+    workstream: cbm
+    version: "#{Build.BuildNumber}#"
+    tier: backend
+    postgre: "true"
+    eventhub: "true"
+    redis: "true"
+    usermanagementservice: "true"
+    equipmentmonitoringservice: "true"
+  name: mscbm
+  namespace: devakscbm
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: mscbm
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: mscbm
+        workstream: cbm
+        version: "#{Build.BuildNumber}#"
+        tier: backend
+        postgre: "true"
+        eventhub: "true"
+        redis: "true"
+        usermanagementservice: "true"
+        equipmentmonitoringservice: "true"
+    spec:
+      containers:
+      - env:
+        - name: SQL_CRED
+          valueFrom:
+            secretKeyRef:
+              name: pgsql-cred-dev
+              key: password
+        - name: SQL_USR
+          valueFrom:
+            secretKeyRef:
+              name: pgsql-cred-dev
+              key: username
+        - name: SQL_HOST
+          valueFrom:
+            secretKeyRef:
+              name: pgsql-cred-dev
+              key: host
+        - name: SQL_PORT
+          valueFrom:
+            secretKeyRef:
+              name: pgsql-cred-dev
+              key: port
+        - name: OCP_APIM_CRED
+          valueFrom:
+            secretKeyRef:
+              name: ocp-apim-cred-dev
+              key: password
+        - name: EVENT_HUB_CBM_CRED
+          valueFrom:
+            secretKeyRef:
+              name: event-hub-cbm-cred-dev
+              key: connection
+        - name: STORAGE_ACCOUNT_CRED
+          valueFrom:
+            secretKeyRef:
+              name: storage-account-cred-dev
+              key: connection
+        - name: REDIS_CRED
+          valueFrom:
+            secretKeyRef:
+              name: redis-all-cred-dev
+              key: connection
+        - name: INSIGHT_CRED
+          valueFrom:
+            secretKeyRef:
+              name: insight-cred-dev
+              key: password
+        - name: App__Title
+          value: "MsCbm"
+        - name: App__Description
+          value: "CBM is a part of CBM (Condition Based Maintenance). As is condition, CBM is used manually CBM process."
+        - name: App__Version
+          value: "#{Build.BuildNumber}#"
+        - name: App__UrlWeb
+          value: "https://app-dev.unitedtractors.com/portalsvc/cbm"
+        - name: IsEnableAuth
+          value: "true"
+        - name: IsEnableDetailError
+          value: "false"
+        - name: Cors-Origin
+          value: "https://*.unitedtractors.com"
+        - name: Kestrel__KeepAliveTimeoutInM
+          value: "2"
+        - name: Kestrel__MinRequestBodyDataRate__bytesPerSecond
+          value: "100"
+        - name: Kestrel__MinRequestBodyDataRate__gracePeriod
+          value: "10"
+        - name: Kestrel__MinResponseDataRate__bytesPerSecond
+          value: "100"
+        - name: Kestrel__MinResponseDataRate__gracePeriod
+          value: "10"
+        - name: ConnectionStrings__DefaultConnection
+          value: "User ID=$(SQL_USR);Password=$(SQL_CRED);Server=$(SQL_HOST);Port=$(SQL_PORT);Database=cbm;Ssl Mode=Require;TrustServerCertificate=true;Pooling=true;MinPoolSize=1;MaxPoolSize=50;CommandTimeout=600;Timeout=200;"
+        - name: DatabaseSettings__CommandTimeout
+          value: "600"
+        - name: DatabaseSettings__MaxRetryCount
+          value: "100"
+        - name: DatabaseSettings__MaxRetryDelay
+          value: "5"
+        - name: Messaging__AzureEventHub__0__ConnectionString
+          value: "$(EVENT_HUB_CBM_CRED)"
+        - name: Messaging__AzureEventHub__0__StorageAccount
+          value: "$(STORAGE_ACCOUNT_CRED)"
+        - name: Messaging__AzureEventHub__0__BlobContainerName
+          value: "eventhub"
+        - name: Messaging__Configuration__SaveToDb
+          value: "true"
+        - name: Messaging__Configuration__MaxData
+          value: "300"
+        - name: Messaging__Configuration__MessageToProcess
+          value: "25"
+        - name: Messaging__Configuration__ProcessDelay
+          value: "10"
+        - name: RedisServer__Server
+          value: "$(REDIS_CRED)"
+        - name: RedisServer__InstanceName
+          value: "mscbm"
+        - name: RedisServer__DefaultExpiryInDays
+          value: "30"
+        - name: RedisServer__RequestExpiryInMinutes
+          value: "30"
+        - name: RedisServer__MessageExpiryInDays
+          value: "180"
+        - name: AuthorizationServer__Address
+          value: "https://dev-aks.unitedtractors.com:31863"
+        - name: AuthorizationServer__Gateway
+          value: "https://apigateway-dev.unitedtractors.com/ucp/user-management"
+        - name: AuthorizationServer__Service
+          value: "mscbm"
+        - name: AuthorizationServer__Header
+          value: "Ocp-Apim-Subscription-Key"
+        - name: AuthorizationServer__Secret
+          value: "$(OCP_APIM_CRED)"
+        - name: BackgroundJob__IsEnable
+          value: "true"
+        - name: BackgroundJob__UsePersistentStore
+          value: "false"
+        - name: BackgroundJob__PersistentStore__ConnectionString
+          value: "User ID=$(SQL_USR);Password=$(SQL_CRED);Server=$(SQL_HOST);Port=$(SQL_PORT);Database=quartz;Ssl Mode=Require;TrustServerCertificate=true;Pooling=true;MinPoolSize=1;MaxPoolSize=20;CommandTimeout=600;Timeout=200;"
+        - name: BackgroundJob__PersistentStore__IgnoreDuplicates
+          value: "true"
+        - name: BackgroundJob__PersistentStore__OverWriteExistingData
+          value: "true"
+        - name: BackgroundJob__PersistentStore__MaxConcurrency
+          value: "10"
+        - name: BackgroundJob__PersistentStore__RetryInterval
+          value: "15"
+        - name: BackgroundJob__PersistentStore__CheckInInterval
+          value: "15000"
+        - name: BackgroundJob__PersistentStore__CheckInMisfireThreshold
+          value: "15000"
+        - name: BackgroundJob__PersistentStore__MisfireThreshold
+          value: "15000"
+        - name: BackgroundJob__PersistentStore__TablePrefix
+          value: "QRTZ_"
+        - name: BackgroundJob__Jobs__0__Schedule
+          value: "0 0 */6 ? * *"
+        - name: BackgroundJob__Jobs__1__Schedule
+          value: "*/10 * * * * ?"
+        - name: BackgroundJob__Jobs__2__Schedule
+          value: "*/10 * * * * ?"
+        - name: BackgroundJob__Jobs__3__Schedule
+          value: "0 */1 * * * ?"
+        - name: BackgroundJob__Jobs__4__Schedule
+          value: "*/10 * * * * ?"
+        - name: BackgroundJob__Jobs__5__Schedule
+          value: "0 0 2 * * ?"
+        - name: DataLifetime__Changelog
+          value: "180"
+        - name: Bot__IsEnable
+          value: "true"
+        - name: Bot__ServiceName
+          value: "CBM - MsCbmAKS"
+        - name: Bot__ServiceDomain
+          value: "mscbm.dev-aks.unitedtractors.com"
+        - name: Bot__Address
+          value: "https://apigateway-dev.unitedtractors.com/dad/msteam"
+        - name: Bot__Header
+          value: "Ocp-Apim-Subscription-Key"
+        - name: Bot__Secret
+          value: "$(OCP_APIM_CRED)"
+        - name: ServerApi__PreventiveMaintenance
+          value: "https://app-dev.unitedtractors.com/predictivemaintenance-service/health_score"
+        - name: ApplicationInsights__InstrumentationKey
+          value: "$(INSIGHT_CRED)"
+        - name: Serilog__MinimumLevel__Default
+          value: "Debug"
+        - name: Serilog__MinimumLevel__Override__Microsoft
+          value: "Warning"
+        - name: Serilog__MinimumLevel__Override__System
+          value: "Warning"
+        image: utseadadk8snpacr.azurecr.io/devakscbm/mscbm:#{Build.BuildId}#
+        imagePullPolicy: IfNotPresent
+        name: mscbm
+        resources:
+          requests:
+            memory: "1.25Gi"
+            cpu: "1.5"
+          limits:
+            memory: "2.5Gi"
+            cpu: "3"
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+      - name: utseadadk8snpacr.azurecr.io/devakscbm
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: mscbm
+  labels:
+    app: mscbm
+    workstream: cbm
+    version: "#{Build.BuildNumber}#"
+    tier: backend
+    postgre: "true"
+    eventhub: "true"
+    redis: "true"
+    usermanagementservice: "true"
+    equipmentmonitoringservice: "true"
+spec:
+   ports:
+   - port: 8080
+   selector:
+     app: mscbm
+   type: NodePort 
+---
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  annotations:
+    kubernetes.io/tls-acme: "true"
+    kubernetes.io/ingress.class: "nginx"
+    ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.org/proxy-connect-timeout: "600s"
+    nginx.org/proxy-read-timeout: "600s"
+    nginx.org/client-max-body-size: "50m"
+    ingress.kubernetes.io/proxy-read-timeout: "600s"
+    ingress.kubernetes.io/proxy-send-timeout: "600s"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100M"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600s"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600s"
+  name: mscbm
+  labels:
+    app: mscbm
+    workstream: cbm
+    version: "#{Build.BuildNumber}#"
+    tier: backend
+    postgre: "true"
+    eventhub: "true"
+    redis: "true"
+    usermanagementservice: "true"
+    equipmentmonitoringservice: "true"
+spec:
+  rules:
+  - host: mscbm.dev-aks.unitedtractors.com
+    http:
+      paths:
+      - backend:
+          serviceName: mscbm
+          servicePort: 8080
