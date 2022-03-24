@@ -57,24 +57,6 @@ public static class AddHealthCheckHandler
                 HealthStatus.Degraded,
                 timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
 
-        var eventHubCBM1 = appSetting.Messaging.AzureEventHub.Find(x => x.Name.Equals(Constants.EventHubCBM1));
-        services.AddHealthChecks()
-            .AddAzureEventHub(
-                eventHubCBM1.ConnectionString,
-                eventHubCBM1.Topics.Find(x => x.Name.Equals(Constants.EventHubNameCustomerSite))?.Value,
-                Constants.DefaultHealthCheckEventHubCBM1Name,
-                HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
-
-        var eventHubUCP = appSetting.Messaging.AzureEventHub.Find(x => x.Name.Equals(Constants.EventHubUCP));
-        services.AddHealthChecks()
-            .AddAzureEventHub(
-                eventHubUCP.ConnectionString,
-                eventHubUCP.Topics.Find(x => x.Name.Equals(Constants.EventHubNameEM))?.Value,
-                Constants.DefaultHealthCheckEventHubUCPName,
-                HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
-
         services.AddHealthChecks()
             .AddRedis(
                 appSetting.RedisServer.Server,

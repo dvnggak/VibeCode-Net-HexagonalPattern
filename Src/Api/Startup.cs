@@ -38,21 +38,17 @@ namespace MsCbm.Api;
 /// </summary>
 public class Startup
 {
-    private readonly ILogger<Startup> _logger;
     private IServiceCollection _services;
+    private ILogger<Startup> _logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Startup"/> class.
     /// </summary>
     /// <param name="configuration"></param>
-    /// <param name="environment"></param>
-    /// <param name="loggerFactory"></param>
-    public Startup(IConfiguration configuration, IWebHostEnvironment environment, ILoggerFactory loggerFactory)
+    public Startup(IConfiguration configuration)
     {
-        Environment = environment;
+        Configuration = configuration;
         AppSetting = configuration.Get<AppSetting>();
-        AppLoggingExtensions.LoggerFactory = loggerFactory;
-        _logger = AppLoggingExtensions.CreateLogger<Startup>();
 
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
@@ -60,10 +56,16 @@ public class Startup
     }
 
     /// <summary>
-    /// Gets environment
+    /// Gets configurartions
     /// </summary>
     /// <value></value>
-    private IWebHostEnvironment Environment { get; }
+    public IConfiguration Configuration { get; }
+
+    /// <summary>
+    /// Gets or Sets environment
+    /// </summary>
+    /// <value></value>
+    private IWebHostEnvironment Environment { get; set; }
 
     /// <summary>
     /// Gets AppSetting
@@ -77,7 +79,11 @@ public class Startup
     /// <param name="services"></param>
     public void ConfigureServices(IServiceCollection services)
     {
-        services.AddApplicationInsightsTelemetry();
+        Environment = CreateServiceProvider(services).GetService<IWebHostEnvironment>();
+        var loggerFactory = CreateServiceProvider(services).GetService<ILoggerFactory>();
+
+        AppLoggingExtensions.LoggerFactory = loggerFactory;
+        _logger = AppLoggingExtensions.CreateLogger<Startup>();
 
         services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -196,6 +202,12 @@ public class Startup
         });
 
         _services = services;
+    }
+
+    private static ServiceProvider CreateServiceProvider(IServiceCollection services)
+    {
+        var serviceProvider = services.BuildServiceProvider();
+        return serviceProvider;
     }
 
     /// <summary>

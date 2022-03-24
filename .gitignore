@@ -233,3 +233,4 @@ _Pvt_Extensions
 .env
 .env.*
 **/appsettings.Local.json
+**/appsettings.Test.Local.json
