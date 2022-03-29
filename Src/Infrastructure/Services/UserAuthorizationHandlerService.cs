@@ -35,7 +35,7 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
         _logger = logger;
         _appSetting = appSetting;
 
-        if (!_httpClient.DefaultRequestHeaders.Contains(Constants.HeaderOcpApimSubscriptionKey))
+        if (!_httpClient.DefaultRequestHeaders.Contains(_appSetting.AuthorizationServer.Header))
             _httpClient.DefaultRequestHeaders.Add(_appSetting.AuthorizationServer.Header, _appSetting.AuthorizationServer.Secret);
     }
 

@@ -19,7 +19,8 @@ namespace MsCbm.Infrastructure.Apis;
 /// </summary>
 public static class SendToMsTeams
 {
-    private static readonly ILogger Logger = Log.ForContext(typeof(SendToMsTeams));
+    private static readonly HttpClient _httpClient = new(new HttpHandler(new HttpClientHandler()));
+    private static readonly ILogger _logger = Log.ForContext(typeof(SendToMsTeams));
 
     /// <summary>
     /// SendToMsTeam
@@ -29,19 +30,20 @@ public static class SendToMsTeams
     /// <returns></returns>
     public static async Task Send(AppSetting appSetting, MsTeamTemplate tmpl)
     {
-        using var client = new HttpClient(new HttpHandler(new HttpClientHandler()));
-        client.DefaultRequestHeaders.Add(appSetting.Bot.Header, appSetting.Bot.Secret);
+        if (!_httpClient.DefaultRequestHeaders.Contains(appSetting.Bot.Header))
+            _httpClient.DefaultRequestHeaders.Add(appSetting.Bot.Header, appSetting.Bot.Secret);
+
         var str = JsonConvert.SerializeObject(tmpl);
         var count = Encoding.UTF8.GetByteCount(str);
 
         if (count > Constants.MsTeamsMaxSizeInBytes)
         {
-            Logger.Warning($"Cancelling sending message to teams. Size message too large ({count} byte)");
+            _logger.Warning($"Cancelling sending message to teams. Size message too large ({count} byte)");
         }
         else
         {
             var content = new StringContent(str, Encoding.UTF8, Constants.HeaderJson);
-            var response = client.PostAsync(new Uri(appSetting.Bot.Address), content);
+            var response = _httpClient.PostAsync(new Uri(appSetting.Bot.Address), content);
             await response;
         }
     }

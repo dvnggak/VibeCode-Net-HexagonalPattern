@@ -212,6 +212,9 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                         new EncoderReplacementFallback(string.Empty),
                         new DecoderExceptionFallback()),
                     Encoding.UTF8.GetBytes(property.CurrentValue.ToString()!)));
+
+            property.CurrentValue = ((string)property.CurrentValue)
+                    .Replace("\u0000", string.Empty);
         }
 
         if (typeName.Equals("string") && property.OriginalValue != null)
@@ -224,6 +227,9 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                         new EncoderReplacementFallback(string.Empty),
                         new DecoderExceptionFallback()),
                     Encoding.UTF8.GetBytes(property.OriginalValue.ToString()!)));
+
+            property.OriginalValue = ((string)property.OriginalValue)
+                .Replace("\u0000", string.Empty);
         }
     }
 

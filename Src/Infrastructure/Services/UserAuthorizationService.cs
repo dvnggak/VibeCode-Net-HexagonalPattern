@@ -56,7 +56,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         if (httpContextAccessor != null)
             _isAuthenticated = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier) != null;
 
-        if (!_httpClient.DefaultRequestHeaders.Contains(Constants.HeaderOcpApimSubscriptionKey))
+        if (!_httpClient.DefaultRequestHeaders.Contains(_appSetting.AuthorizationServer.Header))
             _httpClient.DefaultRequestHeaders.Add(_appSetting.AuthorizationServer.Header, _appSetting.AuthorizationServer.Secret);
     }
 
