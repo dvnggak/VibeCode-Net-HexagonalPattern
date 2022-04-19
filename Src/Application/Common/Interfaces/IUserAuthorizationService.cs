@@ -30,6 +30,12 @@ public interface IUserAuthorizationService
     string GetUserName();
 
     /// <summary>
+    /// GetUserNameSystem
+    /// </summary>
+    /// <returns></returns>
+    string GetUserNameSystem();
+
+    /// <summary>
     /// GetCustomerCode
     /// </summary>
     /// <returns></returns>
@@ -46,6 +52,12 @@ public interface IUserAuthorizationService
     /// </summary>
     /// <returns></returns>
     AuthorizedUser GetAuthorizedUser();
+
+    /// <summary>
+    /// GetAuthorizedUserSystem
+    /// </summary>
+    /// <returns></returns>
+    AuthorizedUser GetAuthorizedUserSystem();
 
     /// <summary>
     /// GetUserAttributesAsync

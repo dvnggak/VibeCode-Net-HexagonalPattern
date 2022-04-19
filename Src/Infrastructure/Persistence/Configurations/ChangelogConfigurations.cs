@@ -39,6 +39,10 @@ public class ChangelogConfigurations : IEntityTypeConfiguration<Changelog>
         builder.Property(e => e.OldValues)
             .HasColumnType("text");
 
+        builder.Property(e => e.ChangeBy)
+            .HasColumnType("varchar(150)")
+            .HasMaxLength(150);
+
         builder.Property(e => e.ChangeDate)
             .HasColumnType("timestamp")
             .HasDefaultValueSql("now()");

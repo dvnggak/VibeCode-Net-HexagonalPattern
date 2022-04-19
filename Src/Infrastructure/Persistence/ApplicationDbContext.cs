@@ -27,18 +27,24 @@ namespace MsCbm.Infrastructure.Persistence;
 public class ApplicationDbContext : DbContext, IApplicationDbContext
 {
     private readonly IDateTime _dateTime;
+    private readonly IUserAuthorizationService _userAuthorizationService;
     private readonly IDomainEventService _domainEventService;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApplicationDbContext"/> class.
     /// </summary>
     /// <param name="options"></param>
+    /// <param name="userAuthorizationService"></param>
     /// <param name="domainEventService"></param>
     /// <param name="dateTime"></param>
     public ApplicationDbContext(
-        DbContextOptions<ApplicationDbContext> options, IDomainEventService domainEventService, IDateTime dateTime)
+        DbContextOptions<ApplicationDbContext> options,
+        IUserAuthorizationService userAuthorizationService,
+        IDomainEventService domainEventService,
+        IDateTime dateTime)
         : base(options)
     {
+        _userAuthorizationService = userAuthorizationService;
         _domainEventService = domainEventService;
         _dateTime = dateTime;
     }
@@ -144,6 +150,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         };
 
         ChangeTracker.DetectChanges();
+        var username = _userAuthorizationService.GetUserNameSystem();
         var changelogEntries = new List<ChangelogEntry>();
 
         foreach (var entry in ChangeTracker.Entries())
@@ -159,10 +166,12 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                 switch (entry.State)
                 {
                     case EntityState.Added:
+                        entity.CreatedBy ??= username;
                         entity.CreatedDate ??= now;
                         entity.IsActive ??= true;
                         break;
                     case EntityState.Modified:
+                        entity.UpdatedBy ??= username;
                         entity.UpdatedDate = now;
                         break;
                 }
@@ -174,6 +183,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             {
                 var changelogEntry = new ChangelogEntry(entry)
                 {
+                    ChangeBy = username,
                     ChangeDate = now,
                     TableName = tableName
                 };
@@ -338,6 +348,12 @@ public class ChangelogEntry
     public string TableName { get; set; }
 
     /// <summary>
+    /// Gets or sets changeBy
+    /// </summary>
+    /// <value></value>
+    public string ChangeBy { get; set; }
+
+    /// <summary>
     /// Gets or sets changeDate
     /// </summary>
     /// <value></value>
@@ -382,6 +398,7 @@ public class ChangelogEntry
         var changelog = new Changelog
         {
             TableName = TableName,
+            ChangeBy = ChangeBy,
             ChangeDate = ChangeDate,
             Method = Method,
             KeyValues = JsonConvert.SerializeObject(KeyValues),

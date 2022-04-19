@@ -90,6 +90,17 @@ public class UserAuthorizationService : IUserAuthorizationService
     }
 
     /// <summary>
+    /// GetUserNameSystem
+    /// </summary>
+    /// <returns></returns>
+    public string GetUserNameSystem()
+    {
+        return _isAuthenticated ?
+            _user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.Name)?.Value :
+            Constants.SystemEmail;
+    }
+
+    /// <summary>
     /// GetCustomerCode
     /// </summary>
     /// <returns></returns>
@@ -139,6 +150,27 @@ public class UserAuthorizationService : IUserAuthorizationService
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// GetAuthorizedUserSystem
+    /// </summary>
+    /// <returns></returns>
+    public AuthorizedUser GetAuthorizedUserSystem()
+    {
+        var result = MockData.GetAuthorizedUser();
+
+        return _isAuthenticated ? new AuthorizedUser
+        {
+            UserId = GetUserId(),
+            UserName = StringExtensions.Truncate(GetUserName(), 50),
+            UserFullName = StringExtensions.Truncate(
+                $"{_user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.GivenName)?.Value} {_user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.Surname)?.Value}",
+                50),
+            CustomerCode = GetCustomerCode(),
+            ClientId = GetClientId()
+        }
+        : result;
     }
 
     /// <summary>
