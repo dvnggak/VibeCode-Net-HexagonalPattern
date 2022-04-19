@@ -61,7 +61,7 @@ public class ConsumerRedisJob : IJob
     public async Task Execute(IJobExecutionContext context)
     {
         var dataMap = context.JobDetail.JobDataMap;
-        var topicName = dataMap["parameter"] as string;
+        var topicName = !dataMap.IsEmpty ? dataMap["parameter"] as string : string.Empty;
 
         if (!Constants.ConsumerJobList.ContainsKey(topicName))
             return;
