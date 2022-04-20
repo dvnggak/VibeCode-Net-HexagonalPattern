@@ -23,11 +23,16 @@ public static class MockData
     public static Dictionary<string, List<string>> GetUserAttribute()
     {
         var result = new Dictionary<string, List<string>>();
-        var plants = new List<string>();
-        var workCenters = GetWorkCenters().Select(w => w.Key).ToList();
-        result.Add(Constants.WorkCenterFieldName, workCenters);
-        plants.Add(Constants.All);
+        var customers = new List<string> { Constants.All };
+        var plants = new List<string> { Constants.All };
+        var customerSites = new List<string> { Constants.All };
+        var workCenters = new List<string> { Constants.All };
+        var abcInds = new List<string> { Constants.All };
+        result.Add(Constants.CustomerName, customers);
         result.Add(Constants.PlantFieldName, plants);
+        result.Add(Constants.CustomerSiteFieldName, customerSites);
+        result.Add(Constants.WorkCenterFieldName, workCenters);
+        result.Add(Constants.ABCFieldName, abcInds);
         return result;
     }
 
