@@ -34,6 +34,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     private readonly ILogger<UserAuthorizationService> _logger;
     private readonly bool _isAuthenticated;
     private readonly string _permissionName;
+    private readonly string _authorization;
 
     private static readonly HttpClient _httpClient = new(new HttpHandler(new HttpClientHandler()));
 
@@ -52,6 +53,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         _appSetting = appSetting;
         _environment = environment;
         _permissionName = (string)httpContextAccessor?.HttpContext?.Items["CurrentPolicyName"];
+        _authorization = httpContextAccessor?.HttpContext?.Request?.Headers?["Authorization"];
 
         if (httpContextAccessor != null)
             _isAuthenticated = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier) != null;
@@ -517,5 +519,35 @@ public class UserAuthorizationService : IUserAuthorizationService
 
         var url = _appSetting.AuthorizationServer.Gateway + $"/api/deviceid/{deviceId}";
         await _httpClient.DeleteAsync(new Uri(url));
+    }
+
+    /// <summary>
+    /// CreatePermissionsAsync
+    /// </summary>
+    /// <param name="applicationId"></param>
+    /// <param name="permissions"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public async Task<bool> CreatePermissionsAsync(Guid applicationId, List<PermissionDto> permissions, CancellationToken cancellationToken)
+    {
+        if (!_httpClient.DefaultRequestHeaders.Contains("Authorization") && _authorization != null)
+            _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
+
+        foreach (var permission in permissions)
+        {
+            var jsonString = JsonConvert.SerializeObject(permission);
+            var url = _appSetting.AuthorizationServer.Gateway + $"/api/permission?applicationId={applicationId}";
+            var response = await _httpClient.PostAsync(
+                new Uri(url),
+                new StringContent(jsonString, Encoding.UTF8, Constants.HeaderJson),
+                cancellationToken);
+
+            _logger.LogDebug("Response: \n {response}", response.ToString());
+
+            if (!response.IsSuccessStatusCode)
+                return false;
+        }
+
+        return true;
     }
 }

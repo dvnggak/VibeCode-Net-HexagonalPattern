@@ -20,6 +20,7 @@ using Microsoft.Extensions.Logging;
 using MsCbm.Api.Filters;
 using MsCbm.Api.Handlers;
 using MsCbm.Api.Middlewares;
+using MsCbm.Api.Processors;
 using MsCbm.Application;
 using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
@@ -100,6 +101,7 @@ public class Startup
         services.AddInfrastructure(Environment, AppSetting);
 
         services.AddScoped<ApiAuthorizeFilterAttribute>();
+        services.AddScoped<ApiDevelopmentFilterAttribute>();
 
         if (Environment.EnvironmentName == Constants.EnvirontmentNameTest)
             services.AddLocalPermissions(AppSetting);
@@ -174,6 +176,9 @@ public class Startup
 
         services.AddOpenApiDocument(configure =>
         {
+            if (Environment?.IsProduction() ?? false)
+                configure.OperationProcessors.Insert(0, new MyControllerProcessor());
+
             configure.Title = AppSetting.App.Title;
             configure.Description = AppSetting.App.Description;
             configure.Version = AppSetting.App.Version;

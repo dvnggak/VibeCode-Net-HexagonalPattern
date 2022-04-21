@@ -140,4 +140,31 @@ public interface IUserAuthorizationService
     /// <param name="deviceId"></param>
     /// <returns></returns>
     Task DeleteDeviceIdAsync(string deviceId);
+
+    /// <summary>
+    /// CreatePermissionsAsync
+    /// </summary>
+    /// <param name="applicationId"></param>
+    /// <param name="permissions"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<bool> CreatePermissionsAsync(Guid applicationId, List<PermissionDto> permissions, CancellationToken cancellationToken);
+}
+
+#pragma warning disable
+public record PermissionDto
+{
+    public Guid ServiceId { get; set; }
+    public string PermissionCode { get; set; }
+    public string Path { get; set; }
+    public string PostDescription { get; set; } = string.Empty;
+    public string GetDescription { get; set; } = string.Empty;
+    public string PutDescription { get; set; } = string.Empty;
+    public string PatchDescription { get; set; } = string.Empty;
+    public string DeleteDescription { get; set; } = string.Empty;
+    public bool? PostStatus { get; set; }
+    public bool? GetStatus { get; set; }
+    public bool? PutStatus { get; set; }
+    public bool? PatchStatus { get; set; }
+    public bool? DeleteStatus { get; set; }
 }
