@@ -530,7 +530,10 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// <returns></returns>
     public async Task<bool> CreatePermissionsAsync(Guid applicationId, List<PermissionDto> permissions, CancellationToken cancellationToken)
     {
-        if (!_httpClient.DefaultRequestHeaders.Contains("Authorization") && _authorization != null)
+        if (string.IsNullOrEmpty(_authorization))
+            return false;
+
+        if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
 
         foreach (var permission in permissions)
@@ -543,9 +546,6 @@ public class UserAuthorizationService : IUserAuthorizationService
                 cancellationToken);
 
             _logger.LogDebug("Response: \n {response}", response.ToString());
-
-            if (!response.IsSuccessStatusCode)
-                return false;
         }
 
         return true;

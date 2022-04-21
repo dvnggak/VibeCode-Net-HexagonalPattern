@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Logging;
 using MsCbm.Api.Filters;
+using MsCbm.Application.Common.Exceptions;
 using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
 using NSwag.Annotations;
@@ -52,7 +53,7 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     /// <param name="ServiceId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("{Id}")]
+    [HttpPost("permissions/{Id}")]
     [Produces(Constants.HeaderJson)]
     [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Add Permissions")]
     [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
@@ -61,9 +62,10 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
     public async Task<Unit> AddPermissions([BindRequired] Guid Id, [FromQuery][BindRequired] Guid ServiceId, CancellationToken cancellationToken)
     {
-        var controlleractionlist = Assembly.GetAssembly(typeof(Startup)).GetTypes()
+        var controllerActionList = Assembly.GetAssembly(typeof(Startup)).GetTypes()
             .Where(type => typeof(ControllerBase).IsAssignableFrom(type) &&
-                type.GetCustomAttributes<ServiceFilterAttribute>().Any())
+                type.GetCustomAttributes<ServiceFilterAttribute>().Any(x => x.ServiceType.Equals(typeof(ApiAuthorizeFilterAttribute))) &&
+                !type.GetCustomAttributes<ServiceFilterAttribute>().Any(x => x.ServiceType.Equals(typeof(ApiDevelopmentFilterAttribute))))
             .SelectMany(type => type
                 .GetMethods(BindingFlags.Instance | BindingFlags.DeclaredOnly | BindingFlags.Public)
                 .Where(x => !x.GetCustomAttributes<CompilerGeneratedAttribute>().Any() &&
@@ -119,7 +121,7 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
             .ToList();
 
         var list = new List<PermissionDto>();
-        foreach (var item in controlleractionlist)
+        foreach (var item in controllerActionList)
         {
             list.Add(new PermissionDto
             {
@@ -134,7 +136,32 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
             });
         }
 
-        await _userAuthorizationService.CreatePermissionsAsync(Id, list, cancellationToken);
+        list = list
+            .GroupBy(x => x.PermissionCode)
+            .Select(x =>
+            {
+                var permission = x.FirstOrDefault();
+
+                foreach (var permissionx in x)
+                {
+                    permission = permission with
+                    {
+                        PostStatus = permission.PostStatus ?? permissionx.PostStatus,
+                        GetStatus = permission.GetStatus ?? permissionx.GetStatus,
+                        PutStatus = permission.PutStatus ?? permissionx.PutStatus,
+                        DeleteStatus = permission.DeleteStatus ?? permissionx.DeleteStatus,
+                        PatchStatus = permission.PatchStatus ?? permissionx.PatchStatus
+                    };
+                }
+
+                return permission;
+            })
+            .ToList();
+
+        var success = await _userAuthorizationService.CreatePermissionsAsync(Id, list, cancellationToken);
+
+        if (!success)
+            throw new BadRequestException("Cant add permission");
 
         return Unit.Value;
     }
