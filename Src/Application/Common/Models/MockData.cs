@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using MsCbm.Domain.Entities;
 
@@ -293,5 +294,27 @@ public static class MockData
             new("FM-MTBPM", "FMC MTBU Pama"),
             new("FM-TBGKW", "FMC Tabang KWN")
         };
+    }
+
+    /// <summary>
+    /// Fill
+    /// </summary>
+    /// <param name="stream"></param>
+    /// <param name="value"></param>
+    /// <param name="count"></param>
+    public static void Fill(this Stream stream, byte value, int count)
+    {
+        var buffer = new byte[64];
+
+        for (int i = 0; i < buffer.Length; i++)
+            buffer[i] = value;
+
+        while (count > buffer.Length)
+        {
+            stream.Write(buffer, 0, buffer.Length);
+            count -= buffer.Length;
+        }
+
+        stream.Write(buffer, 0, count);
     }
 }
