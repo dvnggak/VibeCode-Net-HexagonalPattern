@@ -61,7 +61,6 @@ public class ProducerService : IProducerService
     /// <returns></returns>
     public async Task<bool> SendAsync(string topic, string message)
     {
-
         var result = false;
 
         if (string.IsNullOrEmpty(topic))
