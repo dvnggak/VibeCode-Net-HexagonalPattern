@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------------------
 
 using System;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Azure.Messaging.EventHubs;
@@ -12,6 +13,7 @@ using Azure.Messaging.EventHubs.Producer;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using MsCbm.Application.Common.Extensions;
 using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
 using MsCbm.Application.Dtos;
@@ -59,12 +61,32 @@ public class ProducerService : IProducerService
     /// <returns></returns>
     public async Task<bool> SendAsync(string topic, string message)
     {
-        bool result = false;
+
+        var result = false;
+
+        if (string.IsNullOrEmpty(topic))
+        {
+            _logger.LogError("Failed to produce message with topic empty");
+            return result;
+        }
+
+        if (string.IsNullOrEmpty(message))
+        {
+            _logger.LogError("Failed to produce message with message empty");
+            return result;
+        }
+
         try
         {
             var connectionString = _appSetting.Messaging.AzureEventHub
-                .Find(x => x.Topics.Find(y => y.Value.ToLower().Equals(topic.ToLower())) != null)?
+                .FirstOrDefault(x => x.Topics.Any(y => y.Value.NullSafeToLower() == topic.NullSafeToLower()))?
                 .ConnectionString;
+
+            if (string.IsNullOrEmpty(connectionString))
+            {
+                _logger.LogError("Failed to produce message with connection string empty or not found '{topic}': {message}", topic);
+                return result;
+            }
 
             await using var producerClient = new EventHubProducerClient(connectionString, topic);
             var data = new EventData(Encoding.UTF8.GetBytes(message));
