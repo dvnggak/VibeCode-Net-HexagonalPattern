@@ -182,15 +182,13 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// <returns></returns>
     public async Task<Dictionary<string, List<string>>> GetUserAttributesAsync(CancellationToken cancellationToken)
     {
-        Dictionary<string, List<string>> result = null;
         if (!IsProd() && !_isAuthenticated)
             return MockData.GetUserAttribute();
 
-        if (IsTest())
-            return MockData.GetUserAttribute();
+        Dictionary<string, List<string>> result = null;
 
         if (!_isAuthenticated)
-            return null;
+            return result;
 
         var userId = GetUserId();
         var clientId = GetClientId();
@@ -229,7 +227,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     public async Task<List<UserClientIdInfo>> GetUsersByAttributesAsync(
         string serviceName, Dictionary<string, IList<string>> attributes, CancellationToken cancellationToken)
     {
-        if (IsTest())
+        if (!IsProd() && !_isAuthenticated)
             return MockData.GetUserByAttribute();
 
         var result = new List<UserClientIdInfo>();
@@ -358,6 +356,9 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// <returns></returns>
     public async Task<UserEmailInfo> GetEmailByUserIdAsync(Guid userId, CancellationToken cancellationToken)
     {
+        if (!IsProd() && !_isAuthenticated)
+            return MockData.GetUserEmailInfo();
+
         var result = new UserEmailInfo();
 
         if (!_isAuthenticated)
@@ -478,7 +479,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     {
         var result = new List<UserMangementUser>();
 
-        if (IsTest())
+        if (!IsProd() && !_isAuthenticated)
             return MockData.GetListMechanics();
 
         if (!_isAuthenticated)

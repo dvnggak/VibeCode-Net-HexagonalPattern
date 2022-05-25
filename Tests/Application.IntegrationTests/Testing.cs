@@ -118,9 +118,34 @@ namespace MsCbm.Application.IntegrationTests
             await context.SaveChangesAsync();
         }
 
+        public static void MockUserId(Guid userId)
+        {
+            using var scope = ScopeFactory.CreateScope();
+            var userAuthorizationService = scope.ServiceProvider.GetService<IUserAuthorizationService>();
+
+            var mock = userAuthorizationService.GetAuthorizedUser();
+            mock.UserId = userId;
+
+            AuthMock.Setup(x => x.GetAuthorizedUser()).Returns(mock);
+            _services.AddTransient(provider => AuthMock.Object);
+        }
+
+        public static void MockEmail(string email = Constants.SystemEmail)
+        {
+            var mock = MockData.GetUserEmailInfo();
+            mock.Email = email;
+
+            AuthMock.Setup(x => x.GetEmailByUserIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(mock);
+            _services.AddTransient(provider => AuthMock.Object);
+        }
+
         public static void MockUserCustomerCode(string customerCode = "*")
         {
-            var mock = MockData.GetAuthorizedUser();
+            using var scope = ScopeFactory.CreateScope();
+            var userAuthorizationService = scope.ServiceProvider.GetService<IUserAuthorizationService>();
+
+            var mock = userAuthorizationService.GetAuthorizedUser();
             mock.CustomerCode = customerCode;
 
             AuthMock.Setup(x => x.GetAuthorizedUser()).Returns(mock);
