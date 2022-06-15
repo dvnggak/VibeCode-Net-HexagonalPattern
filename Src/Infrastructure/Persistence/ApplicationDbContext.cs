@@ -381,7 +381,7 @@ public class ChangelogEntry
     /// Gets temporaryProperties
     /// </summary>
     /// <returns></returns>
-    public List<PropertyEntry> TemporaryProperties { get; } = new List<PropertyEntry>();
+    public List<PropertyEntry> TemporaryProperties { get; } = new();
 
     /// <summary>
     /// Gets a value indicating whether hasTemporaryProperties
