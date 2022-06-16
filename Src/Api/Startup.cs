@@ -110,7 +110,8 @@ public class Startup
 
         services.AddMvcCore(options =>
         {
-            var serializerSettings = new JsonApiSerializerSettings();
+            var serializerSettings = new JsonApiSerializerSettings { NullValueHandling = NullValueHandling.Include };
+
             var jsonApiFormatter = new NewtonsoftJsonOutputFormatter(serializerSettings, ArrayPool<char>.Shared, new MvcOptions(), new MvcNewtonsoftJsonOptions());
             options.OutputFormatters.RemoveType<NewtonsoftJsonOutputFormatter>();
             options.OutputFormatters.Insert(0, jsonApiFormatter);
