@@ -57,6 +57,7 @@ namespace MsCbm.Application.IntegrationTests
 
                 _services = new ServiceCollection();
 
+                _services.AddSingleton(Mock.Of<IHostingEnvironment>(x => x.EnvironmentName == "Test" && x.ApplicationName == "MsCbm.Api"));
                 _services.AddSingleton(Mock.Of<IWebHostEnvironment>(x => x.EnvironmentName == "Test" && x.ApplicationName == "MsCbm.Api"));
 
                 _services.AddLogging();
