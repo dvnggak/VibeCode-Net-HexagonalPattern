@@ -86,6 +86,8 @@ public class Startup
         AppLoggingExtensions.LoggerFactory = loggerFactory;
         _logger = AppLoggingExtensions.CreateLogger<Startup>();
 
+        services.AddApplicationInsightsTelemetry();
+
         services.AddDatabaseDeveloperPageExceptionFilter();
 
         services.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
