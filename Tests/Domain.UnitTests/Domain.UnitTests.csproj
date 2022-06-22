@@ -5,7 +5,7 @@
     <RootNamespace>MsCbm.Domain.UnitTests</RootNamespace>
     <AssemblyName>MsCbm.Domain.UnitTests</AssemblyName>
     <IsPackable>false</IsPackable>
-    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,5 +21,4 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Src\Domain\Domain.csproj" />
   </ItemGroup>
-  
 </Project>

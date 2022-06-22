@@ -5,7 +5,7 @@
     <RootNamespace>MsCbm.Infrastructure.IntegrationTests</RootNamespace>
     <AssemblyName>MsCbm.Infrastructure.IntegrationTests</AssemblyName>
     <IsPackable>false</IsPackable>
-    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
   </PropertyGroup>
 
   <ItemGroup>
