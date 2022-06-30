@@ -12,7 +12,7 @@
     />
     <PackageReference
       Include="SonarAnalyzer.CSharp"
-      Version="8.36.1.44192"
+      Version="8.40.0.48530"
       PrivateAssets="all"
       Condition="$(MSBuildProjectExtension) == '.csproj'"
     />

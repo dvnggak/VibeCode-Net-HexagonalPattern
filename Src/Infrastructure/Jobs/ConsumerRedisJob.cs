@@ -13,8 +13,6 @@ using MsCbm.Application.Common.Models;
 using MsCbm.Application.MessageLog.Create;
 using MsCbm.Domain.Entities;
 using MsCbm.Domain.Enums;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 using Quartz;
 
 namespace MsCbm.Infrastructure.Jobs;

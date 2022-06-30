@@ -5,4 +5,5 @@
 ## Note : for local installation use 'dotnet' prefix. e.g. 'dotnet husky'
 
 ## run all tasks
-#dotnet husky run
+dotnet husky run --name dotnet-format
+dotnet husky run --name dotnet-build
