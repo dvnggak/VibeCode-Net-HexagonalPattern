@@ -87,12 +87,10 @@ public static class JsonApiExtensions
     /// <returns></returns>
     public static DocumentRootJson<T> ToJsonApiPaginated<T>(T data, int totalItems = 1, int pageNumber = 1, int pageSize = 1)
     {
-        var totalPages = 0;
+        var totalPages = 1;
 
         if (pageSize > 0)
             totalPages = totalItems > 0 ? (int)Math.Ceiling(totalItems / (double)pageSize) : totalPages;
-        else
-            totalPages = 1;
 
         var hasPreviousPage = pageNumber > 1;
         var hasNextPage = pageNumber < totalPages;

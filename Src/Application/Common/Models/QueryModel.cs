@@ -174,10 +174,10 @@ public class QueryModel
                 continue;
 
             value.Add(sort[..1] == "-" ? new Sort
-                {
-                    Field = sort[1..],
-                    Direction = "DESC"
-                }
+            {
+                Field = sort[1..],
+                Direction = "DESC"
+            }
                 : new Sort
                 {
                     Field = sort,

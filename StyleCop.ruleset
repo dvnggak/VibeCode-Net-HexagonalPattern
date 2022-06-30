@@ -4,6 +4,7 @@
   <Rules AnalyzerId="SonarAnalyzer.CSharp" RuleNamespace="SonarAnalyzer.CSharp">
     <Rule Id="S100" Action="Warning" />
     <Rule Id="S1128" Action="Warning" />
+    <Rule Id="S1172" Action="None" />
     <Rule Id="S1854" Action="None" />
     <Rule Id="S1858" Action="Warning" />
     <Rule Id="S2148" Action="Warning" />

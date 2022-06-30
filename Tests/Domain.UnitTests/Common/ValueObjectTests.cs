@@ -30,7 +30,9 @@ namespace MsCbm.Domain.UnitTests.Common
 
             public int Y { get; set; }
 
-            private Point() { }
+            private Point()
+            {
+            }
 
             public Point(int x, int y)
             {

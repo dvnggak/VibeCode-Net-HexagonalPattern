@@ -20,5 +20,6 @@ public static class ApplicationDbContextSeed
     /// <returns></returns>
     public static async Task SeedSampleDataAsync(ApplicationDbContext context)
     {
+        // Method intentionally left empty.
     }
 }

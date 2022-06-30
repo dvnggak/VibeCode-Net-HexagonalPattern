@@ -14,8 +14,6 @@ using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
 using MsCbm.Domain.Entities;
 using MsCbm.Domain.Enums;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 using Quartz;
 using Z.EntityFramework.Plus;
 
