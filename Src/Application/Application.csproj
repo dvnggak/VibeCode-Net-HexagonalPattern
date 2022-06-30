@@ -26,17 +26,7 @@
     <PackageReference Include="Z.EntityFramework.Plus.EFCore" Version="6.14.2" />
   </ItemGroup>
 
-   <ItemGroup>
-    <Content Include="System\Data\*.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>  
-  </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\Domain\Domain.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Common\Vms\" />
   </ItemGroup>
 </Project>

@@ -71,16 +71,16 @@ public static class MockData
         var changelogs = new List<Changelog>();
         var mockGuids = new List<Guid>
         {
-            new("3eb669fb-9ea4-42bd-a3df-f35fe0a5006f"),
-            new("92e5a4c3-7e13-466c-9e47-cc07ccd1f008"),
-            new("9e3ea5d5-843d-4ccb-9232-7970f8e3a08f"),
-            new("5c785f88-90ec-4356-bd32-72070d0b1faf"),
-            new("468ac411-8589-4a27-9df7-4e508efb1d5f"),
-            new("3590c92f-cff3-4100-a0c8-f2c19f38fbe7"),
-            new("aa047000-9787-42f7-9232-47d8b18c009f"),
-            new("695a214a-6315-46df-94d3-db60544dbc32"),
-            new("4a58aeb6-c46a-41b2-ac0c-0e82e2266306"),
-            new("3c78d8df-6b2e-4657-8812-ebaa30b3f9e9")
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Guid.NewGuid()
         };
         int sequence = 1;
 
