@@ -7,3 +7,4 @@
 ## run all tasks
 dotnet husky run --name dotnet-format
 dotnet husky run --name dotnet-build
+#dotnet husky run --name dotnet-test
