@@ -21,7 +21,6 @@ namespace MsCbm.Infrastructure.Services;
 public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
 {
     private readonly ILogger<UserAuthorizationHandlerService> _logger;
-    private readonly AppSetting _appSetting;
 
     private static readonly HttpClient _httpClient = new(new HttpHandler(new HttpClientHandler()));
 
@@ -33,10 +32,11 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
     public UserAuthorizationHandlerService(ILogger<UserAuthorizationHandlerService> logger, AppSetting appSetting)
     {
         _logger = logger;
-        _appSetting = appSetting;
 
-        if (!_httpClient.DefaultRequestHeaders.Contains(_appSetting.AuthorizationServer.Header))
-            _httpClient.DefaultRequestHeaders.Add(_appSetting.AuthorizationServer.Header, _appSetting.AuthorizationServer.Secret);
+        _httpClient.BaseAddress ??= new Uri(appSetting.AuthorizationServer.Address);
+
+        if (!_httpClient.DefaultRequestHeaders.Contains(appSetting.AuthorizationServer.Header))
+            _httpClient.DefaultRequestHeaders.Add(appSetting.AuthorizationServer.Header, appSetting.AuthorizationServer.Secret);
     }
 
     /// <summary>
@@ -51,8 +51,9 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
         var userId = user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.NameIdentifier)?.Value;
         var clientId = user.Claims.FirstOrDefault(i => i.Type == Constants.ClientId)?.Value;
 
-        var url = new Uri(_appSetting.AuthorizationServer.Gateway + $"/api/authorize/{userId}/{clientId}/{requirement.PermissionName}");
-        var response = await _httpClient.GetAsync(url);
+        var url = $"api/authorize/{userId}/{clientId}/{requirement.PermissionName}";
+
+        var response = await _httpClient.GetAsync(new Uri(_httpClient.BaseAddress + url));
 
         _logger.LogDebug("Response: \n {response}", response.ToString());
 

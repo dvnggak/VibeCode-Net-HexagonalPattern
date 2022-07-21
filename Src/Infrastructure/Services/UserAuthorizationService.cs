@@ -29,7 +29,6 @@ namespace MsCbm.Infrastructure.Services;
 public class UserAuthorizationService : IUserAuthorizationService
 {
     private readonly ClaimsPrincipal _user;
-    private readonly AppSetting _appSetting;
     private readonly IWebHostEnvironment _environment;
     private readonly ILogger<UserAuthorizationService> _logger;
     private readonly bool _isAuthenticated;
@@ -50,7 +49,6 @@ public class UserAuthorizationService : IUserAuthorizationService
     {
         _logger = logger;
         _user = httpContextAccessor?.HttpContext?.User;
-        _appSetting = appSetting;
         _environment = environment;
         _permissionName = (string)httpContextAccessor?.HttpContext?.Items["CurrentPolicyName"];
         _authorization = httpContextAccessor?.HttpContext?.Request?.Headers?["Authorization"];
@@ -58,13 +56,13 @@ public class UserAuthorizationService : IUserAuthorizationService
         if (httpContextAccessor != null)
             _isAuthenticated = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier) != null;
 
-        if (!_httpClient.DefaultRequestHeaders.Contains(_appSetting.AuthorizationServer.Header))
-            _httpClient.DefaultRequestHeaders.Add(_appSetting.AuthorizationServer.Header, _appSetting.AuthorizationServer.Secret);
+        _httpClient.BaseAddress ??= new Uri(appSetting.AuthorizationServer.Address);
+
+        if (!_httpClient.DefaultRequestHeaders.Contains(appSetting.AuthorizationServer.Header))
+            _httpClient.DefaultRequestHeaders.Add(appSetting.AuthorizationServer.Header, appSetting.AuthorizationServer.Secret);
     }
 
     private bool IsProd() => _environment.IsProduction();
-
-    private bool IsTest() => _environment.IsEnvironment("Test");
 
     /// <summary>
     /// GetUserId
@@ -192,11 +190,9 @@ public class UserAuthorizationService : IUserAuthorizationService
 
         var userId = GetUserId();
         var clientId = GetClientId();
-        var url = new Uri(
-            _appSetting.AuthorizationServer.Gateway +
-            $"/api/user/attribute/{userId}/{clientId}/{_permissionName}");
+        var url = $"api/user/attribute/{userId}/{clientId}/{_permissionName}";
 
-        var response = await _httpClient.GetAsync(url, cancellationToken);
+        var response = await _httpClient.GetAsync(new Uri(_httpClient.BaseAddress + url), cancellationToken);
 
         _logger.LogDebug("Response: \n {response}", response.ToString());
 
@@ -237,10 +233,10 @@ public class UserAuthorizationService : IUserAuthorizationService
 
         var jsonString = JsonConvert.SerializeObject(attributes);
 
-        var url = new Uri(_appSetting.AuthorizationServer.Gateway + $"/api/user/attributes/{serviceName}");
+        var url = $"api/user/attributes/{serviceName}";
 
         var response = await _httpClient.PostAsync(
-            url,
+            new Uri(_httpClient.BaseAddress + url),
             new StringContent(jsonString, Encoding.UTF8, Constants.HeaderJson),
             cancellationToken);
 
@@ -280,15 +276,16 @@ public class UserAuthorizationService : IUserAuthorizationService
         if (!_isAuthenticated)
             return result;
 
-        var jsonString = JsonConvert.SerializeObject(attributes);
-        var url = $"/api/user/attributes/notification/{serviceName}?notifPermission={permission}";
+        var url = $"api/user/attributes/notification/{serviceName}?notifPermission={permission}";
         var enumerable = clientIds.ToList();
 
         if (enumerable.Any())
             url = enumerable.Aggregate(url, (current, clientId) => current + $"&clientId={clientId}");
 
+        var jsonString = JsonConvert.SerializeObject(attributes);
+
         var response = await _httpClient.PostAsync(
-            new Uri(url),
+            new Uri(_httpClient.BaseAddress + url),
             new StringContent(jsonString, Encoding.UTF8, Constants.HeaderJson),
             cancellationToken);
 
@@ -326,8 +323,8 @@ public class UserAuthorizationService : IUserAuthorizationService
         if (!_isAuthenticated)
             return result;
 
-        var url = _appSetting.AuthorizationServer.Gateway + $"/api/user/device/{userId}/{clientId}";
-        var response = await _httpClient.GetAsync(new Uri(url), cancellationToken);
+        var url = $"api/user/device/{userId}/{clientId}";
+        var response = await _httpClient.GetAsync(new Uri(_httpClient.BaseAddress + url), cancellationToken);
 
         _logger.LogDebug("Response: \n {response}", response.ToString());
 
@@ -364,8 +361,8 @@ public class UserAuthorizationService : IUserAuthorizationService
         if (!_isAuthenticated)
             return result;
 
-        var url = _appSetting.AuthorizationServer.Gateway + $"/api/user/email/{userId}";
-        var response = await _httpClient.GetAsync(new Uri(url), cancellationToken);
+        var url = $"api/user/email/{userId}";
+        var response = await _httpClient.GetAsync(new Uri(_httpClient.BaseAddress + url), cancellationToken);
 
         _logger.LogDebug("Response: \n {response}", response.ToString());
 
@@ -400,9 +397,9 @@ public class UserAuthorizationService : IUserAuthorizationService
         if (!_isAuthenticated)
             return result;
 
-        var url = new Uri(
-            _appSetting.AuthorizationServer.Gateway + "api/generalparameter/" + generalParameterCode);
-        var response = await _httpClient.GetAsync(url, cancellationToken);
+        var url = $"api/generalparameter/{generalParameterCode}";
+
+        var response = await _httpClient.GetAsync(new Uri(_httpClient.BaseAddress + url), cancellationToken);
 
         _logger.LogDebug("Response: \n {response}", response.ToString());
 
@@ -447,9 +444,9 @@ public class UserAuthorizationService : IUserAuthorizationService
 
         var userId = GetUserId();
         var clientId = GetClientId();
-        var url = _appSetting.AuthorizationServer.Gateway +
-                  $"/api/user/attribute/service/{userId}/{clientId}/{_permissionName}?getService=true";
-        var response = await _httpClient.GetAsync(new Uri(url), cancellationToken);
+        var url = $"api/user/attribute/service/{userId}/{clientId}/{_permissionName}?getService=true";
+
+        var response = await _httpClient.GetAsync(new Uri(_httpClient.BaseAddress + url), cancellationToken);
 
         _logger.LogDebug("Response: \n {response}", response.ToString());
 
@@ -486,8 +483,9 @@ public class UserAuthorizationService : IUserAuthorizationService
             return result;
 
         var clientId = GetClientId();
-        var url = _appSetting.AuthorizationServer.Gateway + $"/api/user/clientid/{clientId}";
-        var response = await _httpClient.GetAsync(new Uri(url), cancellationToken);
+        var url = $"api/user/clientid/{clientId}";
+
+        var response = await _httpClient.GetAsync(new Uri(_httpClient.BaseAddress + url), cancellationToken);
 
         _logger.LogDebug("Response: \n {response}", response.ToString());
 
@@ -518,8 +516,9 @@ public class UserAuthorizationService : IUserAuthorizationService
         if (!_isAuthenticated)
             return;
 
-        var url = _appSetting.AuthorizationServer.Gateway + $"/api/deviceid/{deviceId}";
-        await _httpClient.DeleteAsync(new Uri(url));
+        var url = $"api/deviceid/{deviceId}";
+
+        await _httpClient.DeleteAsync(new Uri(_httpClient.BaseAddress + url));
     }
 
     /// <summary>
@@ -537,12 +536,13 @@ public class UserAuthorizationService : IUserAuthorizationService
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
 
+        var url = new Uri(_httpClient.BaseAddress + $"api/permission?applicationId={applicationId}");
+
         foreach (var permission in permissions)
         {
             var jsonString = JsonConvert.SerializeObject(permission);
-            var url = _appSetting.AuthorizationServer.Gateway + $"/api/permission?applicationId={applicationId}";
             var response = await _httpClient.PostAsync(
-                new Uri(url),
+                url,
                 new StringContent(jsonString, Encoding.UTF8, Constants.HeaderJson),
                 cancellationToken);
 
