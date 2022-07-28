@@ -149,6 +149,34 @@ public interface IUserAuthorizationService
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task<bool> CreatePermissionsAsync(Guid applicationId, List<PermissionDto> permissions, CancellationToken cancellationToken);
+    
+    /// <summary>
+    /// GetPermissionListAsync
+    /// </summary>
+    /// <param name="applicationId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<List<PermissionListDto>> GetPermissionListAsync(Guid applicationId, CancellationToken cancellationToken);
+    
+    /// <summary>
+    /// CreatePermissionsAsync
+    /// </summary>
+    /// <param name="applicationId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<GroupListReceiveDto> GetPermissionGroupListAsync(Guid applicationId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// CreateGroupPermissionsAsync
+    /// </summary>
+    /// <param name="exist"></param>
+    /// <param name="applicationId"></param>
+    /// <param name="groupCode"></param>
+    /// <param name="groupId"></param>
+    /// <param name="permissionIds"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<bool> CreateGroupPermissionsAsync(bool exist, Guid applicationId, string groupCode, Guid? groupId, List<Guid> permissionIds, CancellationToken cancellationToken);
 }
 
 #pragma warning disable
@@ -167,4 +195,40 @@ public record PermissionDto
     public bool? PutStatus { get; set; }
     public bool? PatchStatus { get; set; }
     public bool? DeleteStatus { get; set; }
+}
+
+public record GroupList
+{
+    public Guid? ApplicationId { get; set; }
+    public string GroupCode { get; set; }
+    public Guid? GroupId { get; set; }
+    public bool? Status { get; set; }
+    public List<Guid> PermissionIds { get; set; }
+}
+
+public record GroupListReceiveDto
+{
+    public List<GroupList> Data { get; set; }
+}
+
+public record PermissionListDto
+{
+    public Guid PermissionId { get; set; }
+    public string PermissionCode { get; set; }
+    public string RequestType { get; set; }
+    public string Path { get; set; }
+    public string Description { get; set; }
+    public string Authorization { get; set; }
+    public bool? Status { get; set; }
+    public Guid ServiceId { get; set; }
+    public Service Service { get; set; }
+}
+
+public record Service
+{
+    public Guid ServiceId { get; set; }
+    public string ServiceCode { get; set; }
+    public string HostName { get; set; }
+    public string ApiScope { get; set; }
+    public bool? Status { get; set; }
 }
