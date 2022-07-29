@@ -14,6 +14,7 @@ using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Exceptions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using Polly.CircuitBreaker;
 
 namespace MsCbm.Api.Middlewares;
 
@@ -114,7 +115,11 @@ public class CustomExceptionHandlerMiddleware
                     Desc = "Internal Server Error"
                 }),
             JsonExtensions.ErrorSerializerSettings());
-        logger.LogWarning("Internal Server Error: {source} - {message}", exception.Source, exception.Message);
+
+        if (exception is BrokenCircuitException)
+            logger.LogWarning("Internal Server Error: {source} - {message}", exception.Source, exception.Message);
+        else
+            logger.LogError(exception, "Internal Server Error: {source} - {message}", exception.Source, exception.Message);
 
         return context.Response.WriteAsync(result);
     }

@@ -4,7 +4,6 @@
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
-using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -101,9 +100,8 @@ public class OverrideResponseHandlerMiddleware
             output.Position = 0;
             await output.CopyToAsync(originalBody);
         }
-        catch (Exception ex)
+        catch
         {
-            _logger.LogCritical(ex, "Error Overriding Response {message}", ex.Message);
             watch.Stop();
 
             throw;
