@@ -118,7 +118,7 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
                     _ => true,
                 };
             })
-            .WaitAndRetryAsync(delay, onRetryAsync: async (_, _) =>
+            .WaitAndRetryAsync(delay, async (_, _) =>
             {
                 _logger.LogDebug("Retrying the request {name}", requestType);
             })

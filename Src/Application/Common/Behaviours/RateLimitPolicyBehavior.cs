@@ -21,12 +21,12 @@ namespace MsCbm.Application.Common.Behaviours;
 [AttributeUsage(AttributeTargets.Class)]
 public class RateLimitPolicyAttribute : Attribute
 {
-    private int _numberOfAllowedExecutions = 20;
-    private int _duration = 5;
+    private int _numberOfAllowedExecutions = 100;
+    private int _duration = 3;
 
     /// <summary>
     /// Gets or sets the amount of times execution allowed per duration.
-    /// Defaults to 3 times.
+    /// Defaults to 100 times.
     /// </summary>
     public int NumberOfAllowedExecutions
     {
@@ -42,7 +42,7 @@ public class RateLimitPolicyAttribute : Attribute
 
     /// <summary>
     /// Gets or sets the duration in seconds.
-    /// Defaults to 30 seconds.
+    /// Defaults to 3 seconds.
     /// </summary>
     public int Duration
     {
@@ -66,7 +66,7 @@ public class RateLimitPolicyAttribute : Attribute
 public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    private AsyncRateLimitPolicy _rateLimit;
+    private AsyncRateLimitPolicy<TResponse> _rateLimit;
 
     /// <summary>
     /// Handle
@@ -80,12 +80,9 @@ public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TR
     {
         var rateLimitAttr = typeof(TRequest).GetCustomAttribute<RateLimitPolicyAttribute>();
 
-        if (rateLimitAttr == null)
-            return await next();
-
-        _rateLimit ??= Policy.RateLimitAsync(
-            rateLimitAttr.NumberOfAllowedExecutions,
-            TimeSpan.FromSeconds(rateLimitAttr.Duration));
+        _rateLimit ??= Policy.RateLimitAsync<TResponse>(
+            rateLimitAttr?.NumberOfAllowedExecutions ?? 100,
+            TimeSpan.FromSeconds(rateLimitAttr?.Duration ?? 3));
 
         return await _rateLimit.ExecuteAsync(() => next());
     }

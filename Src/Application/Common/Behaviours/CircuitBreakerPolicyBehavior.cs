@@ -52,7 +52,7 @@ public class CircuitBreakerPolicyAttribute : Attribute
         set
         {
             if (value < 1)
-                throw new ArgumentException("Duration of break must be higher than 1 minute.", nameof(value));
+                throw new ArgumentException("Duration of break must be higher than 1 second.", nameof(value));
 
             _durationOfBreak = value;
         }
@@ -118,7 +118,7 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
 
     private void OnBreak(DelegateResult<TResponse> _, TimeSpan timeSpan)
     {
-        _logger.LogInformation(
+        _logger.LogWarning(
             "Circuit breaker open for request {name}, reset in {time} seconds",
             _requestType,
             timeSpan.Seconds);

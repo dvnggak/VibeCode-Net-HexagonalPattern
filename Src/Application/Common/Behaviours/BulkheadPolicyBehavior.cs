@@ -1,0 +1,109 @@
+// ------------------------------------------------------------------------------------
+// BulkheadPolicyBehavior.cs  2021
+// Copyright Ahmad Ilman Fadilah. All rights reserved.
+// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+
+using System;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using MediatR;
+using Microsoft.Extensions.Logging;
+using Polly;
+using Polly.Bulkhead;
+
+namespace MsCbm.Application.Common.Behaviours;
+
+/// <summary>
+/// Applies a fallback policy on the MediatR request.
+/// Apply this attribute to the MediatR <see cref="IRequest"/> class (not on the handler).
+/// </summary>
+[AttributeUsage(AttributeTargets.Class)]
+public class BulkheadPolicyAttribute : Attribute
+{
+    private int _maxParallelization = 100;
+    private int _maxQueuingActions = 20;
+
+    /// <summary>
+    /// Gets or sets the max parallelization.
+    /// Defaults to 100 parallel.
+    /// </summary>
+    public int MaxParallelization
+    {
+        get => _maxParallelization;
+        set
+        {
+            if (value < 1)
+            {
+                throw new ArgumentException("Max parallelization count must be higher than 1.", nameof(value));
+            }
+
+            _maxParallelization = value;
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the max queuing actions.
+    /// Defaults to 20 queues.
+    /// </summary>
+    public int MaxQueuingActions
+    {
+        get => _maxQueuingActions;
+        set
+        {
+            if (value < 1)
+            {
+                throw new ArgumentException("Max queuing actions count must be higher than 1.", nameof(value));
+            }
+
+            _maxQueuingActions = value;
+        }
+    }
+}
+
+/// <summary>
+/// Wraps request handler execution of requests decorated with the <see cref="BulkheadPolicyAttribute"/>
+/// inside a policy to handle transient bulk head the execution.
+/// </summary>
+/// <typeparam name="TRequest"></typeparam>
+/// <typeparam name="TResponse"></typeparam>
+public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+    where TRequest : IRequest<TResponse>
+{
+    private readonly ILogger<BulkheadPolicyBehavior<TRequest, TResponse>> _logger;
+
+    private AsyncBulkheadPolicy<TResponse> _bulkHead;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BulkheadPolicyBehavior{TRequest, TResponse}"/> class.
+    /// </summary>
+    /// <param name="logger"></param>
+    public BulkheadPolicyBehavior(ILogger<BulkheadPolicyBehavior<TRequest, TResponse>> logger)
+    {
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// Handle
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellationToken"></param>
+    /// <param name="next"></param>
+    /// <returns></returns>
+    public async Task<TResponse> Handle(
+        TRequest request, CancellationToken cancellationToken, RequestHandlerDelegate<TResponse> next)
+    {
+        var bulkHeadAttr = typeof(TRequest).GetCustomAttribute<BulkheadPolicyAttribute>();
+
+        var requestType = typeof(TRequest).Name;
+
+        _bulkHead ??= Policy
+            .BulkheadAsync<TResponse>(bulkHeadAttr?.MaxParallelization ?? 100, bulkHeadAttr?.MaxQueuingActions ?? 20, async (_) =>
+            {
+                _logger.LogWarning("Bulkhead limit reached for request {name}", requestType);
+            });
+
+        return await _bulkHead.ExecuteAsync(() => next());
+    }
+}
