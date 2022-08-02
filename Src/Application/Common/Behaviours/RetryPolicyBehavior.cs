@@ -12,6 +12,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Exceptions;
 using Polly;
+using Polly.Contrib.WaitAndRetry;
 
 namespace MsCbm.Application.Common.Behaviours;
 
@@ -99,6 +100,12 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
         if (retryAttr == null)
             return await next();
 
+        var delay = Backoff.DecorrelatedJitterBackoffV2(
+            medianFirstRetryDelay: TimeSpan.FromMilliseconds(retryAttr.SleepDuration),
+            retryCount: retryAttr.RetryCount);
+
+        var requestType = typeof(TRequest).Name;
+
         return await Policy<TResponse>
             .Handle<Exception>(ex =>
             {
@@ -111,9 +118,10 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
                     _ => true,
                 };
             })
-            .WaitAndRetryAsync(
-                retryAttr.RetryCount,
-                i => TimeSpan.FromMilliseconds(i * retryAttr.SleepDuration))
-            .ExecuteAsync(async () => await next());
+            .WaitAndRetryAsync(delay, onRetryAsync: async (_, _) =>
+            {
+                _logger.LogDebug("Retrying the request {name}", requestType);
+            })
+            .ExecuteAsync(() => next());
     }
 }
