@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Exceptions;
 using Polly;
 using Polly.CircuitBreaker;
@@ -51,7 +52,7 @@ public class CircuitBreakerPolicyAttribute : Attribute
         set
         {
             if (value < 1)
-                throw new ArgumentException("Duration of break must be higher than 1 minute.", nameof(value));
+                throw new ArgumentException("Duration of break must be higher than 1 second.", nameof(value));
 
             _durationOfBreak = value;
         }
@@ -67,7 +68,20 @@ public class CircuitBreakerPolicyAttribute : Attribute
 public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
+    private readonly ILogger<CircuitBreakerPolicyBehavior<TRequest, TResponse>> _logger;
+    private readonly string _requestType;
+
     private AsyncCircuitBreakerPolicy<TResponse> _circuitBreaker;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CircuitBreakerPolicyBehavior{TRequest, TResponse}"/> class.
+    /// </summary>
+    /// <param name="logger"></param>
+    public CircuitBreakerPolicyBehavior(ILogger<CircuitBreakerPolicyBehavior<TRequest, TResponse>> logger)
+    {
+        _logger = logger;
+        _requestType = typeof(TRequest).Name;
+    }
 
     /// <summary>
     /// Handle
@@ -95,8 +109,23 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
             })
             .CircuitBreakerAsync(
                 circuitBreakerAttr?.ExceptionAllowed ?? 3,
-                TimeSpan.FromSeconds(circuitBreakerAttr?.DurationOfBreak ?? 30));
+                TimeSpan.FromSeconds(circuitBreakerAttr?.DurationOfBreak ?? 30),
+                OnBreak,
+                OnReset);
 
-        return await _circuitBreaker.ExecuteAsync(async () => await next());
+        return await _circuitBreaker.ExecuteAsync(() => next());
+    }
+
+    private void OnBreak(DelegateResult<TResponse> _, TimeSpan timeSpan)
+    {
+        _logger.LogWarning(
+            "Circuit breaker open for request {name}, reset in {time} seconds",
+            _requestType,
+            timeSpan.Seconds);
+    }
+
+    private void OnReset()
+    {
+        _logger.LogDebug("Resetting Circuit breaker for request {name}", _requestType);
     }
 }

@@ -11,6 +11,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Polly;
 using Polly.CircuitBreaker;
+using Polly.Contrib.WaitAndRetry;
+using Polly.Retry;
+using Polly.Wrap;
 
 namespace MsCbm.Application.Common.Models;
 
@@ -19,13 +22,19 @@ namespace MsCbm.Application.Common.Models;
 /// </summary>
 public class HttpHandler : DelegatingHandler
 {
-    private readonly AsyncCircuitBreakerPolicy<HttpResponseMessage> _circuitBreaker;
+    private AsyncCircuitBreakerPolicy<HttpResponseMessage> _circuitBreaker;
 
     /// <summary>
     /// Gets or sets a value indicating whether UsingCircuitBreaker
     /// </summary>
     /// <value></value>
     public bool UsingCircuitBreaker { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether UsingWaitRetry
+    /// </summary>
+    /// <value></value>
+    public bool UsingWaitRetry { get; set; }
 
     /// <summary>
     /// Gets or sets the amount of times to exception allowed the execution.
@@ -42,16 +51,26 @@ public class HttpHandler : DelegatingHandler
     public int DurationOfBreak { get; set; } = 30;
 
     /// <summary>
+    /// Gets or sets the amount of times to retry the execution.
+    /// Defaults to 3 times.
+    /// </summary>
+    /// <value></value>
+    public int RetryCount { get; set; } = 3;
+
+    /// <summary>
+    /// Gets or sets the sleep duration to retry the execution in milliseconds.
+    /// Defaults to 200 milliseconds.
+    /// </summary>
+    /// <value></value>
+    public int SleepDuration { get; set; } = 200;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="HttpHandler"/> class.
     /// </summary>
     /// <param name="innerHandler"></param>
     public HttpHandler(HttpMessageHandler innerHandler)
         : base(innerHandler)
     {
-        _circuitBreaker = Polly.Policy
-            .HandleResult<HttpResponseMessage>(r => r.StatusCode == HttpStatusCode.InternalServerError)
-            .Or<Exception>()
-            .CircuitBreakerAsync(ExceptionAllowed, TimeSpan.FromSeconds(DurationOfBreak));
     }
 
     /// <summary>
@@ -62,7 +81,51 @@ public class HttpHandler : DelegatingHandler
     /// <returns></returns>
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        return UsingCircuitBreaker ? await _circuitBreaker.ExecuteAsync(() => base.SendAsync(request, cancellationToken)) :
-            await base.SendAsync(request, cancellationToken);
+        if (UsingCircuitBreaker || UsingWaitRetry)
+        {
+            if (UsingCircuitBreaker)
+                _circuitBreaker ??= GetCircuitBreakerPolicy(ExceptionAllowed, DurationOfBreak);
+
+            if (UsingWaitRetry)
+            {
+                var retryPolicy = GetWaitRetryPolicy(RetryCount, SleepDuration);
+
+                AsyncPolicyWrap<HttpResponseMessage> policy = null;
+
+                policy = UsingCircuitBreaker ?
+                    Polly.Policy.WrapAsync(_circuitBreaker, retryPolicy) :
+                    Polly.Policy.WrapAsync(retryPolicy);
+
+                return await policy.ExecuteAsync(() => base.SendAsync(request, cancellationToken));
+            }
+
+            return await _circuitBreaker.ExecuteAsync(() => base.SendAsync(request, cancellationToken));
+        }
+
+        return await base.SendAsync(request, cancellationToken);
+    }
+
+    private static PolicyBuilder<HttpResponseMessage> GetPolicyBuilder()
+    {
+        return Polly.Policy
+            .HandleResult<HttpResponseMessage>(r => r.StatusCode >= HttpStatusCode.InternalServerError)
+            .Or<Exception>();
+    }
+
+    private static AsyncRetryPolicy<HttpResponseMessage> GetWaitRetryPolicy(
+        int retryCount, int sleepDuration)
+    {
+        var delay = Backoff.DecorrelatedJitterBackoffV2(
+            medianFirstRetryDelay: TimeSpan.FromMilliseconds(sleepDuration),
+            retryCount: retryCount);
+
+        return GetPolicyBuilder().WaitAndRetryAsync(delay);
+    }
+
+    private static AsyncCircuitBreakerPolicy<HttpResponseMessage> GetCircuitBreakerPolicy(
+        int exceptionAllowed, int durationOfBreak)
+    {
+        return GetPolicyBuilder()
+            .CircuitBreakerAsync(exceptionAllowed, TimeSpan.FromSeconds(durationOfBreak));
     }
 }
