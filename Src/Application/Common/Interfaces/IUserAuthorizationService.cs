@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MsCbm.Application.Common.Models;
+using MsCbm.Application.Dtos;
 
 namespace MsCbm.Application.Common.Interfaces;
 
@@ -148,7 +149,7 @@ public interface IUserAuthorizationService
     /// <param name="permissions"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<bool> CreatePermissionsAsync(Guid applicationId, List<PermissionDto> permissions, CancellationToken cancellationToken);
+    Task<List<ResponsePermissionDto>> CreatePermissionsAsync(Guid applicationId, List<PermissionDto> permissions, CancellationToken cancellationToken);
     
     /// <summary>
     /// GetPermissionListAsync
@@ -176,7 +177,7 @@ public interface IUserAuthorizationService
     /// <param name="permissionIds"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<bool> CreateGroupPermissionsAsync(bool exist, Guid applicationId, string groupCode, Guid? groupId, List<Guid> permissionIds, CancellationToken cancellationToken);
+    Task<ResponsePermissionGroupDto> CreateGroupPermissionsAsync(bool exist, Guid applicationId, string groupCode, Guid? groupId, List<Guid> permissionIds, CancellationToken cancellationToken);
 }
 
 #pragma warning disable

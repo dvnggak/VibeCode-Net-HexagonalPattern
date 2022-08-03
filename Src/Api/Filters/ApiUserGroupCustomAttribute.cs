@@ -12,8 +12,8 @@ namespace MsCbm.Api.Filters;
 /// <summary>
 /// ApiUserGroupCustomAttribute
 /// </summary>
-[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
-public class ApiUserGroupCustomAttribute : Attribute  
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public abstract class ApiUserGroupCustomAttribute : Attribute  
 {
     /// <summary>
     /// Gets or sets role
