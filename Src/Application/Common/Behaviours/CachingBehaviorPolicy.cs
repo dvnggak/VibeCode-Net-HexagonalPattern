@@ -1,0 +1,85 @@
+// ------------------------------------------------------------------------------------
+// CachingBehavior.cs  2021
+// Copyright Ahmad Ilman Fadilah. All rights reserved.
+// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using MediatR;
+using Microsoft.Extensions.Logging;
+using MsCbm.Application.Common.Interfaces;
+
+namespace MsCbm.Application.Common.Behaviours;
+
+/// <summary>
+/// MediatR Caching Pipeline Behavior
+/// </summary>
+/// <typeparam name="TRequest"></typeparam>
+/// <typeparam name="TResponse"></typeparam>
+public class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+    where TRequest : IRequest<TResponse>
+{
+    private readonly IEnumerable<ICachePolicy<TRequest, TResponse>> _cachePolicies;
+    private readonly ICache _cache;
+    private readonly ILogger<CachingBehavior<TRequest, TResponse>> _logger;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CachingBehavior{TRequest, TResponse}"/> class.
+    /// </summary>
+    /// <param name="cache"></param>
+    /// <param name="logger"></param>
+    /// <param name="cachePolicies"></param>
+    public CachingBehavior(
+        ICache cache,
+        ILogger<CachingBehavior<TRequest, TResponse>> logger,
+        IEnumerable<ICachePolicy<TRequest, TResponse>> cachePolicies)
+    {
+        _cache = cache;
+        _logger = logger;
+        _cachePolicies = cachePolicies;
+    }
+
+    /// <summary>
+    /// Handle
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellationToken"></param>
+    /// <param name="next"></param>
+    /// <returns></returns>
+    public async Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken, RequestHandlerDelegate<TResponse> next)
+    {
+        var cachePolicy = _cachePolicies.FirstOrDefault();
+
+        if (cachePolicy == null)
+            return await next();
+
+        var cacheKey = cachePolicy.GetCacheKey(request);
+        var cachedResponse = await _cache.GetAsync<TResponse>(cacheKey, cancellationToken);
+
+        var requestName = typeof(TRequest).Name;
+
+        if (cachedResponse != null)
+        {
+            _logger.LogDebug("Response retrieved {requestName} from cache. CacheKey: {cacheKey}", requestName, cacheKey);
+
+            return cachedResponse;
+        }
+
+        var response = await next();
+
+        _logger.LogDebug("Caching response for {requestName} with cache key: {cacheKey}", requestName, cacheKey);
+
+        await _cache.SetAsync(
+            cacheKey,
+            response,
+            cachePolicy.SlidingExpiration,
+            cachePolicy.AbsoluteExpiration,
+            cachePolicy.AbsoluteExpirationRelativeToNow,
+            cancellationToken);
+
+        return response;
+    }
+}

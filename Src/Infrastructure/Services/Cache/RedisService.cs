@@ -271,6 +271,35 @@ public class RedisService : BaseService, IRedisService
     }
 
     /// <summary>
+    /// SaveAsync
+    /// </summary>
+    /// <param name="key">Redis identifier key</param>
+    /// <param name="value"></param>
+    /// <param name="expiry"></param>
+    /// <param name="isPublic"></param>
+    /// <typeparam name="T"></typeparam>
+    /// <returns></returns>
+    public async Task<string> SaveAsync<T>(string key, T value, TimeSpan? expiry = null, bool isPublic = false)
+    {
+        _logger.LogDebug("Process save data to Redis with key '{key}'", key);
+
+        var resultKey = "";
+
+        if (key != null && value != null)
+        {
+            resultKey = GenerateKey(key, isPublic);
+
+            var stringValue = JsonConvert.SerializeObject(value, _jsonSerializerSettings);
+
+            await Database.StringSetAsync(resultKey, stringValue, expiry);
+
+            _logger.LogDebug("Save to Redis success with key: {resultKey}", resultKey);
+        }
+
+        return resultKey;
+    }
+
+    /// <summary>
     /// SaveSubAsync
     /// </summary>
     /// <param name="sub">Redis sub key</param>
@@ -311,8 +340,9 @@ public class RedisService : BaseService, IRedisService
     /// <param name="value"></param>
     /// <param name="index"></param>
     /// <param name="isPublic"></param>
+    /// <typeparam name="T"></typeparam>
     /// <returns></returns>
-    public async Task SaveSetAsync(string key, object value, string[] index, bool isPublic = false)
+    public async Task SaveSetAsync<T>(string key, T value, string[] index, bool isPublic = false)
     {
         _logger.LogDebug("Process save set data to Redis with key '{key}'", key);
 

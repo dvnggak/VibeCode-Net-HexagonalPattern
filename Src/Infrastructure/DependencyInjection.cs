@@ -68,6 +68,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IRedisService, RedisService>();
         services.AddSingleton<IProducerService, ProducerService>();
+        services.AddSingleton<ICache, CacheService>();
         services.AddHostedService<ConsumerService>();
 
         services.AddHostedService<LifetimeEventsHostedService>();

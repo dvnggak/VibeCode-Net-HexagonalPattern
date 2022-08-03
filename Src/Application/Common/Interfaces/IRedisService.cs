@@ -4,6 +4,7 @@
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MsCbm.Application.Dtos;
@@ -76,6 +77,17 @@ public interface IRedisService
     Task<IEnumerable<RedisDto>> GetBySubKeyAsync(string sub, bool isPublic = false);
 
     /// <summary>
+    /// SaveStringAsync
+    /// </summary>
+    /// <param name="key">Redis identifier key</param>
+    /// <param name="value"></param>
+    /// <param name="expiry"></param>
+    /// <param name="isPublic"></param>
+    /// <typeparam name="T"></typeparam>
+    /// <returns></returns>
+    Task<string> SaveAsync<T>(string key, T value, TimeSpan? expiry = null, bool isPublic = false);
+
+    /// <summary>
     /// SaveSubAsync
     /// </summary>
     /// <param name="sub">Redis sub key</param>
@@ -92,8 +104,9 @@ public interface IRedisService
     /// <param name="value"></param>
     /// <param name="index"></param>
     /// <param name="isPublic"></param>
+    /// <typeparam name="T"></typeparam>
     /// <returns></returns>
-    Task SaveSetAsync(string key, object value, string[] index, bool isPublic = false);
+    Task SaveSetAsync<T>(string key, T value, string[] index, bool isPublic = false);
 
     /// <summary>
     /// ListLeftPushAsync

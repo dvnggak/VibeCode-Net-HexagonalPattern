@@ -94,6 +94,8 @@ public class Startup
 
         services.AddSingleton(AppSetting);
 
+        services.AddDistributedMemoryCache();
+
         services.AddMemoryCache();
 
         services.AddHttpContextAccessor();
