@@ -8,18 +8,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using JsonApiSerializer.JsonApi;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Logging;
+using MsCbm.Api.Extension;
 using MsCbm.Api.Filters;
-using MsCbm.Application.Common.Exceptions;
 using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
+using MsCbm.Application.Dtos;
 using NSwag.Annotations;
 
 namespace MsCbm.Api.Controllers;
@@ -40,7 +40,8 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     /// <param name="userAuthorizationService">Set userAuthorizationService to get User's Attributes</param>
     /// <param name="logger">Set logger to perform logging</param>
     /// <returns></returns>
-    public DevelopmentController(IUserAuthorizationService userAuthorizationService, ILogger<DevelopmentController> logger)
+    public DevelopmentController(IUserAuthorizationService userAuthorizationService,
+        ILogger<DevelopmentController> logger)
         : base(logger)
     {
         _userAuthorizationService = userAuthorizationService;
@@ -60,65 +61,10 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
     [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
     [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
-    public async Task<Unit> AddPermissions([BindRequired] Guid Id, [FromQuery][BindRequired] Guid ServiceId, CancellationToken cancellationToken)
+    public async Task<DocumentRootJson<ResponsePermissionVm>> AddPermissions([BindRequired] Guid Id,
+        [FromQuery] [BindRequired] Guid ServiceId, CancellationToken cancellationToken)
     {
-        var controllerActionList = Assembly.GetAssembly(typeof(Startup)).GetTypes()
-            .Where(type => typeof(ControllerBase).IsAssignableFrom(type) &&
-                type.GetCustomAttributes<ServiceFilterAttribute>().Any(x => x.ServiceType.Equals(typeof(ApiAuthorizeFilterAttribute))) &&
-                !type.GetCustomAttributes<ServiceFilterAttribute>().Any(x => x.ServiceType.Equals(typeof(ApiDevelopmentFilterAttribute))))
-            .SelectMany(type => type
-                .GetMethods(BindingFlags.Instance | BindingFlags.DeclaredOnly | BindingFlags.Public)
-                .Where(x => !x.GetCustomAttributes<CompilerGeneratedAttribute>().Any() &&
-                    x.GetCustomAttributes<SwaggerResponseAttribute>().Any())
-                .Select(x =>
-                {
-                    var apiVersion = type.GetCustomAttribute<ApiVersionAttribute>().Versions[0]
-                        .ToString()
-                        .Replace(".0", string.Empty);
-                    var urlTemplate = type.GetCustomAttribute<RouteAttribute>().Template;
-
-                    var method = string.Empty;
-                    var urlExt = string.Empty;
-
-                    if (x.GetCustomAttribute<HttpGetAttribute>() is var httpAttr && httpAttr != null)
-                    {
-                        method = "GET";
-                        urlExt = httpAttr.Template;
-                    }
-                    else if (x.GetCustomAttribute<HttpPostAttribute>() is var httpAttr1 && httpAttr1 != null)
-                    {
-                        method = "POST";
-                        urlExt = httpAttr1.Template;
-                    }
-                    else if (x.GetCustomAttribute<HttpPutAttribute>() is var httpAttr2 && httpAttr2 != null)
-                    {
-                        method = "PUT";
-                        urlExt = httpAttr2.Template;
-                    }
-                    else if (x.GetCustomAttribute<HttpDeleteAttribute>() is var httpAttr3 && httpAttr3 != null)
-                    {
-                        method = "DELETE";
-                        urlExt = httpAttr3.Template;
-                    }
-                    else if (x.GetCustomAttribute<HttpPatchAttribute>() is var httpAttr4 && httpAttr4 != null)
-                    {
-                        method = "PATCH";
-                        urlExt = httpAttr4.Template;
-                    }
-
-                    urlExt = string.IsNullOrEmpty(urlExt) ? string.Empty : $"/{urlExt}";
-
-                    return new
-                    {
-                        Controller = type.Name.Replace("Controller", string.Empty).ToLower(),
-                        Action = x.Name.ToLower(),
-                        Url = $"/{urlTemplate.Replace("{version:apiVersion}", apiVersion)}{urlExt}",
-                        Method = method
-                    };
-                }))
-            .OrderBy(x => x.Controller)
-            .ThenBy(x => x.Action)
-            .ToList();
+        var controllerActionList = GetControllerListExtension.GetControllerList();
 
         var list = new List<PermissionDto>();
         foreach (var item in controllerActionList)
@@ -158,14 +104,13 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
             })
             .ToList();
 
-        var success = await _userAuthorizationService.CreatePermissionsAsync(Id, list, cancellationToken);
+        var response = await _userAuthorizationService.CreatePermissionsAsync(Id, list, cancellationToken);
 
-        if (!success)
-            throw new BadRequestException("Cant add permission");
+        var result = new ResponsePermissionVm { ResponsePermissionDtos = response };
 
-        return Unit.Value;
+        return JsonApiExtensions.ToJsonApi(result);
     }
-    
+
     /// <summary>
     /// Add Permissions Group
     /// </summary>
@@ -175,79 +120,24 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     /// <returns></returns>
     [HttpPost("group/{ApplicationId}")]
     [Produces(Constants.HeaderJson)]
-    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Add Permissions")]
+    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Add Permissions Group")]
     [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
     [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
     [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
     [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
-    public async Task<Unit> AddGroup([BindRequired] Guid ApplicationId,[FromQuery][BindRequired] Guid ServiceId, CancellationToken cancellationToken)
+    public async Task<DocumentRootJson<ResponsePermissionGroupVM>> AddGroup([BindRequired] Guid ApplicationId,
+        [FromQuery] [BindRequired] Guid ServiceId, CancellationToken cancellationToken)
     {
-        var controllerActionList = Assembly.GetAssembly(typeof(Startup)).GetTypes()
-            .Where(type => typeof(ControllerBase).IsAssignableFrom(type) &&
-                type.GetCustomAttributes<ServiceFilterAttribute>().Any(x => x.ServiceType.Equals(typeof(ApiAuthorizeFilterAttribute))) &&
-                !type.GetCustomAttributes<ServiceFilterAttribute>().Any(x => x.ServiceType.Equals(typeof(ApiDevelopmentFilterAttribute))))
-            .SelectMany(type => type
-                .GetMethods(BindingFlags.Instance | BindingFlags.DeclaredOnly | BindingFlags.Public)
-                .Where(x => !x.GetCustomAttributes<CompilerGeneratedAttribute>().Any() &&
-                    x.GetCustomAttributes<SwaggerResponseAttribute>().Any())
-                .Select(x =>
-                {
-                    var method = string.Empty;
-                    var urlExt = string.Empty;
-                    List<string> group = new List<string>();
+        var controllerActionList = GetControllerListExtension.GetControllerList();
+        var permissionLists =
+            await _userAuthorizationService.GetPermissionListAsync(applicationId: ApplicationId, cancellationToken);
+        var groupList =
+            await _userAuthorizationService.GetPermissionGroupListAsync(applicationId: ApplicationId,
+                cancellationToken);
+        List<ResponsePermissionGroup> responsePermissionGroups = new List<ResponsePermissionGroup>();
+        var listGroups = controllerActionList.SelectMany(x => x.Group).GroupBy(x => x).Select(x => x.Key)
+            .OrderBy(x => x).ToList();
 
-                    if (x.GetCustomAttribute<HttpGetAttribute>() is var httpAttr && httpAttr != null)
-                    {
-                        method = "GET";
-                        urlExt = httpAttr.Template;
-                    }
-                    else if (x.GetCustomAttribute<HttpPostAttribute>() is var httpAttr1 && httpAttr1 != null)
-                    {
-                        method = "POST";
-                        urlExt = httpAttr1.Template;
-                    }
-                    else if (x.GetCustomAttribute<HttpPutAttribute>() is var httpAttr2 && httpAttr2 != null)
-                    {
-                        method = "PUT";
-                        urlExt = httpAttr2.Template;
-                    }
-                    else if (x.GetCustomAttribute<HttpDeleteAttribute>() is var httpAttr3 && httpAttr3 != null)
-                    {
-                        method = "DELETE";
-                        urlExt = httpAttr3.Template;
-                    }
-                    else if (x.GetCustomAttribute<HttpPatchAttribute>() is var httpAttr4 && httpAttr4 != null)
-                    {
-                        method = "PATCH";
-                        urlExt = httpAttr4.Template;
-                    }
-                    
-                    if (x.GetCustomAttribute<ApiUserGroupCustomAttribute>() is var groupAttr && groupAttr != null)
-                    {
-                        group = groupAttr.Group.ToList();
-                    }
-
-                    urlExt = string.IsNullOrEmpty(urlExt) ? string.Empty : $"/{urlExt}";
-
-                    return new
-                    {
-                        Controller = type.Name.Replace("Controller", string.Empty).ToLower(),
-                        Action = x.Name.ToLower(),
-                        Method = method,
-                        Group = group
-                    };
-                }))
-            .OrderBy(x => x.Controller)
-            .ThenBy(x => x.Action)
-            .ToList();
-
-        var permissionLists = await _userAuthorizationService.GetPermissionListAsync(applicationId: ApplicationId, cancellationToken);
-        
-        var groupList = await _userAuthorizationService.GetPermissionGroupListAsync(applicationId: ApplicationId, cancellationToken);
-
-
-        var listGroups = controllerActionList.SelectMany(x => x.Group).GroupBy(x => x).Select(x => x.Key).OrderBy(x => x).ToList();
-        
         foreach (var item in listGroups)
         {
             var guidList = new List<Guid>();
@@ -255,10 +145,10 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
             foreach (var var in group)
             {
                 var permissionId = permissionLists.Where(x =>
-                    x.PermissionCode == $"{var.Controller}_{var.Action}" && 
+                    x.PermissionCode == $"{var.Controller}_{var.Action}" &&
                     x.RequestType.ToLower().Equals(var.Method.ToLower()) &&
                     x.Service.ServiceId.Equals(ServiceId)).Select(x => x.PermissionId).ToList();
-                
+
                 guidList.AddRange(permissionId);
             }
 
@@ -269,12 +159,20 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
                     .FirstOrDefault()
                 : null;
 
-            var success = await _userAuthorizationService.CreateGroupPermissionsAsync(checkExist, ApplicationId, item, idGroup, guidList, cancellationToken);
-            
-            if (!success)
-               throw new BadRequestException("Cant add Group permission");
+            var controllerList = group.Select(x => x.Action).ToList();
+            var response = await _userAuthorizationService.CreateGroupPermissionsAsync(checkExist, ApplicationId, item,
+                idGroup, guidList, cancellationToken);
+
+            responsePermissionGroups.Add(new ResponsePermissionGroup
+            {
+                GroupName = item,
+                Controllerlist = controllerList,
+                ResponsePermissionDtos = response
+            });
         }
-        
-        return Unit.Value;
+
+        var result = new ResponsePermissionGroupVM { ResponsePermissionGroups = responsePermissionGroups };
+
+        return JsonApiExtensions.ToJsonApi(result);
     }
 }
