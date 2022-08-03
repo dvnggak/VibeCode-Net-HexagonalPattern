@@ -38,10 +38,10 @@ public class HttpHandler : DelegatingHandler
 
     /// <summary>
     /// Gets or sets the amount of times to exception allowed the execution.
-    /// Defaults to 3 times.
+    /// Defaults to 10 times.
     /// </summary>
     /// <value></value>
-    public int ExceptionAllowed { get; set; } = 3;
+    public int ExceptionAllowed { get; set; } = 10;
 
     /// <summary>
     /// Gets or sets the duration of break in seconds.

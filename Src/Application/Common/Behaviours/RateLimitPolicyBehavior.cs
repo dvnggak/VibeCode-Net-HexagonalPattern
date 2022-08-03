@@ -9,7 +9,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
-using Polly;
+using MsCbm.Application.Common.Models;
 using Polly.RateLimit;
 
 namespace MsCbm.Application.Common.Behaviours;
@@ -22,7 +22,7 @@ namespace MsCbm.Application.Common.Behaviours;
 public class RateLimitPolicyAttribute : Attribute
 {
     private int _numberOfAllowedExecutions = 100;
-    private int _duration = 3;
+    private int _durationLimit = 3;
 
     /// <summary>
     /// Gets or sets the amount of times execution allowed per duration.
@@ -41,18 +41,18 @@ public class RateLimitPolicyAttribute : Attribute
     }
 
     /// <summary>
-    /// Gets or sets the duration in seconds.
+    /// Gets or sets the duration limit in seconds.
     /// Defaults to 3 seconds.
     /// </summary>
-    public int Duration
+    public int DurationLimit
     {
-        get => _duration;
+        get => _durationLimit;
         set
         {
             if (value < 1)
-                throw new ArgumentException("Duration must be higher than 1 second.", nameof(value));
+                throw new ArgumentException("Duration limit must be higher than 1 second.", nameof(value));
 
-            _duration = value;
+            _durationLimit = value;
         }
     }
 }
@@ -66,7 +66,18 @@ public class RateLimitPolicyAttribute : Attribute
 public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
+    private readonly RateLimit _rateLimitPolicy;
+
     private AsyncRateLimitPolicy<TResponse> _rateLimit;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RateLimitPolicyBehavior{TRequest, TResponse}"/> class.
+    /// </summary>
+    /// <param name="appSetting"></param>
+    public RateLimitPolicyBehavior(AppSetting appSetting)
+    {
+        _rateLimitPolicy = appSetting.ResiliencyPolicy.RateLimit;
+    }
 
     /// <summary>
     /// Handle
@@ -80,9 +91,9 @@ public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TR
     {
         var rateLimitAttr = typeof(TRequest).GetCustomAttribute<RateLimitPolicyAttribute>();
 
-        _rateLimit ??= Policy.RateLimitAsync<TResponse>(
-            rateLimitAttr?.NumberOfAllowedExecutions ?? 100,
-            TimeSpan.FromSeconds(rateLimitAttr?.Duration ?? 3));
+        _rateLimit ??= Polly.Policy.RateLimitAsync<TResponse>(
+            rateLimitAttr?.NumberOfAllowedExecutions ?? _rateLimitPolicy.NumberOfAllowedExecutions,
+            TimeSpan.FromSeconds(rateLimitAttr?.DurationLimit ?? _rateLimitPolicy.DurationLimit));
 
         return await _rateLimit.ExecuteAsync(() => next());
     }

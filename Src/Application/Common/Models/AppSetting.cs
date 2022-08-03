@@ -50,6 +50,12 @@ public record AppSetting
     public Kestrel Kestrel { get; set; }
 
     /// <summary>
+    /// Gets or sets resiliency policy
+    /// </summary>
+    /// <returns></returns>
+    public ResiliencyPolicy ResiliencyPolicy { get; set; }
+
+    /// <summary>
     /// Gets or sets connectionStrings
     /// </summary>
     /// <returns></returns>
@@ -227,6 +233,84 @@ public record MinResponseDataRate
     /// </summary>
     /// <value></value>
     public int GracePeriod { get; set; } = 10;
+}
+
+/// <summary>
+/// ResiliencyPolicy
+/// </summary>
+public record ResiliencyPolicy
+{
+    /// <summary>
+    /// Gets or sets Bulkhead
+    /// </summary>
+    /// <value></value>
+    public Bulkhead Bulkhead { get; set; }
+
+    /// <summary>
+    /// Gets or sets CircuitBreaker
+    /// </summary>
+    /// <value></value>
+    public CircuitBreaker CircuitBreaker { get; set; }
+
+    /// <summary>
+    /// Gets or sets RateLimit
+    /// </summary>
+    /// <value></value>
+    public RateLimit RateLimit { get; set; }
+}
+
+/// <summary>
+/// Bulkhead
+/// </summary>
+public record Bulkhead
+{
+    /// <summary>
+    /// Gets or sets MaxParallelization
+    /// </summary>
+    /// <value></value>
+    public int MaxParallelization { get; set; } = 120;
+
+    /// <summary>
+    /// Gets or sets MaxQueuingActions
+    /// </summary>
+    /// <value></value>
+    public int MaxQueuingActions { get; set; } = 60;
+}
+
+/// <summary>
+/// Bulkhead
+/// </summary>
+public record CircuitBreaker
+{
+    /// <summary>
+    /// Gets or sets ExceptionAllowed
+    /// </summary>
+    /// <value></value>
+    public int ExceptionAllowed { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets DurationOfBreak
+    /// </summary>
+    /// <value></value>
+    public int DurationOfBreak { get; set; } = 30;
+}
+
+/// <summary>
+/// RateLimit
+/// </summary>
+public record RateLimit
+{
+    /// <summary>
+    /// Gets or sets NumberOfAllowedExecutions
+    /// </summary>
+    /// <value></value>
+    public int NumberOfAllowedExecutions { get; set; } = 100;
+
+    /// <summary>
+    /// Gets or sets DurationLimit
+    /// </summary>
+    /// <value></value>
+    public int DurationLimit { get; set; } = 1;
 }
 
 /// <summary>

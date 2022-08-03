@@ -72,13 +72,13 @@ public class FallbackPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         if (fallbackAttr == null)
             return await next();
 
-        var requestType = typeof(TRequest).Name;
+        var requestName = typeof(TRequest).Name;
 
         return await Policy<TResponse>
             .Handle<Exception>()
             .FallbackAsync((TResponse)fallbackAttr.FallbackResponse, async (_, _) =>
             {
-                _logger.LogInformation("Falling back response for request {name}", requestType);
+                _logger.LogInformation("Falling back response for request {name}", requestName);
             })
             .ExecuteAsync(() => next());
     }

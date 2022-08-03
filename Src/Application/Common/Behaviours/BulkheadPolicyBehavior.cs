@@ -10,7 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using Polly;
+using MsCbm.Application.Common.Models;
 using Polly.Bulkhead;
 
 namespace MsCbm.Application.Common.Behaviours;
@@ -72,6 +72,8 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     where TRequest : IRequest<TResponse>
 {
     private readonly ILogger<BulkheadPolicyBehavior<TRequest, TResponse>> _logger;
+    private readonly Bulkhead _bulkHeadPolicy;
+    private readonly string _requestName;
 
     private AsyncBulkheadPolicy<TResponse> _bulkHead;
 
@@ -79,9 +81,13 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     /// Initializes a new instance of the <see cref="BulkheadPolicyBehavior{TRequest, TResponse}"/> class.
     /// </summary>
     /// <param name="logger"></param>
-    public BulkheadPolicyBehavior(ILogger<BulkheadPolicyBehavior<TRequest, TResponse>> logger)
+    /// <param name="appSetting"></param>
+    public BulkheadPolicyBehavior(
+        ILogger<BulkheadPolicyBehavior<TRequest, TResponse>> logger, AppSetting appSetting)
     {
         _logger = logger;
+        _bulkHeadPolicy = appSetting.ResiliencyPolicy.Bulkhead;
+        _requestName = typeof(TRequest).Name;
     }
 
     /// <summary>
@@ -96,12 +102,12 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     {
         var bulkHeadAttr = typeof(TRequest).GetCustomAttribute<BulkheadPolicyAttribute>();
 
-        var requestType = typeof(TRequest).Name;
-
-        _bulkHead ??= Policy
-            .BulkheadAsync<TResponse>(bulkHeadAttr?.MaxParallelization ?? 100, bulkHeadAttr?.MaxQueuingActions ?? 20, async (_) =>
+        _bulkHead ??= Polly.Policy.BulkheadAsync<TResponse>(
+            bulkHeadAttr?.MaxParallelization ?? _bulkHeadPolicy.MaxParallelization,
+            bulkHeadAttr?.MaxQueuingActions ?? _bulkHeadPolicy.MaxQueuingActions,
+            async (_) =>
             {
-                _logger.LogWarning("Bulkhead limit reached for request {name}", requestType);
+                _logger.LogInformation("Bulkhead limit reached for request {name}", _requestName);
             });
 
         return await _bulkHead.ExecuteAsync(() => next());

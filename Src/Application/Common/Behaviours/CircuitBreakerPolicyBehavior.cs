@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Exceptions;
+using MsCbm.Application.Common.Models;
 using Polly;
 using Polly.CircuitBreaker;
 
@@ -69,7 +70,8 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
     where TRequest : IRequest<TResponse>
 {
     private readonly ILogger<CircuitBreakerPolicyBehavior<TRequest, TResponse>> _logger;
-    private readonly string _requestType;
+    private readonly CircuitBreaker _circuitBreakerPolicy;
+    private readonly string _requestName;
 
     private AsyncCircuitBreakerPolicy<TResponse> _circuitBreaker;
 
@@ -77,10 +79,13 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
     /// Initializes a new instance of the <see cref="CircuitBreakerPolicyBehavior{TRequest, TResponse}"/> class.
     /// </summary>
     /// <param name="logger"></param>
-    public CircuitBreakerPolicyBehavior(ILogger<CircuitBreakerPolicyBehavior<TRequest, TResponse>> logger)
+    /// <param name="appSetting"></param>
+    public CircuitBreakerPolicyBehavior(
+        ILogger<CircuitBreakerPolicyBehavior<TRequest, TResponse>> logger, AppSetting appSetting)
     {
         _logger = logger;
-        _requestType = typeof(TRequest).Name;
+        _circuitBreakerPolicy = appSetting.ResiliencyPolicy.CircuitBreaker;
+        _requestName = typeof(TRequest).Name;
     }
 
     /// <summary>
@@ -108,8 +113,8 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
                 };
             })
             .CircuitBreakerAsync(
-                circuitBreakerAttr?.ExceptionAllowed ?? 3,
-                TimeSpan.FromSeconds(circuitBreakerAttr?.DurationOfBreak ?? 30),
+                circuitBreakerAttr?.ExceptionAllowed ?? _circuitBreakerPolicy.ExceptionAllowed,
+                TimeSpan.FromSeconds(circuitBreakerAttr?.DurationOfBreak ?? _circuitBreakerPolicy.DurationOfBreak),
                 OnBreak,
                 OnReset);
 
@@ -118,14 +123,14 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
 
     private void OnBreak(DelegateResult<TResponse> _, TimeSpan timeSpan)
     {
-        _logger.LogWarning(
+        _logger.LogInformation(
             "Circuit breaker open for request {name}, reset in {time} seconds",
-            _requestType,
+            _requestName,
             timeSpan.Seconds);
     }
 
     private void OnReset()
     {
-        _logger.LogDebug("Resetting Circuit breaker for request {name}", _requestType);
+        _logger.LogInformation("Resetting Circuit breaker for request {name}", _requestName);
     }
 }

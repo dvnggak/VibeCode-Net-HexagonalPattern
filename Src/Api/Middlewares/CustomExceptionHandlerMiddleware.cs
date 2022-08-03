@@ -14,7 +14,9 @@ using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Exceptions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using Polly.Bulkhead;
 using Polly.CircuitBreaker;
+using Polly.RateLimit;
 
 namespace MsCbm.Api.Middlewares;
 
@@ -116,10 +118,17 @@ public class CustomExceptionHandlerMiddleware
                 }),
             JsonExtensions.ErrorSerializerSettings());
 
-        if (exception is BrokenCircuitException)
-            logger.LogWarning("Internal Server Error: {source} - {message}", exception.Source, exception.Message);
-        else
-            logger.LogError(exception, "Internal Server Error: {source} - {message}", exception.Source, exception.Message);
+        switch (exception)
+        {
+            case BulkheadRejectedException:
+            case BrokenCircuitException:
+            case RateLimitRejectedException:
+                logger.LogWarning("Internal Server Error: {source} - {message}", exception.Source, exception.Message);
+                break;
+            default:
+                logger.LogError(exception, "Internal Server Error: {source} - {message}", exception.Source, exception.Message);
+                break;
+        }
 
         return context.Response.WriteAsync(result);
     }

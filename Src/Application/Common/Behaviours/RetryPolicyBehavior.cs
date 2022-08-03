@@ -104,7 +104,7 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
             medianFirstRetryDelay: TimeSpan.FromMilliseconds(retryAttr.SleepDuration),
             retryCount: retryAttr.RetryCount);
 
-        var requestType = typeof(TRequest).Name;
+        var requestName = typeof(TRequest).Name;
 
         return await Policy<TResponse>
             .Handle<Exception>(ex =>
@@ -120,7 +120,7 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
             })
             .WaitAndRetryAsync(delay, async (_, _) =>
             {
-                _logger.LogDebug("Retrying the request {name}", requestType);
+                _logger.LogInformation("Retrying the request {name}", requestName);
             })
             .ExecuteAsync(() => next());
     }
