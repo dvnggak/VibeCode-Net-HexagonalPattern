@@ -10,6 +10,7 @@ using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Duende.IdentityServer.Extensions;
 using JsonApiSerializer.JsonApi;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -17,6 +18,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Logging;
 using MsCbm.Api.Extension;
 using MsCbm.Api.Filters;
+using MsCbm.Application.Common.Exceptions;
 using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
 using MsCbm.Application.Dtos;
@@ -33,18 +35,20 @@ namespace MsCbm.Api.Controllers;
 public class DevelopmentController : ApiControllerBase<DevelopmentController>
 {
     private readonly IUserAuthorizationService _userAuthorizationService;
+    private readonly AppSetting _appSetting;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DevelopmentController"/> class.
     /// </summary>
     /// <param name="userAuthorizationService">Set userAuthorizationService to get User's Attributes</param>
     /// <param name="logger">Set logger to perform logging</param>
+    /// <param name="appSetting"></param>
     /// <returns></returns>
-    public DevelopmentController(IUserAuthorizationService userAuthorizationService,
-        ILogger<DevelopmentController> logger)
+    public DevelopmentController(IUserAuthorizationService userAuthorizationService, ILogger<DevelopmentController> logger, AppSetting appSetting)
         : base(logger)
     {
         _userAuthorizationService = userAuthorizationService;
+        _appSetting = appSetting;
     }
 
     /// <summary>
@@ -129,11 +133,8 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
         [FromQuery] [BindRequired] Guid ServiceId, CancellationToken cancellationToken)
     {
         var controllerActionList = GetControllerListExtension.GetControllerList();
-        var permissionLists =
-            await _userAuthorizationService.GetPermissionListAsync(applicationId: ApplicationId, cancellationToken);
-        var groupList =
-            await _userAuthorizationService.GetPermissionGroupListAsync(applicationId: ApplicationId,
-                cancellationToken);
+        var permissionLists = await _userAuthorizationService.GetPermissionListAsync(applicationId: ApplicationId, cancellationToken);
+        var groupList = await _userAuthorizationService.GetPermissionGroupListAsync(applicationId: ApplicationId, cancellationToken);
         List<ResponsePermissionGroup> responsePermissionGroups = new List<ResponsePermissionGroup>();
         var listGroups = controllerActionList.SelectMany(x => x.Group).GroupBy(x => x).Select(x => x.Key)
             .OrderBy(x => x).ToList();
@@ -152,10 +153,10 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
                 guidList.AddRange(permissionId);
             }
 
-            var checkExist = groupList.Data.Select(x => x.GroupCode).Any(x => x.ToLower().Equals(item.ToLower()));
+            var checkExist = groupList.Select(x => x.GroupCode).Any(x => x.ToLower().Equals(item.ToLower()));
 
             var idGroup = checkExist
-                ? groupList.Data.Where(x => x.GroupCode.ToLower().Contains(item.ToLower())).Select(x => x.GroupId)
+                ? groupList.Where(x => x.GroupCode.ToLower().Contains(item.ToLower())).Select(x => x.GroupId)
                     .FirstOrDefault()
                 : null;
 
@@ -174,5 +175,94 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
         var result = new ResponsePermissionGroupVM { ResponsePermissionGroups = responsePermissionGroups };
 
         return JsonApiExtensions.ToJsonApi(result);
+    }
+    
+    /// <summary>
+    /// Add Permissions
+    /// </summary>
+    /// <param name="ApplicationId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    [HttpPost("role/{ApplicationId}")]
+    [Produces(Constants.HeaderJson)]
+    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Add Permissions")]
+    [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
+    [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
+    [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
+    [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
+    public async Task<DocumentRootJson<ResponsePermissionGroupVM>> AddRole([BindRequired] Guid ApplicationId, CancellationToken cancellationToken)
+    {
+        var controllerActionList = GetControllerListExtension.GetControllerList();
+        var roleList = _appSetting.AuthorizationServer.Role.ToList();
+        var roleListUms = await _userAuthorizationService.GetPermissionRoleListAsync(applicationId: ApplicationId, cancellationToken);
+        var groupListUms = await _userAuthorizationService.GetPermissionGroupListAsync(applicationId: ApplicationId, cancellationToken);
+        var listGroupAppSetting = roleList.SelectMany(x => x.Group).GroupBy(x => x).Select(x => x.Key).OrderBy(x => x).ToList();
+        listGroupAppSetting.RemoveAll(x => x.Equals("*"));
+        var listGroupApp = controllerActionList.SelectMany(x => x.Group).GroupBy(x => x).Select(x => x.Key).OrderBy(x => x).ToList();
+        List<ResponsePermissionGroup> responsePermissionGroups = new List<ResponsePermissionGroup>();
+ 
+        foreach (var itemRole in roleList)
+        {
+            bool checkGroup = true;
+            
+            if (!itemRole.Group.FirstOrDefault()!.Equals("*"))
+                checkGroup = listGroupApp.All(itemRole.Group.Contains);
+
+            if (!checkGroup)
+            {
+                responsePermissionGroups.Add(new ResponsePermissionGroup
+                {
+                    GroupName = itemRole.Name,
+                    Controllerlist = itemRole.Group,
+                    ResponsePermissionDtos = new ResponsePermissionGroupDto
+                    {
+                        request = "Failed",
+                        Status = "One ore More Group is not the same in the Appsetting"
+                    }
+                }); 
+                continue;
+            }
+            
+            var guidList = new List<Guid>();
+            
+            foreach (var itemGroup in itemRole.Group)
+            {
+                List<Guid> groupId;
+                if (itemRole.Group.First() == "*")
+                {
+                    groupId = groupListUms.Where(x => listGroupApp.Contains(x.GroupCode)).Select(x => x.GroupId.Value).ToList();
+                }
+                else
+                {
+                    groupId = groupListUms.Where(x => x.GroupCode.ToLower().Equals(itemGroup.ToLower()))
+                        .Select(x => x.GroupId.Value).ToList();
+                }
+
+                if (groupId.IsNullOrEmpty())
+                    throw new BadRequestException($"Group {itemGroup} doesn't exist");
+                
+                guidList.AddRange(groupId);
+            }
+            
+            var checkExist = roleListUms.Select(x => x.RoleCode).Any(x => x.ToLower().Equals(itemRole.Name.ToLower()));
+
+            var idGroup = checkExist
+                ? roleListUms.Where(x => x.RoleCode.ToLower().Contains(itemRole.Name.ToLower())).Select(x => x.RoleId)
+                    .FirstOrDefault()
+                : null;
+            
+            var response = await _userAuthorizationService.CreateRolePermissionsAsync(checkExist, ApplicationId, itemRole.Name, idGroup, guidList, cancellationToken);
+
+            responsePermissionGroups.Add(new ResponsePermissionGroup
+            {
+                GroupName = itemRole.Name,
+                Controllerlist = itemRole.Group,
+                ResponsePermissionDtos = response
+            });
+        }
+
+        var result = new ResponsePermissionGroupVM { ResponsePermissionGroups = responsePermissionGroups };
+        
+        return JsonApiExtensions.ToJsonApi(result);    
     }
 }
