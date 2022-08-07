@@ -44,7 +44,6 @@ public static class GetControllerListExtension
                     var method = string.Empty;
                     var urlExt = string.Empty;
                     List<string> group = new List<string>();
-                    List<string> role = new List<string>();
 
                     if (x.GetCustomAttribute<HttpGetAttribute>() is var httpAttr && httpAttr != null)
                     {
@@ -76,11 +75,6 @@ public static class GetControllerListExtension
                     {
                         group = groupAttr.Group.ToList();
                     }
-                    
-                    if (x.GetCustomAttribute<ApiUserRoleCustomAttribute>() is var roleAttr && roleAttr != null)
-                    {
-                        role = roleAttr.Role.ToList();
-                    }
 
                     urlExt = string.IsNullOrEmpty(urlExt) ? string.Empty : $"/{urlExt}";
 
@@ -91,7 +85,6 @@ public static class GetControllerListExtension
                         Url = $"/{urlTemplate.Replace("{version:apiVersion}", apiVersion)}{urlExt}",
                         Method = method,
                         Group = group,
-                        Role = role
                     };
                 }))
             .OrderBy(x => x.Controller)

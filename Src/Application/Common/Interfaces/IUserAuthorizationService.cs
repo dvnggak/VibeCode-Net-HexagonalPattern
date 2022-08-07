@@ -165,7 +165,7 @@ public interface IUserAuthorizationService
     /// <param name="applicationId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<GroupListReceiveDto> GetPermissionGroupListAsync(Guid applicationId, CancellationToken cancellationToken);
+    Task<List<GroupList>> GetPermissionGroupListAsync(Guid applicationId, CancellationToken cancellationToken);
 
     /// <summary>
     /// CreateGroupPermissionsAsync
@@ -178,6 +178,26 @@ public interface IUserAuthorizationService
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task<ResponsePermissionGroupDto> CreateGroupPermissionsAsync(bool exist, Guid applicationId, string groupCode, Guid? groupId, List<Guid> permissionIds, CancellationToken cancellationToken);
+    
+    /// <summary>
+    /// GetPermissionRoleListAsync
+    /// </summary>
+    /// <param name="applicationId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<List<RoleList>> GetPermissionRoleListAsync(Guid applicationId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// CreateRolePermissionsAsync
+    /// </summary>
+    /// <param name="checkExist"></param>
+    /// <param name="applicationId"></param>
+    /// <param name="roleCode"></param>
+    /// <param name="roleId"></param>
+    /// <param name="groupIds"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<ResponsePermissionGroupDto> CreateRolePermissionsAsync(bool checkExist, Guid applicationId, string roleCode, Guid? roleId, List<Guid> groupIds, CancellationToken cancellationToken);
 }
 
 #pragma warning disable
@@ -207,11 +227,6 @@ public record GroupList
     public List<Guid> PermissionIds { get; set; }
 }
 
-public record GroupListReceiveDto
-{
-    public List<GroupList> Data { get; set; }
-}
-
 public record PermissionListDto
 {
     public Guid PermissionId { get; set; }
@@ -232,4 +247,18 @@ public record Service
     public string HostName { get; set; }
     public string ApiScope { get; set; }
     public bool? Status { get; set; }
+}
+
+public record RoleList
+{
+    public Guid? ApplicationId { get; set; }
+    public string RoleCode { get; set; }
+    public Guid? RoleId { get; set; }
+    public int? RoleLevel { get; set; }
+    public string RoleType { get; set; }
+    public List<Guid> GroupIds { get; set; }
+    public bool? Status { get; set; }
+    public DateTime UpdatedDate { get; set; }
+    public bool? PublicInformation { get; set; }
+    public List<Guid> AttributeIds { get; set; }
 }
