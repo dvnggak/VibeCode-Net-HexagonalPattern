@@ -54,19 +54,19 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     /// <summary>
     /// Add Permissions
     /// </summary>
-    /// <param name="Id"></param>
-    /// <param name="ServiceId"></param>
+    /// <param name="id"></param>
+    /// <param name="serviceId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("permissions/{Id}")]
+    [HttpPost("permissions/{id}")]
     [Produces(Constants.HeaderJson)]
     [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Add Permissions")]
     [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
     [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
     [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
     [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
-    public async Task<DocumentRootJson<ResponsePermissionVm>> AddPermissions([BindRequired] Guid Id,
-        [FromQuery] [BindRequired] Guid ServiceId, CancellationToken cancellationToken)
+    public async Task<DocumentRootJson<ResponsePermissionVm>> AddPermissions(
+        [BindRequired] Guid id, [FromQuery] [BindRequired] Guid serviceId, CancellationToken cancellationToken)
     {
         var controllerActionList = GetControllerListExtension.GetControllerList();
 
@@ -75,7 +75,7 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
         {
             list.Add(new PermissionDto
             {
-                ServiceId = ServiceId,
+                ServiceId = serviceId,
                 PermissionCode = $"{item.Controller}_{item.Action}",
                 Path = item.Url,
                 PostStatus = item.Method.Equals("POST") ? true : null,
@@ -108,7 +108,7 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
             })
             .ToList();
 
-        var response = await _userAuthorizationService.CreatePermissionsAsync(Id, list, cancellationToken);
+        var response = await _userAuthorizationService.CreatePermissionsAsync(id, list, cancellationToken);
 
         var result = new ResponsePermissionVm { ResponsePermissionDtos = response };
 
@@ -118,23 +118,23 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     /// <summary>
     /// Add Permissions Group
     /// </summary>
-    /// <param name="ApplicationId"></param>
-    /// <param name="ServiceId"></param>
+    /// <param name="applicationId"></param>
+    /// <param name="serviceId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("group/{ApplicationId}")]
+    [HttpPost("group/{applicationId}")]
     [Produces(Constants.HeaderJson)]
     [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Add Permissions Group")]
     [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
     [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
     [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
     [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
-    public async Task<DocumentRootJson<ResponsePermissionGroupVM>> AddGroup([BindRequired] Guid ApplicationId,
-        [FromQuery] [BindRequired] Guid ServiceId, CancellationToken cancellationToken)
+    public async Task<DocumentRootJson<ResponsePermissionGroupVM>> AddGroup(
+        [BindRequired] Guid applicationId, [FromQuery] [BindRequired] Guid serviceId, CancellationToken cancellationToken)
     {
         var controllerActionList = GetControllerListExtension.GetControllerList();
-        var permissionLists = await _userAuthorizationService.GetPermissionListAsync(applicationId: ApplicationId, cancellationToken);
-        var groupList = await _userAuthorizationService.GetPermissionGroupListAsync(applicationId: ApplicationId, cancellationToken);
+        var permissionLists = await _userAuthorizationService.GetPermissionListAsync(applicationId: applicationId, cancellationToken);
+        var groupList = await _userAuthorizationService.GetPermissionGroupListAsync(applicationId: applicationId, cancellationToken);
         List<ResponsePermissionGroup> responsePermissionGroups = new List<ResponsePermissionGroup>();
         var listGroups = controllerActionList.SelectMany(x => x.Group).GroupBy(x => x).Select(x => x.Key)
             .OrderBy(x => x).ToList();
@@ -148,7 +148,7 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
                 var permissionId = permissionLists.Where(x =>
                     x.PermissionCode == $"{var.Controller}_{var.Action}" &&
                     x.RequestType.ToLower().Equals(var.Method.ToLower()) &&
-                    x.Service.ServiceId.Equals(ServiceId)).Select(x => x.PermissionId).ToList();
+                    x.Service.ServiceId.Equals(serviceId)).Select(x => x.PermissionId).ToList();
 
                 guidList.AddRange(permissionId);
             }
@@ -161,8 +161,8 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
                 : null;
 
             var controllerList = group.Select(x => x.Action).ToList();
-            var response = await _userAuthorizationService.CreateGroupPermissionsAsync(checkExist, ApplicationId, item,
-                idGroup, guidList, cancellationToken);
+            var response = await _userAuthorizationService.CreateGroupPermissionsAsync(
+                checkExist, applicationId, item, idGroup, guidList, cancellationToken);
 
             responsePermissionGroups.Add(new ResponsePermissionGroup
             {
@@ -180,30 +180,39 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     /// <summary>
     /// Add Permissions
     /// </summary>
-    /// <param name="ApplicationId"></param>
+    /// <param name="applicationId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("role/{ApplicationId}")]
+    [HttpPost("role/{applicationId}")]
     [Produces(Constants.HeaderJson)]
     [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Add Permissions")]
     [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
     [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
     [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
     [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
-    public async Task<DocumentRootJson<ResponsePermissionGroupVM>> AddRole([BindRequired] Guid ApplicationId, CancellationToken cancellationToken)
+    public async Task<DocumentRootJson<ResponsePermissionGroupVM>> AddRole([BindRequired] Guid applicationId, CancellationToken cancellationToken)
     {
         var controllerActionList = GetControllerListExtension.GetControllerList();
         var roleList = _appSetting.AuthorizationServer.Role.ToList();
-        var roleListUms = await _userAuthorizationService.GetPermissionRoleListAsync(applicationId: ApplicationId, cancellationToken);
-        var groupListUms = await _userAuthorizationService.GetPermissionGroupListAsync(applicationId: ApplicationId, cancellationToken);
-        var listGroupAppSetting = roleList.SelectMany(x => x.Group).GroupBy(x => x).Select(x => x.Key).OrderBy(x => x).ToList();
+        var roleListUms = await _userAuthorizationService.GetPermissionRoleListAsync(applicationId: applicationId, cancellationToken);
+        var groupListUms = await _userAuthorizationService.GetPermissionGroupListAsync(applicationId: applicationId, cancellationToken);
+        var listGroupAppSetting = roleList
+            .SelectMany(x => x.Group)
+            .GroupBy(x => x)
+            .Select(x => x.Key)
+            .OrderBy(x => x)
+            .ToList();
         listGroupAppSetting.RemoveAll(x => x.Equals("*"));
-        var listGroupApp = controllerActionList.SelectMany(x => x.Group).GroupBy(x => x).Select(x => x.Key).OrderBy(x => x).ToList();
-        List<ResponsePermissionGroup> responsePermissionGroups = new List<ResponsePermissionGroup>();
+        var listGroupApp = controllerActionList
+            .SelectMany(x => x.Group)
+            .GroupBy(x => x)
+            .Select(x => x.Key)
+            .OrderBy(x => x).ToList();
+        var responsePermissionGroups = new List<ResponsePermissionGroup>();
  
         foreach (var itemRole in roleList)
         {
-            bool checkGroup = true;
+            var checkGroup = true;
             
             if (!itemRole.Group.FirstOrDefault()!.Equals("*"))
                 checkGroup = listGroupApp.All(itemRole.Group.Contains);
@@ -251,7 +260,7 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
                     .FirstOrDefault()
                 : null;
             
-            var response = await _userAuthorizationService.CreateRolePermissionsAsync(checkExist, ApplicationId, itemRole.Name, idGroup, guidList, cancellationToken);
+            var response = await _userAuthorizationService.CreateRolePermissionsAsync(checkExist, applicationId, itemRole.Name, idGroup, guidList, cancellationToken);
 
             responsePermissionGroups.Add(new ResponsePermissionGroup
             {
