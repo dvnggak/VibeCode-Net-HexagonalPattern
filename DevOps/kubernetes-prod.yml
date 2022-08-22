@@ -98,7 +98,7 @@ spec:
           value: "true"
         - name: IsEnableDetailError
           value: "false"
-        - name: Cors-Origin
+        - name: CorsOrigin
           value: "https://*.unitedtractors.com"
         - name: Kestrel__KeepAliveTimeoutInM
           value: "2"
