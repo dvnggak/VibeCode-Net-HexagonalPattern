@@ -88,8 +88,22 @@ public class CustomExceptionHandlerMiddleware
                         }),
                     JsonExtensions.ErrorSerializerSettings());
                 break;
-            case NotFoundException _:
+            case NotFoundException:
                 code = HttpStatusCode.NotFound;
+                result = JsonConvert.SerializeObject(
+                    JsonApiExtensions.ToJsonApi(
+                        new object(),
+                        new Status
+                        {
+                            Code = (int)code,
+                            Desc = exception.Message
+                        }),
+                    JsonExtensions.ErrorSerializerSettings());
+                break;
+            case BulkheadRejectedException:
+            case BrokenCircuitException:
+            case RateLimitRejectedException:
+                code = HttpStatusCode.ServiceUnavailable;
                 result = JsonConvert.SerializeObject(
                     JsonApiExtensions.ToJsonApi(
                         new object(),
@@ -118,17 +132,7 @@ public class CustomExceptionHandlerMiddleware
                 }),
             JsonExtensions.ErrorSerializerSettings());
 
-        switch (exception)
-        {
-            case BulkheadRejectedException:
-            case BrokenCircuitException:
-            case RateLimitRejectedException:
-                logger.LogWarning("Internal Server Error: {source} - {message}", exception.Source, exception.Message);
-                break;
-            default:
-                logger.LogError(exception, "Internal Server Error: {source} - {message}", exception.Source, exception.Message);
-                break;
-        }
+        logger.LogError(exception, "Internal Server Error: {source} - {message}", exception.Source, exception.Message);
 
         return context.Response.WriteAsync(result);
     }

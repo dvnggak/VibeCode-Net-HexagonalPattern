@@ -105,9 +105,10 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         _bulkHead ??= Polly.Policy.BulkheadAsync<TResponse>(
             bulkHeadAttr?.MaxParallelization ?? _bulkHeadPolicy.MaxParallelization,
             bulkHeadAttr?.MaxQueuingActions ?? _bulkHeadPolicy.MaxQueuingActions,
-            async (_) =>
+            (_) =>
             {
                 _logger.LogInformation("Bulkhead limit reached for request {name}", _requestName);
+                return Task.CompletedTask;
             });
 
         return await _bulkHead.ExecuteAsync(() => next());
