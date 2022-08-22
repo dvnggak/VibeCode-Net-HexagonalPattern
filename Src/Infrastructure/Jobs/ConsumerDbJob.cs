@@ -123,7 +123,8 @@ public class ConsumerDbJob : IJob
 
         using var scope = _serviceScopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
-        var mediator = _serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<IMediator>();
+        using var scopeMediator = _serviceScopeFactory.CreateScope();
+        var mediator = scopeMediator.ServiceProvider.GetRequiredService<IMediator>();
 
         message.Status = (byte)ProcessStatus.Process;
         message.TimeProcess = DateTime.UtcNow;
