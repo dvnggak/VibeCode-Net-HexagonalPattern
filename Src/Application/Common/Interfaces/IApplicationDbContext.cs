@@ -34,6 +34,11 @@ public interface IApplicationDbContext
     public void AsNoTracking();
 
     /// <summary>
+    /// Clear
+    /// </summary>
+    public void Clear();
+
+    /// <summary>
     /// SaveChangesAsync
     /// </summary>
     /// <param name="cancellationToken"></param>

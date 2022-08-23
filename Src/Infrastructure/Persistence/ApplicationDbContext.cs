@@ -65,6 +65,14 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     }
 
     /// <summary>
+    /// Clear
+    /// </summary>
+    public void Clear()
+    {
+        ChangeTracker.Clear();
+    }
+
+    /// <summary>
     /// to prevent hard delete
     /// </summary>
     /// <param name="entity"></param>
