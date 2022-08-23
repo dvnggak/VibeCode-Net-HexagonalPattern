@@ -171,7 +171,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                         entity.IsActive ??= true;
                         break;
                     case EntityState.Modified:
-                        entity.UpdatedBy ??= username;
+                        entity.UpdatedBy = username;
                         entity.UpdatedDate = now;
                         break;
                 }
