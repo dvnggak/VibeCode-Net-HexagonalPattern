@@ -257,6 +257,12 @@ public record ResiliencyPolicy
     /// </summary>
     /// <value></value>
     public RateLimit RateLimit { get; set; }
+
+    /// <summary>
+    /// Gets or sets TimeOut
+    /// </summary>
+    /// <value></value>
+    public int DurationOfTimeOut { get; set; } = 180;
 }
 
 /// <summary>
@@ -543,7 +549,7 @@ public record Role
     /// </summary>
     /// <value></value>
     public string Name { get; set; }
-    
+
     /// <summary>
     /// Gets or sets name
     /// </summary>
@@ -596,7 +602,7 @@ public record AuthorizationServer
     /// </summary>
     /// <value></value>
     public List<Policy> Policy { get; set; }
-    
+
     /// <summary>
     /// Gets or sets policy
     /// </summary>
