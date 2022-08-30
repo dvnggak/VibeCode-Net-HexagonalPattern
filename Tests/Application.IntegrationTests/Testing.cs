@@ -70,6 +70,8 @@ namespace MsCbm.Application.IntegrationTests
 
                 AuthMock = new Mock<IUserAuthorizationService>();
                 AuthMock.Setup(x => x.GetAuthorizedUser()).Returns(MockData.GetAuthorizedUser());
+                AuthMock.Setup(x => x.GetUserNameSystem()).Returns(Constants.SystemName);
+
                 _services.AddTransient(provider => AuthMock.Object);
 
                 ProduceMock = new Mock<IProducerService>();

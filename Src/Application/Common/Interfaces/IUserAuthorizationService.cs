@@ -143,61 +143,61 @@ public interface IUserAuthorizationService
     Task DeleteDeviceIdAsync(string deviceId);
 
     /// <summary>
+    /// GetPermissionListAsync
+    /// </summary>
+    /// <param name="applicationId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<List<PermissionUms>> GetPermissionListAsync(Guid applicationId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// CreatePermissionsAsync
     /// </summary>
     /// <param name="applicationId"></param>
     /// <param name="permissions"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<List<ResponsePermissionDto>> CreatePermissionsAsync(Guid applicationId, List<PermissionDto> permissions, CancellationToken cancellationToken);
-    
-    /// <summary>
-    /// GetPermissionListAsync
-    /// </summary>
-    /// <param name="applicationId"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    Task<List<PermissionListDto>> GetPermissionListAsync(Guid applicationId, CancellationToken cancellationToken);
-    
-    /// <summary>
-    /// CreatePermissionsAsync
-    /// </summary>
-    /// <param name="applicationId"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    Task<List<GroupList>> GetPermissionGroupListAsync(Guid applicationId, CancellationToken cancellationToken);
+    Task<List<ResponsePermissionUmsDto>> CreatePermissionsAsync(Guid applicationId, List<PermissionDto> permissions, CancellationToken cancellationToken);
 
     /// <summary>
-    /// CreateGroupPermissionsAsync
+    /// GetGroupListAsync
     /// </summary>
-    /// <param name="exist"></param>
+    /// <param name="applicationId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<List<GroupUms>> GetGroupListAsync(Guid applicationId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// CreateGroupAsync
+    /// </summary>
     /// <param name="applicationId"></param>
     /// <param name="groupCode"></param>
     /// <param name="groupId"></param>
     /// <param name="permissionIds"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<ResponsePermissionGroupDto> CreateGroupPermissionsAsync(bool exist, Guid applicationId, string groupCode, Guid? groupId, List<Guid> permissionIds, CancellationToken cancellationToken);
-    
+    Task<ResponseGroupRoleUmsDto> CreateGroupAsync(
+        Guid applicationId, string groupCode, Guid? groupId, List<Guid> permissionIds, CancellationToken cancellationToken);
+
     /// <summary>
-    /// GetPermissionRoleListAsync
+    /// GetRoleListAsync
     /// </summary>
     /// <param name="applicationId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<List<RoleList>> GetPermissionRoleListAsync(Guid applicationId, CancellationToken cancellationToken);
+    Task<List<RoleUms>> GetRoleListAsync(Guid applicationId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// CreateRolePermissionsAsync
+    /// CreateRoleAsync
     /// </summary>
-    /// <param name="checkExist"></param>
     /// <param name="applicationId"></param>
     /// <param name="roleCode"></param>
     /// <param name="roleId"></param>
     /// <param name="groupIds"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<ResponsePermissionGroupDto> CreateRolePermissionsAsync(bool checkExist, Guid applicationId, string roleCode, Guid? roleId, List<Guid> groupIds, CancellationToken cancellationToken);
+    Task<ResponseGroupRoleUmsDto> CreateRoleAsync(
+        Guid applicationId, string roleCode, Guid? roleId, List<Guid> groupIds, CancellationToken cancellationToken);
 }
 
 #pragma warning disable
@@ -218,16 +218,7 @@ public record PermissionDto
     public bool? DeleteStatus { get; set; }
 }
 
-public record GroupList
-{
-    public Guid? ApplicationId { get; set; }
-    public string GroupCode { get; set; }
-    public Guid? GroupId { get; set; }
-    public bool? Status { get; set; }
-    public List<Guid> PermissionIds { get; set; }
-}
-
-public record PermissionListDto
+public record PermissionUms
 {
     public Guid PermissionId { get; set; }
     public string PermissionCode { get; set; }
@@ -235,30 +226,39 @@ public record PermissionListDto
     public string Path { get; set; }
     public string Description { get; set; }
     public string Authorization { get; set; }
-    public bool? Status { get; set; }
+    public bool Status { get; set; }
     public Guid ServiceId { get; set; }
-    public Service Service { get; set; }
+    public ServiceUms Service { get; set; }
 }
 
-public record Service
+public record ServiceUms
 {
     public Guid ServiceId { get; set; }
     public string ServiceCode { get; set; }
     public string HostName { get; set; }
     public string ApiScope { get; set; }
-    public bool? Status { get; set; }
+    public bool Status { get; set; }
 }
 
-public record RoleList
+public record GroupUms
 {
+    public Guid? GroupId { get; set; }
+    public Guid? ApplicationId { get; set; }
+    public string GroupCode { get; set; }
+    public bool? Status { get; set; }
+    public List<Guid> PermissionIds { get; set; }
+}
+
+public record RoleUms
+{
+    public Guid? RoleId { get; set; }
     public Guid? ApplicationId { get; set; }
     public string RoleCode { get; set; }
-    public Guid? RoleId { get; set; }
-    public int? RoleLevel { get; set; }
+    public bool PublicInformation { get; set; }
+    public int RoleLevel { get; set; }
     public string RoleType { get; set; }
-    public List<Guid> GroupIds { get; set; }
-    public bool? Status { get; set; }
+    public List<Guid> GroupIds { get; set; } = new List<Guid>();
+    public List<Guid> AttributeIds { get; set; } = new List<Guid>();
+    public bool Status { get; set; }
     public DateTime UpdatedDate { get; set; }
-    public bool? PublicInformation { get; set; }
-    public List<Guid> AttributeIds { get; set; }
 }

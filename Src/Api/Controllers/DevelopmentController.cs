@@ -41,7 +41,7 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     }
 
     /// <summary>
-    /// Add Permissions
+    /// Create Permissions UMS
     /// </summary>
     /// <param name="applicationId"></param>
     /// <param name="serviceId"></param>
@@ -49,16 +49,17 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     /// <returns></returns>
     [HttpPost("permissions/{applicationId}")]
     [Produces(Constants.HeaderJson)]
-    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Add Permissions")]
+    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Permissions UMS")]
     [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
     [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
     [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
     [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
-    public async Task<DocumentRootJson<ResponsePermissionVm>> AddPermissions([BindRequired] Guid applicationId, [FromQuery] [BindRequired] Guid serviceId, CancellationToken cancellationToken)
+    public async Task<DocumentRootJson<ResponsePermissionUmsVm>> CreatePermissionsUms(
+        [BindRequired] Guid applicationId, [FromQuery][BindRequired] Guid serviceId, CancellationToken cancellationToken)
     {
-        var controllerActionList = GetControllerListExtension.GetControllerList();
-        
-        var command = new AddPermissionCommand
+        var controllerActionList = ControllerExtension.GetControllerList();
+
+        var command = new CreatePermissionCommand
         {
             ApplicationId = applicationId,
             ServiceId = serviceId,
@@ -69,24 +70,25 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     }
 
     /// <summary>
-    /// Add Permissions Group
+    /// Create Groups UMS
     /// </summary>
     /// <param name="applicationId"></param>
     /// <param name="serviceId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("group/{applicationId}")]
+    [HttpPost("groups/{applicationId}")]
     [Produces(Constants.HeaderJson)]
-    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Add Permissions Group")]
+    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Groups UMS")]
     [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
     [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
     [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
     [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
-    public async Task<DocumentRootJson<ResponsePermissionGroupVM>> AddGroup([BindRequired] Guid applicationId, [FromQuery] [BindRequired] Guid serviceId, CancellationToken cancellationToken)
+    public async Task<DocumentRootJson<ResponseGroupRoleUmsVm>> CreateGroupsUms(
+        [BindRequired] Guid applicationId, [FromQuery][BindRequired] Guid serviceId, CancellationToken cancellationToken)
     {
-        var controllerActionList = GetControllerListExtension.GetControllerList();
-        
-        var command = new AddPermissionGroupCommand
+        var controllerActionList = ControllerExtension.GetControllerList();
+
+        var command = new CreateGroupCommand
         {
             ApplicationId = applicationId,
             ServiceId = serviceId,
@@ -95,30 +97,31 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
 
         return await Mediator.Send(command, cancellationToken);
     }
-    
+
     /// <summary>
-    /// Add Permissions Role
+    /// Create Roles UMS
     /// </summary>
     /// <param name="applicationId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("role/{applicationId}")]
+    [HttpPost("roles/{applicationId}")]
     [Produces(Constants.HeaderJson)]
-    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Add Permissions")]
+    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Roles UMS")]
     [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
     [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
     [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
     [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
-    public async Task<DocumentRootJson<ResponsePermissionGroupVM>> AddRole([BindRequired] Guid applicationId, CancellationToken cancellationToken)
+    public async Task<DocumentRootJson<ResponseGroupRoleUmsVm>> CreateRolesUms(
+        [BindRequired] Guid applicationId, CancellationToken cancellationToken)
     {
-        var controllerActionList = GetControllerListExtension.GetControllerList();
-        
-        var command = new AddPermissionGroupCommand
+        var controllerActionList = ControllerExtension.GetControllerList();
+
+        var command = new CreateRoleCommand
         {
             ApplicationId = applicationId,
             ControllerList = controllerActionList
         };
 
-        return await Mediator.Send(command, cancellationToken);   
+        return await Mediator.Send(command, cancellationToken);
     }
 }
