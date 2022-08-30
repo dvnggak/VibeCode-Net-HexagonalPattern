@@ -543,7 +543,7 @@ public record Role
     /// </summary>
     /// <value></value>
     public string Name { get; set; }
-    
+
     /// <summary>
     /// Gets or sets name
     /// </summary>
@@ -596,7 +596,7 @@ public record AuthorizationServer
     /// </summary>
     /// <value></value>
     public List<Policy> Policy { get; set; }
-    
+
     /// <summary>
     /// Gets or sets policy
     /// </summary>

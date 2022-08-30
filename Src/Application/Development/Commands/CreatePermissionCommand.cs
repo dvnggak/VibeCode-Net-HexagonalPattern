@@ -12,9 +12,9 @@ using MsCbm.Application.Dtos;
 namespace MsCbm.Application.Development.Commands;
 
 /// <summary>
-/// AddPermissionCommand
+/// CreatePermissionCommand
 /// </summary>
-public class AddPermissionCommand : IRequest<DocumentRootJson<ResponsePermissionVm>>
+public class CreatePermissionCommand : IRequest<DocumentRootJson<ResponsePermissionUmsVm>>
 {
     /// <summary>
     /// Gets or sets ServiceId
@@ -35,17 +35,17 @@ public class AddPermissionCommand : IRequest<DocumentRootJson<ResponsePermission
     public List<ControllerListDto> ControllerList { get; set; }
 
     /// <summary>
-    /// Handling CreateActivityMasterCommand
+    /// Handling CreatePermissionCommand
     /// </summary>
-    public class AddPermissionCommandHandler : IRequestHandler<AddPermissionCommand, DocumentRootJson<ResponsePermissionVm>>
+    public class CreatePermissionCommandHandler : IRequestHandler<CreatePermissionCommand, DocumentRootJson<ResponsePermissionUmsVm>>
     {
         private readonly IUserAuthorizationService _userAuthorizationService;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="AddPermissionCommandHandler"/> class.
+        /// Initializes a new instance of the <see cref="CreatePermissionCommandHandler"/> class.
         /// </summary>
         /// <param name="userAuthorizationService">Set userAuthorizationService to get User's Attributes</param>
-        public AddPermissionCommandHandler(IUserAuthorizationService userAuthorizationService)
+        public CreatePermissionCommandHandler(IUserAuthorizationService userAuthorizationService)
         {
             _userAuthorizationService = userAuthorizationService;
         }
@@ -60,12 +60,13 @@ public class AddPermissionCommand : IRequest<DocumentRootJson<ResponsePermission
         /// The cancellation token to perform cancel the operation
         /// </param>
         /// <returns>Add permission to UMS</returns>
-        public async Task<DocumentRootJson<ResponsePermissionVm>> Handle(AddPermissionCommand request, CancellationToken cancellationToken)
+        public async Task<DocumentRootJson<ResponsePermissionUmsVm>> Handle(CreatePermissionCommand request, CancellationToken cancellationToken)
         {
-            var list = new List<PermissionDto>();
+            var permissionList = new List<PermissionDto>();
+
             foreach (var item in request.ControllerList)
             {
-                list.Add(new PermissionDto
+                permissionList.Add(new PermissionDto
                 {
                     ServiceId = request.ServiceId,
                     PermissionCode = $"{item.Controller}_{item.Action}",
@@ -78,7 +79,7 @@ public class AddPermissionCommand : IRequest<DocumentRootJson<ResponsePermission
                 });
             }
 
-            list = list
+            permissionList = permissionList
                 .GroupBy(x => x.PermissionCode)
                 .Select(x =>
                 {
@@ -100,10 +101,9 @@ public class AddPermissionCommand : IRequest<DocumentRootJson<ResponsePermission
                 })
                 .ToList();
 
-            var response =
-                await _userAuthorizationService.CreatePermissionsAsync(request.ApplicationId, list, cancellationToken);
+            var response = await _userAuthorizationService.CreatePermissionsAsync(request.ApplicationId, permissionList, cancellationToken);
 
-            var result = new ResponsePermissionVm { ResponsePermissionDtos = response };
+            var result = new ResponsePermissionUmsVm { ResponsePermissionDtos = response };
 
             return JsonApiExtensions.ToJsonApi(result);
         }

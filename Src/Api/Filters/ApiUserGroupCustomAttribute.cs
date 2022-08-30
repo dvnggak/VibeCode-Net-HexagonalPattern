@@ -1,9 +1,8 @@
 // ------------------------------------------------------------------------------------
-// ApiDevelopmentFilterAttribute.cs  2022
+// ApiUserGroupCustomAttribute.cs  2022
 // Copyright Ahmad Ilman Fadilah. All rights reserved.
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
-
 
 using System;
 
@@ -13,7 +12,7 @@ namespace MsCbm.Api.Filters;
 /// ApiUserGroupCustomAttribute
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-public abstract class ApiUserGroupCustomAttribute : Attribute  
+public abstract class ApiUserGroupCustomAttribute : Attribute
 {
     /// <summary>
     /// Gets or sets role

@@ -1,5 +1,5 @@
 // ------------------------------------------------------------------------------------
-// AuthHandlerMiddleware.cs  2021
+// ControllerExtension.cs  2021
 // Copyright Ahmad Ilman Fadilah. All rights reserved.
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
@@ -16,9 +16,9 @@ using NSwag.Annotations;
 namespace MsCbm.Api.Extension;
 
 /// <summary>
-/// GetControllerListExtension
+/// ControllerExtension
 /// </summary>
-public static class GetControllerListExtension
+public static class ControllerExtension
 {
     /// <summary>
     /// GetControllerList
@@ -43,7 +43,7 @@ public static class GetControllerListExtension
 
                     var method = string.Empty;
                     var urlExt = string.Empty;
-                    List<string> group = new List<string>();
+                    var groups = new List<string>();
 
                     if (x.GetCustomAttribute<HttpGetAttribute>() is var httpAttr && httpAttr != null)
                     {
@@ -70,11 +70,9 @@ public static class GetControllerListExtension
                         method = "PATCH";
                         urlExt = httpAttr4.Template;
                     }
-                    
+
                     if (x.GetCustomAttribute<ApiUserGroupCustomAttribute>() is var groupAttr && groupAttr != null)
-                    {
-                        group = groupAttr.Group.ToList();
-                    }
+                        groups = groupAttr.Group.ToList();
 
                     urlExt = string.IsNullOrEmpty(urlExt) ? string.Empty : $"/{urlExt}";
 
@@ -84,13 +82,13 @@ public static class GetControllerListExtension
                         Action = x.Name.ToLower(),
                         Url = $"/{urlTemplate.Replace("{version:apiVersion}", apiVersion)}{urlExt}",
                         Method = method,
-                        Group = group,
+                        Groups = groups,
                     };
                 }))
             .OrderBy(x => x.Controller)
             .ThenBy(x => x.Action)
             .ToList();
-        
+
         return controllerActionList;
     }
 }

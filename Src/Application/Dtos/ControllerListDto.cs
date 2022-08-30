@@ -9,6 +9,6 @@ public record ControllerListDto
     public string Action { get; set; }
     public string Url { get; set; }
     public string Method { get; set; }
-    public List<string> Group { get; set; }
+    public List<string> Groups { get; set; }
     public List<string> Role { get; set; }
 }

@@ -60,7 +60,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         _httpClient.BaseAddress ??= new Uri(appSetting.AuthorizationServer.Address);
 
         if (!_httpClient.DefaultRequestHeaders.Contains(appSetting.AuthorizationServer.Header))
-            _httpClient.DefaultRequestHeaders.Add(appSetting.AuthorizationServer.Header,  appSetting.AuthorizationServer.Secret);
+            _httpClient.DefaultRequestHeaders.Add(appSetting.AuthorizationServer.Header, appSetting.AuthorizationServer.Secret);
     }
 
     private bool IsProd() => _environment.IsProduction();
@@ -98,7 +98,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     {
         return _isAuthenticated
             ? _user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.Name)?.Value
-            : Constants.SystemEmail;
+            : Constants.SystemName;
     }
 
     /// <summary>
@@ -209,8 +209,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode,
-                responseString);
+            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode, responseString);
         }
 
         return result;
@@ -256,8 +255,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode,
-                responseString);
+            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode, responseString);
         }
 
         return result;
@@ -273,8 +271,11 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     public async Task<List<UserClientIdInfo>> GetNotifiedUsersAsync(
-        string serviceName, Dictionary<string, List<string>> attributes, string permission,
-        IEnumerable<string> clientIds, CancellationToken cancellationToken)
+        string serviceName,
+        Dictionary<string, List<string>> attributes,
+        string permission,
+        IEnumerable<string> clientIds,
+        CancellationToken cancellationToken)
     {
         var result = new List<UserClientIdInfo>();
 
@@ -307,8 +308,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode,
-                responseString);
+            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode, responseString);
         }
 
         return result;
@@ -345,8 +345,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode,
-                responseString);
+            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode, responseString);
         }
 
         return result;
@@ -384,8 +383,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode,
-                responseString);
+            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode, responseString);
         }
 
         return result;
@@ -422,8 +420,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode,
-                responseString);
+            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode, responseString);
         }
 
         return result;
@@ -471,8 +468,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode,
-                responseString);
+            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode, responseString);
         }
 
         return result;
@@ -511,8 +507,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode,
-                responseString);
+            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode, responseString);
         }
 
         return result;
@@ -534,18 +529,60 @@ public class UserAuthorizationService : IUserAuthorizationService
     }
 
     /// <summary>
+    /// GetPermissionListAsync
+    /// </summary>
+    /// <param name="applicationId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public async Task<List<PermissionUms>> GetPermissionListAsync(
+        Guid applicationId, CancellationToken cancellationToken)
+    {
+        var result = new List<PermissionUms>();
+
+        if (string.IsNullOrEmpty(_authorization))
+            return null;
+
+        if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
+            _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
+
+        var url = $"/api/permission/all?applicationId={applicationId}";
+        var response = await _httpClient.GetAsync(new Uri(_httpClient.BaseAddress + url), cancellationToken);
+
+        _logger.LogDebug("Response: \n {response}", response.ToString());
+
+        if (!response.IsSuccessStatusCode)
+            return result;
+
+        var responseString = await response.Content.ReadAsStringAsync(cancellationToken);
+
+        try
+        {
+            result = JsonConvert.DeserializeObject<List<PermissionUms>>(responseString);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode, responseString);
+        }
+
+        return result;
+    }
+
+    /// <summary>
     /// CreatePermissionsAsync
     /// </summary>
     /// <param name="applicationId"></param>
     /// <param name="permissions"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<List<ResponsePermissionDto>> CreatePermissionsAsync(Guid applicationId,
-        List<PermissionDto> permissions, CancellationToken cancellationToken)
+    public async Task<List<ResponsePermissionUmsDto>> CreatePermissionsAsync(
+        Guid applicationId,
+        List<PermissionDto> permissions,
+        CancellationToken cancellationToken)
     {
-        List<ResponsePermissionDto> responsePermission = new List<ResponsePermissionDto>();
+        var result = new List<ResponsePermissionUmsDto>();
+
         if (string.IsNullOrEmpty(_authorization))
-            return responsePermission;
+            return result;
 
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
@@ -562,67 +599,29 @@ public class UserAuthorizationService : IUserAuthorizationService
 
             _logger.LogDebug("Response: \n {response}", response.ToString());
 
-            responsePermission.Add(new ResponsePermissionDto
+            result.Add(new ResponsePermissionUmsDto
             {
-                PermissionName = permission.Path,
+                Name = permission.Path,
                 Status = response.ReasonPhrase
             });
-        }
-
-        return responsePermission;
-    }
-
-    /// <summary>
-    /// GetPermissionListAsync
-    /// </summary>
-    /// <param name="applicationId"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    public async Task<List<PermissionListDto>> GetPermissionListAsync(Guid applicationId,
-        CancellationToken cancellationToken)
-    {
-        var result = new List<PermissionListDto>();
-
-        if (string.IsNullOrEmpty(_authorization))
-            return null;
-        if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
-            _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
-
-        var url = $"/api/permission/all?applicationId={applicationId}";
-        var response = await _httpClient.GetAsync(new Uri(_httpClient.BaseAddress + url), cancellationToken);
-
-        _logger.LogDebug("Response: \n {response}", response.ToString());
-
-        if (!response.IsSuccessStatusCode)
-            return result;
-
-        var responseString = await response.Content.ReadAsStringAsync(cancellationToken);
-
-        try
-        {
-            result = JsonConvert.DeserializeObject<List<PermissionListDto>>(responseString);
-        }
-        catch (Exception e)
-        {
-            _logger.LogError(e, "Failed to HTTP request with status {statusCode}: {response}", response.StatusCode,
-                responseString);
         }
 
         return result;
     }
 
     /// <summary>
-    /// GetPermissionGroupListAsync
+    /// GetGroupListAsync
     /// </summary>
     /// <param name="applicationId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<List<GroupList>> GetPermissionGroupListAsync(Guid applicationId, CancellationToken cancellationToken)
+    public async Task<List<GroupUms>> GetGroupListAsync(Guid applicationId, CancellationToken cancellationToken)
     {
-        var result = new List<GroupList>();
+        var result = new List<GroupUms>();
 
         if (string.IsNullOrEmpty(_authorization))
             return null;
+
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
 
@@ -638,7 +637,7 @@ public class UserAuthorizationService : IUserAuthorizationService
 
         try
         {
-            result = JsonConvert.DeserializeObject<List<GroupList>>(responseString);
+            result = JsonConvert.DeserializeObject<List<GroupUms>>(responseString);
         }
         catch (Exception e)
         {
@@ -649,77 +648,88 @@ public class UserAuthorizationService : IUserAuthorizationService
     }
 
     /// <summary>
-    /// CreateGroupPermissionsAsync
+    /// CreateGroupAsync
     /// </summary>
-    /// <param name="exist"></param>
     /// <param name="applicationId"></param>
     /// <param name="groupCode"></param>
     /// <param name="groupId"></param>
     /// <param name="permissionIds"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<ResponsePermissionGroupDto> CreateGroupPermissionsAsync(bool exist, Guid applicationId, string groupCode, Guid? groupId, List<Guid> permissionIds, CancellationToken cancellationToken)
+    public async Task<ResponseGroupRoleUmsDto> CreateGroupAsync(
+        Guid applicationId,
+        string groupCode,
+        Guid? groupId,
+        List<Guid> permissionIds,
+        CancellationToken cancellationToken)
     {
-        ResponsePermissionGroupDto responsePermission = new ResponsePermissionGroupDto();
+        var result = new ResponseGroupRoleUmsDto();
+
         if (string.IsNullOrEmpty(_authorization))
-            return responsePermission;
+            return result;
+
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
 
-        GroupList urlSend = new GroupList
+        var data = new GroupUms
         {
-            Status = true,
             GroupId = groupId,
             ApplicationId = applicationId,
             GroupCode = groupCode,
-            PermissionIds = permissionIds
+            PermissionIds = permissionIds,
+            Status = true
         };
 
-        if (exist)
+        var jsonString = JsonConvert.SerializeObject(data);
+
+        if (groupId != null)
         {
-            var jsonString = JsonConvert.SerializeObject(urlSend);
             var url = new Uri(_httpClient.BaseAddress + $"/api/group/{groupId}");
+
             var response = await _httpClient.PutAsync(
                 url,
                 new StringContent(jsonString, Encoding.UTF8, Constants.HeaderJson),
                 cancellationToken);
+
             _logger.LogDebug("Response: \n {response}", response.ToString());
 
-            responsePermission.request = "PUT";
-            responsePermission.Status = response.ReasonPhrase;
+            result.Request = "PUT";
+            result.Status = response.ReasonPhrase;
         }
         else
         {
-            var jsonString = JsonConvert.SerializeObject(urlSend);
             var url = new Uri(_httpClient.BaseAddress + "/api/group");
+
             var response = await _httpClient.PostAsync(
                 url,
                 new StringContent(jsonString, Encoding.UTF8, Constants.HeaderJson),
                 cancellationToken);
+
             _logger.LogDebug("Response: \n {response}", response.ToString());
 
-            responsePermission.request = "POST";
-            responsePermission.Status = response.ReasonPhrase;
+            result.Request = "POST";
+            result.Status = response.ReasonPhrase;
         }
 
-        return responsePermission;
+        return result;
     }
-    
+
     /// <summary>
-    /// GetPermissionRoleListAsync
+    /// GetRoleListAsync
     /// </summary>
     /// <param name="applicationId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<List<RoleList>> GetPermissionRoleListAsync(Guid applicationId, CancellationToken cancellationToken)
+    public async Task<List<RoleUms>> GetRoleListAsync(Guid applicationId, CancellationToken cancellationToken)
     {
-        var result = new List<RoleList>();
-        
+        var result = new List<RoleUms>();
+
         if (string.IsNullOrEmpty(_authorization))
             return null;
+
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
-        
+
         var url = $"/api/role/all/{applicationId}";
         var response = await _httpClient.GetAsync(new Uri(_httpClient.BaseAddress + url), cancellationToken);
 
@@ -732,7 +742,7 @@ public class UserAuthorizationService : IUserAuthorizationService
 
         try
         {
-            result = JsonConvert.DeserializeObject<List<RoleList>>(responseString);
+            result = JsonConvert.DeserializeObject<List<RoleUms>>(responseString);
         }
         catch (Exception e)
         {
@@ -741,66 +751,75 @@ public class UserAuthorizationService : IUserAuthorizationService
 
         return result;
     }
-    
+
     /// <summary>
-    /// CreateRolePermissionsAsync
+    /// CreateRoleAsync
     /// </summary>
-    /// <param name="checkExist"></param>
     /// <param name="applicationId"></param>
     /// <param name="roleCode"></param>
     /// <param name="roleId"></param>
     /// <param name="groupIds"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<ResponsePermissionGroupDto> CreateRolePermissionsAsync(bool checkExist, Guid applicationId, string roleCode, Guid? roleId, List<Guid> groupIds, CancellationToken cancellationToken)
+    public async Task<ResponseGroupRoleUmsDto> CreateRoleAsync(
+        Guid applicationId,
+        string roleCode,
+        Guid? roleId,
+        List<Guid> groupIds,
+        CancellationToken cancellationToken)
     {
-        ResponsePermissionGroupDto responsePermission = new ResponsePermissionGroupDto();
+        var result = new ResponseGroupRoleUmsDto();
+
         if (string.IsNullOrEmpty(_authorization))
-            return responsePermission;
+            return result;
+
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
 
-        RoleList urlSend = new RoleList
+        var data = new RoleUms
         {
-            Status = true,
+            RoleId = roleId,
             ApplicationId = applicationId,
-            AttributeIds = new List<Guid>(),
-            GroupIds = groupIds,
-            PublicInformation = false,
             RoleCode = roleCode,
             RoleLevel = 6,
             RoleType = "User",
-            RoleId = roleId,
+            PublicInformation = false,
+            GroupIds = groupIds,
+            Status = true,
             UpdatedDate = DateTime.UtcNow
         };
 
-        if (checkExist)
+        var jsonString = JsonConvert.SerializeObject(data);
+
+        if (roleId != null)
         {
-            var jsonString = JsonConvert.SerializeObject(urlSend);
             var url = new Uri(_httpClient.BaseAddress + $"/api/role/{roleId}");
+
             var response = await _httpClient.PutAsync(
                 url,
                 new StringContent(jsonString, Encoding.UTF8, Constants.HeaderJson),
                 cancellationToken);
+
             _logger.LogDebug("Response: \n {response}", response.ToString());
 
-            responsePermission.request = "PUT";
-            responsePermission.Status = response.ReasonPhrase;
+            result.Request = "PUT";
+            result.Status = response.ReasonPhrase;
         }
         else
         {
-            var jsonString = JsonConvert.SerializeObject(urlSend);
             var url = new Uri(_httpClient.BaseAddress + $"/api/role");
+
             var response = await _httpClient.PostAsync(
                 url,
                 new StringContent(jsonString, Encoding.UTF8, Constants.HeaderJson),
                 cancellationToken);
+
             _logger.LogDebug("Response: \n {response}", response.ToString());
-            
-            responsePermission.request = "POST";
-            responsePermission.Status = response.ReasonPhrase;
+
+            result.Request = "POST";
+            result.Status = response.ReasonPhrase;
         }
-        
-        return responsePermission;
+
+        return result;
     }
 }
