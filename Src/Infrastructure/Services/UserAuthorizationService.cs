@@ -96,9 +96,9 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// <returns></returns>
     public string GetUserNameSystem()
     {
-        return _isAuthenticated
-            ? _user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.Name)?.Value
-            : Constants.SystemName;
+        return _isAuthenticated ?
+            _user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.Name)?.Value :
+            Constants.SystemEmail;
     }
 
     /// <summary>
@@ -161,18 +161,17 @@ public class UserAuthorizationService : IUserAuthorizationService
     {
         var result = MockData.GetAuthorizedUser();
 
-        return _isAuthenticated
-            ? new AuthorizedUser
-            {
-                UserId = GetUserId(),
-                UserName = StringExtensions.Truncate(GetUserName(), 50),
-                UserFullName = StringExtensions.Truncate(
-                    $"{_user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.GivenName)?.Value} {_user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.Surname)?.Value}",
-                    50),
-                CustomerCode = GetCustomerCode(),
-                ClientId = GetClientId()
-            }
-            : result;
+        return _isAuthenticated ? new AuthorizedUser
+        {
+            UserId = GetUserId(),
+            UserName = StringExtensions.Truncate(GetUserName(), 50),
+            UserFullName = StringExtensions.Truncate(
+                $"{_user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.GivenName)?.Value} {_user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.Surname)?.Value}",
+                50),
+            CustomerCode = GetCustomerCode(),
+            ClientId = GetClientId()
+        }
+        : result;
     }
 
     /// <summary>
@@ -188,7 +187,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         Dictionary<string, List<string>> result = null;
 
         if (!_isAuthenticated)
-            return null;
+            return result;
 
         var userId = GetUserId();
         var clientId = GetClientId();
@@ -441,8 +440,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<Dictionary<string, List<string>>> GetUserAttributesAndServicesAsync(
-        CancellationToken cancellationToken)
+    public async Task<Dictionary<string, List<string>>> GetUserAttributesAndServicesAsync(CancellationToken cancellationToken)
     {
         var result = new Dictionary<string, List<string>>();
 
@@ -582,7 +580,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         var result = new List<ResponsePermissionUmsDto>();
 
         if (string.IsNullOrEmpty(_authorization))
-            return result;
+            return null;
 
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
