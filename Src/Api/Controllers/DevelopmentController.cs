@@ -116,7 +116,7 @@ public class DevelopmentController : ApiControllerBase<DevelopmentController>
     {
         var controllerActionList = ControllerExtension.GetControllerList();
 
-        var command = new CreateGroupCommand
+        var command = new CreateRoleCommand
         {
             ApplicationId = applicationId,
             ControllerList = controllerActionList
