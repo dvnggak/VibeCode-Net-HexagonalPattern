@@ -259,10 +259,10 @@ public record ResiliencyPolicy
     public RateLimit RateLimit { get; set; }
 
     /// <summary>
-    /// Gets or sets TimeOut
+    /// Gets or sets TimeoutDuration
     /// </summary>
     /// <value></value>
-    public int DurationOfTimeOut { get; set; } = 180;
+    public int TimeoutDuration { get; set; } = 180;
 }
 
 /// <summary>

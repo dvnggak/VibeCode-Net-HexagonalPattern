@@ -15,36 +15,36 @@ using Polly.Timeout;
 namespace MsCbm.Application.Common.Behaviours;
 
 /// <summary>
-/// Applies a retry policy on the MediatR request.
+/// Applies a timeout policy on the MediatR request.
 /// Apply this attribute to the MediatR <see cref="IRequest"/> class (not on the handler).
 /// </summary>
 [AttributeUsage(AttributeTargets.Class)]
 public class TimeoutPolicyAttribute : Attribute
 {
-    private int _durationOfTimeOut = 180;
+    private int _timeoutDuration = 180;
 
     /// <summary>
-    /// Gets or sets the amount of times to retry the execution.
-    /// Defaults Duration TimeOut.
+    /// Gets or sets the timeout duration of the execution.
+    /// Defaults to 180 seconds.
     /// </summary>
-    public int TimeOutCount
+    public int TimeoutDuration
     {
-        get => _durationOfTimeOut;
+        get => _timeoutDuration;
         set
         {
             if (value < 1)
             {
-                throw new ArgumentException("TimeOut count must be higher than 1.", nameof(value));
+                throw new ArgumentException("Timeout duration must be higher than 1 seconds.", nameof(value));
             }
 
-            _durationOfTimeOut = value;
+            _timeoutDuration = value;
         }
     }
 }
 
 /// <summary>
 /// Wraps request handler execution of requests decorated with the <see cref="TimeoutPolicyAttribute"/>
-/// inside a policy to handle transient failures and retry the execution.
+/// inside a policy to handle transient timeout policy of the execution.
 /// </summary>
 /// <typeparam name="TRequest"></typeparam>
 /// <typeparam name="TResponse"></typeparam>
@@ -74,10 +74,11 @@ public class TimeoutPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReq
     public async Task<TResponse> Handle(
         TRequest request, CancellationToken cancellationToken, RequestHandlerDelegate<TResponse> next)
     {
-        var timeOutAttr = typeof(TRequest).GetCustomAttribute<TimeoutPolicyAttribute>();
+        var timeoutAttr = typeof(TRequest).GetCustomAttribute<TimeoutPolicyAttribute>();
 
         _timeOut ??= Polly.Policy.TimeoutAsync<TResponse>(
-         timeOutAttr?.TimeOutCount ?? _appSetting.ResiliencyPolicy.DurationOfTimeOut, TimeoutStrategy.Pessimistic);
+            timeoutAttr?.TimeoutDuration ?? _appSetting.ResiliencyPolicy.TimeoutDuration,
+            TimeoutStrategy.Pessimistic);
 
         return await _timeOut.ExecuteAsync(() => next());
     }
