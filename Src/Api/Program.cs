@@ -1,10 +1,10 @@
 using System;
-using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using MsCbm.Api.Handlers;
 using MsCbm.Application.Common.Models;
@@ -39,14 +39,14 @@ public static class Program
         }
     }
 
-    private static IWebHostBuilder CreateWebHostBuilder(string[] args)
+    private static IHostBuilder CreateWebHostBuilder(string[] args)
     {
         var services = new ServiceCollection();
         var appSetting = new AppSetting();
 
         services.AddOptions();
 
-        return WebHost.CreateDefaultBuilder(args)
+        return Host.CreateDefaultBuilder(args)
             .ConfigureAppConfiguration((hostingContext, config) =>
             {
                 var env = hostingContext.HostingEnvironment;
@@ -59,23 +59,26 @@ public static class Program
 
                 config.AddCommandLine(args);
             })
-            .UseKestrel((hostingContext, option) =>
+            .ConfigureWebHostDefaults(webBuilder =>
             {
-                services.Configure<AppSetting>(hostingContext.Configuration);
-                appSetting = services
-                    .BuildServiceProvider()
-                    .GetService<IOptionsSnapshot<AppSetting>>()?.Value ?? new AppSetting();
+                webBuilder.UseKestrel((hostingContext, option) =>
+                {
+                    services.Configure<AppSetting>(hostingContext.Configuration);
+                    appSetting = services
+                        .BuildServiceProvider()
+                        .GetService<IOptionsSnapshot<AppSetting>>()?.Value ?? new AppSetting();
 
-                option.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(appSetting.Kestrel.KeepAliveTimeoutInM);
-                option.Limits.MinRequestBodyDataRate = new MinDataRate(
-                    appSetting.Kestrel.MinRequestBodyDataRate.BytesPerSecond,
-                    TimeSpan.FromSeconds(appSetting.Kestrel.MinRequestBodyDataRate.GracePeriod));
-                option.Limits.MinResponseDataRate = new MinDataRate(
-                    appSetting.Kestrel.MinResponseDataRate.BytesPerSecond,
-                    TimeSpan.FromSeconds(appSetting.Kestrel.MinResponseDataRate.GracePeriod));
-                option.AddServerHeader = false;
+                    option.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(appSetting.Kestrel.KeepAliveTimeoutInM);
+                    option.Limits.MinRequestBodyDataRate = new MinDataRate(
+                        appSetting.Kestrel.MinRequestBodyDataRate.BytesPerSecond,
+                        TimeSpan.FromSeconds(appSetting.Kestrel.MinRequestBodyDataRate.GracePeriod));
+                    option.Limits.MinResponseDataRate = new MinDataRate(
+                        appSetting.Kestrel.MinResponseDataRate.BytesPerSecond,
+                        TimeSpan.FromSeconds(appSetting.Kestrel.MinResponseDataRate.GracePeriod));
+                    option.AddServerHeader = false;
+                });
+                webBuilder.UseStartup<Startup>();
             })
-            .UseStartup<Startup>()
             .UseSerilog((hostingContext, loggerConfiguration) =>
             {
                 services.Configure<AppSetting>(hostingContext.Configuration);
