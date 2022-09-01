@@ -28,11 +28,11 @@ public static class QuartzService
         var job = appSetting.BackgroundJob.Jobs.FirstOrDefault(x => x.Name.Equals(jobName));
         var type = Type.GetType($"{appSetting.App.Namespace}.Infrastructure.Jobs.{jobName}");
 
-        if (job is { IsEnable: false } || type == null)
-            return;
-
-        if (job == null || string.IsNullOrEmpty(job.Schedule))
+        if (job == null || type == null)
             throw new ArgumentNullException($"No Quartz.NET Cron schedule found for {jobName} in configuration");
+
+        if (job is { IsEnable: false })
+            return;
 
         if ((job.Parameters?.Count ?? 0) > 0)
         {
