@@ -63,6 +63,11 @@ public class RetryPolicyAttribute : Attribute
             _sleepDuration = value;
         }
     }
+
+    /// <summary>
+    /// Gets or sets the handle type.
+    /// </summary>
+    public Type HandleType { get; set; }
 }
 
 /// <summary>
@@ -109,6 +114,9 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
         return await Policy<TResponse>
             .Handle<Exception>(ex =>
             {
+                if (ex.GetType() == retryAttr?.HandleType)
+                    return true;
+
                 return ex switch
                 {
                     OperationCanceledException or

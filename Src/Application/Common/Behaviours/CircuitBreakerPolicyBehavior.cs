@@ -58,6 +58,11 @@ public class CircuitBreakerPolicyAttribute : Attribute
             _durationOfBreak = value;
         }
     }
+
+    /// <summary>
+    /// Gets or sets the handle type.
+    /// </summary>
+    public Type HandleType { get; set; }
 }
 
 /// <summary>
@@ -103,6 +108,9 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
         _circuitBreaker ??= Policy<TResponse>
             .Handle<Exception>(ex =>
             {
+                if (ex.GetType() == circuitBreakerAttr?.HandleType)
+                    return true;
+
                 return ex switch
                 {
                     OperationCanceledException or
