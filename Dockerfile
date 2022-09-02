@@ -9,6 +9,9 @@ RUN dotnet publish "MsCbm.sln" -c Release -o /app /p:VersionPrefix=#{major-minor
 #Part 2
 FROM mcr.microsoft.com/dotnet/aspnet:6.0-focal AS final
 
+# Add library
+RUN apt-get update && apt-get install -y curl
+
 # Change timezone to local time
 ENV TZ 'Asia/Jakarta'
 RUN echo $TZ > /etc/timezone && \
@@ -18,12 +21,21 @@ ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && \
 dpkg-reconfigure -f noninteractive tzdata && \
 apt-get clean
 
+ENV ASPNETCORE_URLS=http://+:8080
 ENV DOTNET_TieredPGO=1
 ENV DOTNET_ReadyToRun=0
 ENV DOTNET_TC_QuickJitForLoops=1
+ENV DOTNET_EnableDiagnostics=0
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 # Copy to runtime image
 WORKDIR /app
 COPY --from=base /app .
 
-ENTRYPOINT ["dotnet", "MsCbm.Api.dll" ,"--urls", "http://*:8080"]
+# Change to non-root privilege
+RUN useradd -u 1234 default
+USER default
+
+EXPOSE 8080
+
+ENTRYPOINT ["dotnet", "MsMsr.Api.dll"]

@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Exceptions;
+using MsCbm.Application.Common.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using Polly.Bulkhead;
@@ -116,7 +117,7 @@ public class CustomExceptionHandlerMiddleware
                 break;
         }
 
-        context.Response.ContentType = "application/json";
+        context.Response.ContentType = Constants.HeaderJson;
         context.Response.StatusCode = (int)code;
 
         if (!string.IsNullOrEmpty(result))

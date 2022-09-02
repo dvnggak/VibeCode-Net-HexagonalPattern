@@ -249,18 +249,38 @@ spec:
             cpu: "3"
         terminationMessagePath: /test/termination-log
         terminationMessagePolicy: File
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 62
+          periodSeconds: 3
+          timeoutSeconds: 60
+          failureThreshold: 1
+        startupProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 62
+          periodSeconds: 2
+          timeoutSeconds: 60
+          failureThreshold: 30
       dnsPolicy: ClusterFirst
       imagePullSecrets:
       - name: utseadadk8sqaacr.azurecr.io/testakscbm
       restartPolicy: Always
       schedulerName: default-scheduler
-      securityContext: {}
+      securityContext:
+        runAsUser: 1234
+        allowPrivilegeEscalation: false
+        runAsNonRoot: true
       terminationGracePeriodSeconds: 30
 ---
 kind: Service
 apiVersion: v1
 metadata:
   name: mscbm
+  namespace: testakscbm
   labels:
     app: mscbm
     workstream: cbm
@@ -294,6 +314,7 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600s"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600s"
   name: mscbm
+  namespace: testakscbm
   labels:
     app: mscbm
     workstream: cbm

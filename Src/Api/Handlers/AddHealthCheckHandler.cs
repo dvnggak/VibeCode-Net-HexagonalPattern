@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Net;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -131,14 +132,9 @@ public class SystemCpuHealthcheck : IHealthCheck
         var totalMsPassed = (endTime - startTime).TotalMilliseconds;
         var cpuUsageTotal = cpuUsedMs / (Environment.ProcessorCount * totalMsPassed);
 
-        var status = HealthStatus.Healthy;
-
         var data = new Dictionary<string, object> { { "Cpu_Usage", cpuUsageTotal } };
 
-        if (cpuUsageTotal > Constants.DefaultHealthCheckPercentageUsedDegraded)
-            status = HealthStatus.Degraded;
-
-        var result = new HealthCheckResult(status, null, null, data);
+        var result = new HealthCheckResult(HealthStatus.Healthy, null, null, data);
 
         return await Task.FromResult(result);
     }
@@ -443,6 +439,9 @@ public static class UiResponseWriter
                 .CreateFrom(report);
 
             await using var responseStream = new MemoryStream();
+
+            if (uiReport.Status != UiHealthStatus.Healthy)
+                httpContext.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
             await JsonSerializer.SerializeAsync(responseStream, uiReport, Options.Value);
             await httpContext.Response.BodyWriter.WriteAsync(responseStream.ToArray());

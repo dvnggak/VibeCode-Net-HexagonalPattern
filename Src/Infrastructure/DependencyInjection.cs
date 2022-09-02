@@ -134,6 +134,6 @@ public static class DependencyInjection
                 q.AddJobAndTrigger(jobName, appSetting);
         });
 
-        services.AddQuartzHostedService(q => q.WaitForJobsToComplete = true);
+        services.AddQuartzServer(q => q.WaitForJobsToComplete = true);
     }
 }
