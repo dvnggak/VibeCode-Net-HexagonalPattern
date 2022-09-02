@@ -277,7 +277,12 @@ public class CacheService : ICache
     {
         try
         {
-            await _redisService.SaveAsync(MakeKey(key), value, absoluteExpirationRelativeToNow, true);
+            var expiry = absoluteExpirationRelativeToNow;
+
+            if (absoluteExpiration != null)
+                expiry = absoluteExpiration.Value.ToLocalTime().Subtract(DateTime.Now);
+
+            await _redisService.SaveAsync(MakeKey(key), value, expiry, true);
         }
         catch (Exception e)
         {

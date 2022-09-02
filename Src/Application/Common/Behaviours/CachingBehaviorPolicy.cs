@@ -4,6 +4,7 @@
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -24,20 +25,24 @@ public class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
 {
     private readonly IEnumerable<ICachePolicy<TRequest, TResponse>> _cachePolicies;
     private readonly ICache _cache;
+    private readonly IUserAuthorizationService _userAuthorizationService;
     private readonly ILogger<CachingBehavior<TRequest, TResponse>> _logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CachingBehavior{TRequest, TResponse}"/> class.
     /// </summary>
     /// <param name="cache"></param>
+    /// <param name="userAuthorizationService"></param>
     /// <param name="logger"></param>
     /// <param name="cachePolicies"></param>
     public CachingBehavior(
         ICache cache,
+        IUserAuthorizationService userAuthorizationService,
         ILogger<CachingBehavior<TRequest, TResponse>> logger,
         IEnumerable<ICachePolicy<TRequest, TResponse>> cachePolicies)
     {
         _cache = cache;
+        _userAuthorizationService = userAuthorizationService;
         _logger = logger;
         _cachePolicies = cachePolicies;
     }
@@ -56,7 +61,10 @@ public class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
         if (cachePolicy == null)
             return await next();
 
-        var cacheKey = cachePolicy.GetCacheKey(request);
+        var customerCode = _userAuthorizationService.GetCustomerCode();
+        var attributes = await _userAuthorizationService.GetUserAttributesAsync(cancellationToken);
+
+        var cacheKey = cachePolicy.GetCacheKey(request, customerCode, attributes);
         var cachedResponse = await _cache.GetAsync<TResponse>(cacheKey, cancellationToken);
 
         var requestName = typeof(TRequest).Name;
