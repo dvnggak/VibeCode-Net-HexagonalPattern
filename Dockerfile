@@ -38,4 +38,4 @@ USER default
 
 EXPOSE 8080
 
-ENTRYPOINT ["dotnet", "MsMsr.Api.dll"]
+ENTRYPOINT ["dotnet", "MsCbm.Api.dll"]
