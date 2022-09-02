@@ -272,7 +272,6 @@ spec:
       schedulerName: default-scheduler
       securityContext:
         runAsUser: 1234
-        allowPrivilegeEscalation: false
         runAsNonRoot: true
       terminationGracePeriodSeconds: 30
 ---
