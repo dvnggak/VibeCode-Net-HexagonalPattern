@@ -9,8 +9,10 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Models;
 using Polly.Timeout;
+using Timeout = MsCbm.Application.Common.Models.Timeout;
 
 namespace MsCbm.Application.Common.Behaviours;
 
@@ -21,23 +23,23 @@ namespace MsCbm.Application.Common.Behaviours;
 [AttributeUsage(AttributeTargets.Class)]
 public class TimeoutPolicyAttribute : Attribute
 {
-    private int _timeoutDuration = 180;
+    private int _duration = 180;
 
     /// <summary>
     /// Gets or sets the timeout duration of the execution.
     /// Defaults to 180 seconds.
     /// </summary>
-    public int TimeoutDuration
+    public int Duration
     {
-        get => _timeoutDuration;
+        get => _duration;
         set
         {
             if (value < 1)
             {
-                throw new ArgumentException("Timeout duration must be higher than 1 seconds.", nameof(value));
+                throw new ArgumentException("Duration must be higher than 1 seconds.", nameof(value));
             }
 
-            _timeoutDuration = value;
+            _duration = value;
         }
     }
 }
@@ -51,17 +53,23 @@ public class TimeoutPolicyAttribute : Attribute
 public class TimeoutPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    private readonly AppSetting _appSetting;
+    private readonly ILogger<TimeoutPolicyBehavior<TRequest, TResponse>> _logger;
+    private readonly Timeout _timeoutPolicy;
+    private readonly string _requestName;
 
-    private AsyncTimeoutPolicy<TResponse> _timeOut;
+    private AsyncTimeoutPolicy<TResponse> _timeout;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TimeoutPolicyBehavior{TRequest, TResponse}"/> class.
     /// </summary>
+    /// <param name="logger"></param>
     /// <param name="appSetting"></param>
-    public TimeoutPolicyBehavior(AppSetting appSetting)
+    public TimeoutPolicyBehavior(
+        ILogger<TimeoutPolicyBehavior<TRequest, TResponse>> logger, AppSetting appSetting)
     {
-        _appSetting = appSetting;
+        _logger = logger;
+        _timeoutPolicy = appSetting.ResiliencyPolicy.Timeout;
+        _requestName = typeof(TRequest).Name;
     }
 
     /// <summary>
@@ -76,10 +84,18 @@ public class TimeoutPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReq
     {
         var timeoutAttr = typeof(TRequest).GetCustomAttribute<TimeoutPolicyAttribute>();
 
-        _timeOut ??= Polly.Policy.TimeoutAsync<TResponse>(
-            timeoutAttr?.TimeoutDuration ?? _appSetting.ResiliencyPolicy.TimeoutDuration,
-            TimeoutStrategy.Pessimistic);
+        if (timeoutAttr == null && !_timeoutPolicy.Enabled)
+            return await next();
 
-        return await _timeOut.ExecuteAsync(() => next());
+        _timeout ??= Polly.Policy.TimeoutAsync<TResponse>(
+            timeoutAttr?.Duration ?? _timeoutPolicy.Duration,
+            TimeoutStrategy.Pessimistic,
+            (_, _, _, _) =>
+            {
+                _logger.LogInformation("Timeout reached for request {name}", _requestName);
+                return Task.CompletedTask;
+            });
+
+        return await _timeout.ExecuteAsync(() => next());
     }
 }

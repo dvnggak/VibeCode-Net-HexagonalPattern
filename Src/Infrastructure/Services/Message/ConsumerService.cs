@@ -21,6 +21,7 @@ using MsCbm.Application.Common.Models;
 using MsCbm.Application.MessageLog.Create;
 using MsCbm.Domain.Entities;
 using MsCbm.Domain.Enums;
+using Timeout = System.Threading.Timeout;
 
 namespace MsCbm.Infrastructure.Services.Message;
 

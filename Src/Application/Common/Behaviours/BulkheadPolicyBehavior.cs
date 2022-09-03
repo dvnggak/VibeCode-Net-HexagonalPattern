@@ -102,6 +102,9 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     {
         var bulkHeadAttr = typeof(TRequest).GetCustomAttribute<BulkheadPolicyAttribute>();
 
+        if (bulkHeadAttr == null && !_bulkHeadPolicy.Enabled)
+            return await next();
+
         _bulkHead ??= Polly.Policy.BulkheadAsync<TResponse>(
             bulkHeadAttr?.MaxParallelization ?? _bulkHeadPolicy.MaxParallelization,
             bulkHeadAttr?.MaxQueuingActions ?? _bulkHeadPolicy.MaxQueuingActions,

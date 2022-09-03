@@ -105,6 +105,9 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
     {
         var circuitBreakerAttr = typeof(TRequest).GetCustomAttribute<CircuitBreakerPolicyAttribute>();
 
+        if (circuitBreakerAttr == null && !_circuitBreakerPolicy.Enabled)
+            return await next();
+
         _circuitBreaker ??= Policy<TResponse>
             .Handle<Exception>(ex =>
             {

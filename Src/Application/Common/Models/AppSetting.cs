@@ -259,10 +259,10 @@ public record ResiliencyPolicy
     public RateLimit RateLimit { get; set; }
 
     /// <summary>
-    /// Gets or sets TimeoutDuration
+    /// Gets or sets Timeout
     /// </summary>
     /// <value></value>
-    public int TimeoutDuration { get; set; } = 180;
+    public Timeout Timeout { get; set; }
 }
 
 /// <summary>
@@ -270,6 +270,12 @@ public record ResiliencyPolicy
 /// </summary>
 public record Bulkhead
 {
+    /// <summary>
+    /// Gets or sets a value indicating whether is enabled
+    /// </summary>
+    /// <value></value>
+    public bool Enabled { get; set; } = true;
+
     /// <summary>
     /// Gets or sets MaxParallelization
     /// </summary>
@@ -289,6 +295,12 @@ public record Bulkhead
 public record CircuitBreaker
 {
     /// <summary>
+    /// Gets or sets a value indicating whether is enabled
+    /// </summary>
+    /// <value></value>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets ExceptionAllowed
     /// </summary>
     /// <value></value>
@@ -307,6 +319,12 @@ public record CircuitBreaker
 public record RateLimit
 {
     /// <summary>
+    /// Gets or sets a value indicating whether is enabled
+    /// </summary>
+    /// <value></value>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets NumberOfAllowedExecutions
     /// </summary>
     /// <value></value>
@@ -323,6 +341,24 @@ public record RateLimit
     /// </summary>
     /// <value></value>
     public int Burst { get; set; } = 1;
+}
+
+/// <summary>
+/// Timeout
+/// </summary>
+public record Timeout
+{
+    /// <summary>
+    /// Gets or sets a value indicating whether is enabled
+    /// </summary>
+    /// <value></value>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets Duration
+    /// </summary>
+    /// <value></value>
+    public int Duration { get; set; } = 180;
 }
 
 /// <summary>

@@ -108,6 +108,9 @@ public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TR
     {
         var rateLimitAttr = typeof(TRequest).GetCustomAttribute<RateLimitPolicyAttribute>();
 
+        if (rateLimitAttr == null && !_rateLimitPolicy.Enabled)
+            return await next();
+
         _rateLimit ??= Polly.Policy.RateLimitAsync<TResponse>(
             rateLimitAttr?.NumberOfAllowedExecutions ?? _rateLimitPolicy.NumberOfAllowedExecutions,
             TimeSpan.FromSeconds(rateLimitAttr?.DurationLimit ?? _rateLimitPolicy.DurationLimit),
