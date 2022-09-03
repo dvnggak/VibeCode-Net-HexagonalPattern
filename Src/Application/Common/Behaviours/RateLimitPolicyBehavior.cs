@@ -22,7 +22,8 @@ namespace MsCbm.Application.Common.Behaviours;
 public class RateLimitPolicyAttribute : Attribute
 {
     private int _numberOfAllowedExecutions = 100;
-    private int _durationLimit = 3;
+    private int _durationLimit = 1;
+    private int _burst = 1;
 
     /// <summary>
     /// Gets or sets the amount of times execution allowed per duration.
@@ -42,7 +43,7 @@ public class RateLimitPolicyAttribute : Attribute
 
     /// <summary>
     /// Gets or sets the duration limit in seconds.
-    /// Defaults to 3 seconds.
+    /// Defaults to 1 seconds.
     /// </summary>
     public int DurationLimit
     {
@@ -53,6 +54,22 @@ public class RateLimitPolicyAttribute : Attribute
                 throw new ArgumentException("Duration limit must be higher than 1 second.", nameof(value));
 
             _durationLimit = value;
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the burst.
+    /// Defaults to 1.
+    /// </summary>
+    public int Burst
+    {
+        get => _burst;
+        set
+        {
+            if (value < 1)
+                throw new ArgumentException("Burst value must be higher than 1.", nameof(value));
+
+            _burst = value;
         }
     }
 }
@@ -93,7 +110,8 @@ public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TR
 
         _rateLimit ??= Polly.Policy.RateLimitAsync<TResponse>(
             rateLimitAttr?.NumberOfAllowedExecutions ?? _rateLimitPolicy.NumberOfAllowedExecutions,
-            TimeSpan.FromSeconds(rateLimitAttr?.DurationLimit ?? _rateLimitPolicy.DurationLimit));
+            TimeSpan.FromSeconds(rateLimitAttr?.DurationLimit ?? _rateLimitPolicy.DurationLimit),
+            rateLimitAttr?.Burst ?? _rateLimitPolicy.Burst);
 
         return await _rateLimit.ExecuteAsync(() => next());
     }

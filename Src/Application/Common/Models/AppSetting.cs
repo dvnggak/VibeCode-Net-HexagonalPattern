@@ -317,6 +317,12 @@ public record RateLimit
     /// </summary>
     /// <value></value>
     public int DurationLimit { get; set; } = 1;
+
+    /// <summary>
+    /// Gets or sets Burst
+    /// </summary>
+    /// <value></value>
+    public int Burst { get; set; } = 1;
 }
 
 /// <summary>

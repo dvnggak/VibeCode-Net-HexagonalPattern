@@ -103,7 +103,6 @@ public class CustomExceptionHandlerMiddleware
                 break;
             case BulkheadRejectedException:
             case BrokenCircuitException:
-            case RateLimitRejectedException:
                 code = HttpStatusCode.ServiceUnavailable;
                 result = JsonConvert.SerializeObject(
                     JsonApiExtensions.ToJsonApi(
@@ -114,6 +113,19 @@ public class CustomExceptionHandlerMiddleware
                             Desc = exception.Message
                         }),
                     JsonExtensions.ErrorSerializerSettings());
+                break;
+            case RateLimitRejectedException rateLimitRejected:
+                code = HttpStatusCode.TooManyRequests;
+                result = JsonConvert.SerializeObject(
+                    JsonApiExtensions.ToJsonApi(
+                        new object(),
+                        new Status
+                        {
+                            Code = (int)code,
+                            Desc = exception.Message
+                        }),
+                    JsonExtensions.ErrorSerializerSettings());
+                context.Response.Headers.Add("Retry-After", rateLimitRejected.RetryAfter.Seconds.ToString());
                 break;
         }
 
