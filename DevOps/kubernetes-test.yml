@@ -281,9 +281,6 @@ spec:
       - name: utseadadk8sqaacr.azurecr.io/testakscbm
       restartPolicy: Always
       schedulerName: default-scheduler
-      securityContext:
-        runAsUser: 1234
-        runAsNonRoot: true
       terminationGracePeriodSeconds: 30
 ---
 kind: Service

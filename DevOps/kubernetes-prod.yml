@@ -254,9 +254,6 @@ spec:
       - name: utseadadk8spdacr.azurecr.io/prodakscbm
       restartPolicy: Always
       schedulerName: default-scheduler
-      securityContext:
-        runAsUser: 1234
-        runAsNonRoot: true
       terminationGracePeriodSeconds: 30
 ---
 kind: Service
