@@ -13,7 +13,10 @@ using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Exceptions;
 using MsCbm.Application.Common.Models;
 using Polly;
+using Polly.Bulkhead;
 using Polly.CircuitBreaker;
+using Polly.RateLimit;
+using Polly.Timeout;
 
 namespace MsCbm.Application.Common.Behaviours;
 
@@ -116,6 +119,9 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
 
                 return ex switch
                 {
+                    BulkheadRejectedException or
+                    RateLimitRejectedException or
+                    TimeoutRejectedException or
                     OperationCanceledException or
                     ValidationException or
                     BadRequestException or

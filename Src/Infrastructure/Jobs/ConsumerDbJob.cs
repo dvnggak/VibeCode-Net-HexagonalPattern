@@ -14,6 +14,9 @@ using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
 using MsCbm.Domain.Entities;
 using MsCbm.Domain.Enums;
+using Polly.Bulkhead;
+using Polly.CircuitBreaker;
+using Polly.RateLimit;
 using Quartz;
 using Z.EntityFramework.Plus;
 
@@ -151,13 +154,23 @@ public class ConsumerDbJob : IJob
         {
             _logger.LogError(e, "Error when processing message from database: {message}", e.Message);
 
-            message.Status = (byte)ProcessStatus.Failed;
             message.Error = $"{DateTime.UtcNow} | {e.Message}";
             message.InnerMessage = e.InnerException?.Message;
             message.StackTrace = e.StackTrace;
+
+            switch (e)
+            {
+                case BrokenCircuitException:
+                case BulkheadRejectedException:
+                case RateLimitRejectedException:
+                    break;
+                default:
+                    message.Status = (byte)ProcessStatus.Failed;
+                    break;
+            }
         }
 
-        message.TimeFinish = DateTime.UtcNow;
+        message.TimeFinish = message.Status == (byte)ProcessStatus.Process ? null : DateTime.UtcNow;
 
         await db.RecievedKafkaMessages
             .Where(x => x.Id.Equals(message.Id))

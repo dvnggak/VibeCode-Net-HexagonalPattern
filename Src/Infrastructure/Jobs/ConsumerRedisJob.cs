@@ -13,6 +13,9 @@ using MsCbm.Application.Common.Models;
 using MsCbm.Application.MessageLog.Create;
 using MsCbm.Domain.Entities;
 using MsCbm.Domain.Enums;
+using Polly.Bulkhead;
+using Polly.CircuitBreaker;
+using Polly.RateLimit;
 using Quartz;
 
 namespace MsCbm.Infrastructure.Jobs;
@@ -126,15 +129,8 @@ public class ConsumerRedisJob : IJob
             exception = e;
         }
 
-        if (_saveToDb)
-        {
-            await SaveMessageToDb(
-                topic,
-                message,
-                exception?.Message,
-                exception?.InnerException?.Message,
-                exception?.StackTrace);
-        }
+        if (_saveToDb || exception != null)
+            await SaveMessageToDb(topic, message, exception, cancellationToken);
     }
 
     private async Task ProcessMessage(string topicName, string message, CancellationToken cancellationToken)
@@ -168,7 +164,7 @@ public class ConsumerRedisJob : IJob
     }
 
     private async Task SaveMessageToDb(
-        string topic, string message, string error = null, string innerMessage = null, string stackTrace = null, CancellationToken cancellationToken = default)
+        string topic, string message, Exception exception, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -183,11 +179,20 @@ public class ConsumerRedisJob : IJob
                 Partition = 0,
                 Topic = topic,
                 TimeIn = DateTime.UtcNow,
-                Error = error,
-                InnerMessage = innerMessage,
-                StackTrace = stackTrace,
-                Status = error == null ? (byte)ProcessStatus.Succeed : (byte)ProcessStatus.Failed
+                Error = exception?.Message,
+                InnerMessage = exception?.InnerException?.Message,
+                StackTrace = exception?.StackTrace,
+                Status = exception switch
+                {
+                    BrokenCircuitException or
+                    BulkheadRejectedException or
+                    RateLimitRejectedException => (int?)(byte)ProcessStatus.Process,
+                    null => (int?)(byte)ProcessStatus.Succeed,
+                    _ => (int?)(byte)ProcessStatus.Failed,
+                }
             };
+
+            record.TimeFinish = record.Status == (byte)ProcessStatus.Process ? null : DateTime.UtcNow;
 
             await mediator.Send(
                 new CreateReceivedMessageCommand
