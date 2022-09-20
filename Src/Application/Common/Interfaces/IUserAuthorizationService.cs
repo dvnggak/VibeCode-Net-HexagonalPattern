@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using MsCbm.Application.Common.Models;
@@ -198,6 +199,13 @@ public interface IUserAuthorizationService
     /// <returns></returns>
     Task<ResponseGroupRoleUmsDto> CreateRoleAsync(
         Guid applicationId, string roleCode, Guid? roleId, List<Guid> groupIds, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Health Check
+    /// </summary>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<HttpStatusCode> CheckHealthAsync(CancellationToken cancellationToken);
 }
 
 #pragma warning disable

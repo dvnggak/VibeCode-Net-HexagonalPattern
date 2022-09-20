@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
 
 namespace MsCbm.Api.Handlers;
@@ -40,6 +41,7 @@ public static class AddHealthCheckHandler
     {
         services.AddHealthChecks().AddCheck<SystemCpuHealthcheck>(Constants.DefaultHealthCheckCpuUsage);
         services.AddHealthChecks().AddCheck<SystemMemoryHealthcheck>(Constants.DefaultHealthCheckMemoryUsage);
+        services.AddHealthChecks().AddCheck<UmsHealthCheck>(Constants.DefaultHealthCheckUmsName);
 
         services.AddHealthChecks()
             .AddNpgSql(
@@ -71,15 +73,6 @@ public static class AddHealthCheckHandler
             .AddTcpHealthCheck(
                 GateWaySetup,
                 Constants.DefaultHealthCheckGateWayName,
-                HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
-
-        var ums = new Uri(appSetting.AuthorizationServer.Address);
-        void UmsSetup(TcpHealthCheckOptions x) => x.AddHost(ums.Host, Convert.ToInt32(appSetting.AuthorizationServer.Address.Split(":")[2]));
-        services.AddHealthChecks()
-            .AddTcpHealthCheck(
-                UmsSetup,
-                Constants.DefaultHealthCheckUmsName,
                 HealthStatus.Degraded,
                 timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
 
@@ -169,6 +162,50 @@ public class SystemMemoryHealthcheck : IHealthCheck
         };
 
         var result = new HealthCheckResult(status, null, null, data);
+
+        return await Task.FromResult(result);
+    }
+}
+
+/// <summary>
+/// UmsHealthcheck
+/// </summary>
+public class UmsHealthCheck : IHealthCheck
+{
+    private readonly IUserAuthorizationService _userAuthorizationService;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="UmsHealthCheck"/> class.
+    /// </summary>
+    /// <param name="userAuthorizationService">Set userAuthorizationService to get User's Attributes</param>
+    public UmsHealthCheck(IUserAuthorizationService userAuthorizationService)
+    {
+        _userAuthorizationService = userAuthorizationService;
+    }
+
+    /// <summary>
+    /// CheckHealthAsync
+    /// </summary>
+    /// <param name="context"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+    {
+        var status = HealthStatus.Healthy;
+
+        try
+        {
+            var statusCode = await _userAuthorizationService.CheckHealthAsync(cancellationToken);
+
+            if (statusCode != HttpStatusCode.OK)
+                status = HealthStatus.Degraded;
+        }
+        catch
+        {
+            status = HealthStatus.Degraded;
+        }
+
+        var result = new HealthCheckResult(status, null, null);
 
         return await Task.FromResult(result);
     }
