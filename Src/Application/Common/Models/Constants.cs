@@ -95,6 +95,11 @@ public readonly record struct Constants
     public const string HeaderMultipart = "multipart/form-data";
 
     /// <summary>
+    /// HeaderZip
+    /// </summary>
+    public const string HeaderZip = "application/zip";
+
+    /// <summary>
     /// HeaderIfNoneMatch
     /// </summary>
     public const string HeaderIfNoneMatch = "If-None-Match";
