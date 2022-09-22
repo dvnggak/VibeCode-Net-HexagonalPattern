@@ -112,6 +112,7 @@ public static class DependencyInjection
                     {
                         s.UseClustering(cfg =>
                         {
+                            q.SchedulerId = appSetting.BackgroundJob.HostName;
                             cfg.CheckinInterval =
                                 TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.CheckInInterval);
                             cfg.CheckinMisfireThreshold =

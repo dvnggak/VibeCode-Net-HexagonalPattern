@@ -91,10 +91,18 @@ public static class QuartzService
             .ForJob(jobKey)
             .WithDescription(job.Description)
             .WithIdentity(trigger, group)
+            .WithSimpleSchedule(x => 
+            {
+                if (job.IgnoreMisfire)
+                    x.WithMisfireHandlingInstructionNextWithRemainingCount();
+            })
             .WithCronSchedule(job.Schedule, x =>
             {
                 if (job.IgnoreMisfire)
+                {
                     x.WithMisfireHandlingInstructionIgnoreMisfires();
+                    x.WithMisfireHandlingInstructionDoNothing();
+                }
             }));
     }
 }
