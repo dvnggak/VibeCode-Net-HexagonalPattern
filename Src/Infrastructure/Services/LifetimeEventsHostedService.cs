@@ -60,6 +60,7 @@ public class LifetimeEventsHostedService : IHostedService
     /// <returns></returns>
     public Task StartAsync(CancellationToken cancellationToken)
     {
+        _appLifetime.ApplicationStarted.Register(CleanUpDisableJobQuartz);
         _appLifetime.ApplicationStopping.Register(CleanUpQuartz);
 
         if (!_isEnable)
@@ -80,6 +81,38 @@ public class LifetimeEventsHostedService : IHostedService
     public Task StopAsync(CancellationToken cancellationToken)
     {
         return Task.CompletedTask;
+    }
+
+    private void CleanUpDisableJobQuartz()
+    {
+        if (!_appSetting.BackgroundJob.IsEnable || !_appSetting.BackgroundJob.UsePersistentStore)
+            return;
+
+        var removeJobs = new List<JobKey>();
+
+        var jobs = _appSetting.BackgroundJob.Jobs
+            .Where(x => !x.IsEnable)
+            .ToList();
+
+        foreach (var job in jobs)
+        {
+            var jobName = job.Name;
+
+            if (job.Parameters.Count == 0)
+            {
+                removeJobs.Add(new JobKey(jobName, $"{jobName}_Group"));
+            }
+            else
+            {
+                for (byte i = 0; i < job.Parameters.Count; i++)
+                    removeJobs.Add(new JobKey($"{jobName}{i}", $"{jobName}_Group"));
+            }
+        }
+
+        var schedulerFactory = _serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<ISchedulerFactory>();
+        var scheduler = schedulerFactory.GetScheduler().Result;
+
+        scheduler.DeleteJobs(removeJobs);
     }
 
     private void CleanUpQuartz()

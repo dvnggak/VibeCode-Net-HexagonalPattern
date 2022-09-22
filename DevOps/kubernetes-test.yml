@@ -181,6 +181,10 @@ spec:
           value: "$(OCP_APIM_CRED)"
         - name: BackgroundJob__IsEnable
           value: "true"
+        - name: BackgroundJob__HostName
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
         - name: BackgroundJob__UsePersistentStore
           value: "false"
         - name: BackgroundJob__PersistentStore__ConnectionString
@@ -242,11 +246,11 @@ spec:
         name: mscbm
         resources:
           requests:
-            memory: "1.25Gi"
-            cpu: "1.5"
+            memory: "0.75Gi"
+            cpu: "0.5"
           limits:
-            memory: "2.5Gi"
-            cpu: "3"
+            memory: "1.5Gi"
+            cpu: "1"
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
@@ -262,15 +266,15 @@ spec:
             path: /health
             port: 8080
           initialDelaySeconds: 62
-          periodSeconds: 3
+          periodSeconds: 10
           timeoutSeconds: 60
-          failureThreshold: 1
+          failureThreshold: 3
         startupProbe:
           httpGet:
             path: /
             port: 8080
           initialDelaySeconds: 62
-          periodSeconds: 2
+          periodSeconds: 10
           timeoutSeconds: 60
           failureThreshold: 30
       volumes:
@@ -340,3 +344,52 @@ spec:
       - backend:
           serviceName: mscbm
           servicePort: 8080
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: mscbm-autoscale
+  labels:
+    app: mscbm
+    workstream: cbm
+    tier: backend
+    postgre: "true"
+    eventhub: "true"
+    redis: "true"
+    usermanagementservice: "true"
+    equipmentmonitoringservice: "true"
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: mscbm
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 75
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 75
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60
+      policies:
+      - type: Pods
+        value: 1
+        periodSeconds: 30
+      selectPolicy: Min
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+      - type: Pods
+        value: 1
+        periodSeconds: 15
+      selectPolicy: Max
