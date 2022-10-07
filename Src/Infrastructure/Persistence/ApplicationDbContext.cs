@@ -174,6 +174,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                 switch (entry.State)
                 {
                     case EntityState.Added:
+                        entity.Id = entity.Id == Guid.Empty ? Guid.NewGuid() : entity.Id;
                         entity.CreatedBy ??= username;
                         entity.CreatedDate ??= now;
                         entity.IsActive ??= true;
