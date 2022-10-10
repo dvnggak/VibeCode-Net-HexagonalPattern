@@ -34,6 +34,17 @@ public class ProducerService : IProducerService
     private readonly IRedisService _redisService;
     private readonly IMediator _mediator;
     private readonly bool _saveToDb;
+    private readonly EventHubProducerClientOptions _options = new EventHubProducerClientOptions()
+    {
+        RetryOptions = new()
+        {
+            Mode = EventHubsRetryMode.Exponential,
+            MaximumRetries = 4,
+            Delay = TimeSpan.FromMilliseconds(1000),
+            MaximumDelay = TimeSpan.FromSeconds(60),
+            TryTimeout = TimeSpan.FromSeconds(60)
+        } 
+    };
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ProducerService"/> class.
@@ -87,7 +98,7 @@ public class ProducerService : IProducerService
                 return result;
             }
 
-            await using var producerClient = new EventHubProducerClient(connectionString, topic);
+            await using var producerClient = new EventHubProducerClient(connectionString, topic, _options);
             var data = new EventData(Encoding.UTF8.GetBytes(message));
 
             using var eventBatch = await producerClient.CreateBatchAsync();

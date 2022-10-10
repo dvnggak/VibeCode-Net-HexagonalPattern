@@ -36,6 +36,18 @@ public class ConsumerService : BaseWorkerService
     private readonly AppSetting _appSetting;
     private readonly IRedisService _redisService;
 
+    private readonly EventProcessorClientOptions _options = new EventProcessorClientOptions()
+    {
+        RetryOptions = new()
+        {
+            Mode = EventHubsRetryMode.Exponential,
+            MaximumRetries = 4,
+            Delay = TimeSpan.FromMilliseconds(1000),
+            MaximumDelay = TimeSpan.FromSeconds(60),
+            TryTimeout = TimeSpan.FromSeconds(60)
+        } 
+    };
+
     private static readonly List<string> _redirectRedis = new();
 
     /// <summary>
