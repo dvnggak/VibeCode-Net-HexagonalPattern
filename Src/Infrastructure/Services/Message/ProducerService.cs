@@ -34,17 +34,8 @@ public class ProducerService : IProducerService
     private readonly IRedisService _redisService;
     private readonly IMediator _mediator;
     private readonly bool _saveToDb;
-    private readonly EventHubProducerClientOptions _options = new EventHubProducerClientOptions()
-    {
-        RetryOptions = new()
-        {
-            Mode = EventHubsRetryMode.Exponential,
-            MaximumRetries = 4,
-            Delay = TimeSpan.FromMilliseconds(1000),
-            MaximumDelay = TimeSpan.FromSeconds(60),
-            TryTimeout = TimeSpan.FromSeconds(60)
-        } 
-    };
+
+    private EventHubProducerClientOptions _options;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ProducerService"/> class.
@@ -59,6 +50,20 @@ public class ProducerService : IProducerService
         _logger = logger;
         _appSetting = appSetting;
         _redisService = redisService;
+
+        var messaging = _appSetting.Messaging.Configuration;
+
+        _options = new EventHubProducerClientOptions()
+        {
+            RetryOptions = new()
+            {
+                Mode = EventHubsRetryMode.Exponential,
+                MaximumRetries = messaging.MaximumRetries,
+                Delay = TimeSpan.FromMilliseconds(messaging.Delay),
+                MaximumDelay = TimeSpan.FromSeconds(messaging.MaximumDelay),
+                TryTimeout = TimeSpan.FromSeconds(messaging.TryTimeout)
+            } 
+        };
 
         _mediator = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<IMediator>();
         _saveToDb = _appSetting.Messaging.Configuration.SaveToDb;

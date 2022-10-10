@@ -36,17 +36,7 @@ public class ConsumerService : BaseWorkerService
     private readonly AppSetting _appSetting;
     private readonly IRedisService _redisService;
 
-    private readonly EventProcessorClientOptions _options = new EventProcessorClientOptions()
-    {
-        RetryOptions = new()
-        {
-            Mode = EventHubsRetryMode.Exponential,
-            MaximumRetries = 4,
-            Delay = TimeSpan.FromMilliseconds(1000),
-            MaximumDelay = TimeSpan.FromSeconds(60),
-            TryTimeout = TimeSpan.FromSeconds(60)
-        } 
-    };
+    private EventProcessorClientOptions _options;
 
     private static readonly List<string> _redirectRedis = new();
 
@@ -62,6 +52,20 @@ public class ConsumerService : BaseWorkerService
         _appSetting = appSetting;
         _serviceProvider = serviceProvider;
         _logger = logger;
+
+        var messaging = _appSetting.Messaging.Configuration;
+
+        _options = new EventProcessorClientOptions()
+        {
+            RetryOptions = new()
+            {
+                Mode = EventHubsRetryMode.Exponential,
+                MaximumRetries = messaging.MaximumRetries,
+                Delay = TimeSpan.FromMilliseconds(messaging.Delay),
+                MaximumDelay = TimeSpan.FromSeconds(messaging.MaximumDelay),
+                TryTimeout = TimeSpan.FromSeconds(messaging.TryTimeout)
+            } 
+        };
 
         _saveToDb = _appSetting.Messaging.Configuration.SaveToDb;
         _redisService = redisService;
@@ -86,7 +90,7 @@ public class ConsumerService : BaseWorkerService
         var consumerGroup = topicData?.GroupName ?? EventHubConsumerClient.DefaultConsumerGroupName;
 
         var storageClient = new BlobContainerClient(storageAccountConnectionString, blobContainerName);
-        var processor = new EventProcessorClient(storageClient, consumerGroup, connection, topic);
+        var processor = new EventProcessorClient(storageClient, consumerGroup, connection, topic, _options);
 
         async Task ProcessEventHandler(ProcessEventArgs eventArgs)
         {

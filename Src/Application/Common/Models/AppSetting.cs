@@ -490,6 +490,26 @@ public record Topics
 public record Configuration
 {
     /// <summary>
+    /// Gets or sets maximum retries
+    /// </summary>
+    public int MaximumRetries { get; set; } = 4;
+
+    /// <summary>
+    /// Gets or sets delay in milliseconds
+    /// </summary>
+    public int Delay { get; set; } = 1000;
+
+    /// <summary>
+    /// Gets or sets delay in seconds
+    /// </summary>
+    public int MaximumDelay { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets try timeout in seconds
+    /// </summary>
+    public int TryTimeout { get; set; } = 60;
+
+    /// <summary>
     /// Gets or sets a value indicating whether saveToDb For Debug Message
     /// </summary>
     public bool SaveToDb { get; set; }
@@ -531,6 +551,31 @@ public record RedisServer
     /// Gets or sets databaseNumber
     /// </summary>
     public int DatabaseNumber { get; set; }
+
+    /// <summary>
+    /// Gets or sets databaseNumber
+    /// </summary>
+    public int? ConnectRetry { get; set; }
+
+    /// <summary>
+    /// Gets or sets databaseNumber
+    /// </summary>
+    public int? ConnectTimeout { get; set; }
+
+    /// <summary>
+    /// Gets or sets databaseNumber
+    /// </summary>
+    public int? OperationTimeout { get; set; }
+
+    /// <summary>
+    /// Gets or sets delta back off in milliseconds
+    /// </summary>
+    public int DeltaBackOff { get; set; } = 1000;
+
+    /// <summary>
+    /// Gets or sets max delta back off in milliseconds
+    /// </summary>
+    public int MaxDeltaBackOff { get; set; } = 30000;
 
     /// <summary>
     /// Gets or sets defaultExpiryInDays

@@ -27,11 +27,11 @@ public class RedisService : BaseService, IRedisService
 {
     private readonly ILogger<RedisService> _logger;
     private readonly AppSetting _appSetting;
-    private readonly Lazy<ConnectionMultiplexer> _lazyConnection = new(() => ConnectionMultiplexer.Connect(ConnectionString));
+    private readonly Lazy<ConnectionMultiplexer> _lazyConnection = new(() => ConnectionMultiplexer.Connect(_options));
+
+    private static ConfigurationOptions _options { get; set; }
 
     private static readonly JsonSerializerSettings _jsonSerializerSettings = JsonExtensions.SerializerSettings();
-
-    private static string ConnectionString { get; set; }
 
     private ConnectionMultiplexer Connections => _lazyConnection.Value;
 
@@ -57,7 +57,20 @@ public class RedisService : BaseService, IRedisService
     {
         _logger = logger;
         _appSetting = appSetting;
-        ConnectionString = _appSetting.RedisServer.Server;
+
+        var redisServer = _appSetting.RedisServer;
+        _options = ConfigurationOptions.Parse(redisServer.Server);
+
+        _options.ConnectRetry = redisServer.ConnectRetry != null ?
+            redisServer.ConnectRetry.Value : _options.ConnectRetry;
+        _options.ConnectTimeout = redisServer.ConnectTimeout != null ?
+            redisServer.ConnectTimeout.Value : _options.ConnectTimeout;
+        _options.AsyncTimeout = redisServer.OperationTimeout != null ?
+            redisServer.OperationTimeout.Value : _options.AsyncTimeout;
+        _options.SyncTimeout = redisServer.OperationTimeout != null ?
+            redisServer.OperationTimeout.Value : _options.SyncTimeout;
+        
+        _options.ReconnectRetryPolicy = new ExponentialRetry(redisServer.DeltaBackOff, redisServer.MaxDeltaBackOff);
 
         _jsonSerializerSettings.ContractResolver = new IgnoreJsonAttributesResolver();
     }

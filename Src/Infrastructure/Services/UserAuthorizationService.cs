@@ -37,7 +37,13 @@ public class UserAuthorizationService : IUserAuthorizationService
     private readonly string _permissionName;
     private readonly string _authorization;
 
-    private static readonly HttpClient _httpClient = new(new HttpHandler(new HttpClientHandler()));
+    private static readonly HttpClient _httpClient = new(new HttpHandler(new HttpClientHandler())
+    {
+        UsingCircuitBreaker = true,
+        UsingWaitRetry = true,
+        RetryCount = 4,
+        SleepDuration = 1000
+    });
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UserAuthorizationService"/> class.
