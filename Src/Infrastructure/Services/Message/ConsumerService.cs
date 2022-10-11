@@ -35,8 +35,7 @@ public class ConsumerService : BaseWorkerService
     private readonly ILogger<ConsumerService> _logger;
     private readonly AppSetting _appSetting;
     private readonly IRedisService _redisService;
-
-    private EventProcessorClientOptions _options;
+    private readonly EventProcessorClientOptions _options;
 
     private static readonly List<string> _redirectRedis = new();
 
@@ -55,7 +54,7 @@ public class ConsumerService : BaseWorkerService
 
         var messaging = _appSetting.Messaging.Configuration;
 
-        _options = new EventProcessorClientOptions()
+        _options = new EventProcessorClientOptions
         {
             RetryOptions = new()
             {
@@ -64,7 +63,7 @@ public class ConsumerService : BaseWorkerService
                 Delay = TimeSpan.FromMilliseconds(messaging.Delay),
                 MaximumDelay = TimeSpan.FromSeconds(messaging.MaximumDelay),
                 TryTimeout = TimeSpan.FromSeconds(messaging.TryTimeout)
-            } 
+            }
         };
 
         _saveToDb = _appSetting.Messaging.Configuration.SaveToDb;

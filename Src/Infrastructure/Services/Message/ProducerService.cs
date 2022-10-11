@@ -34,8 +34,7 @@ public class ProducerService : IProducerService
     private readonly IRedisService _redisService;
     private readonly IMediator _mediator;
     private readonly bool _saveToDb;
-
-    private EventHubProducerClientOptions _options;
+    private readonly EventHubProducerClientOptions _options;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ProducerService"/> class.
@@ -53,7 +52,7 @@ public class ProducerService : IProducerService
 
         var messaging = _appSetting.Messaging.Configuration;
 
-        _options = new EventHubProducerClientOptions()
+        _options = new EventHubProducerClientOptions
         {
             RetryOptions = new()
             {
@@ -62,7 +61,7 @@ public class ProducerService : IProducerService
                 Delay = TimeSpan.FromMilliseconds(messaging.Delay),
                 MaximumDelay = TimeSpan.FromSeconds(messaging.MaximumDelay),
                 TryTimeout = TimeSpan.FromSeconds(messaging.TryTimeout)
-            } 
+            }
         };
 
         _mediator = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<IMediator>();
