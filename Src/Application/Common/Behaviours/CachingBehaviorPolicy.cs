@@ -51,10 +51,10 @@ public class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
     /// Handle
     /// </summary>
     /// <param name="request"></param>
-    /// <param name="cancellationToken"></param>
     /// <param name="next"></param>
+    /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken, RequestHandlerDelegate<TResponse> next)
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         var cachePolicy = _cachePolicies.FirstOrDefault();
 

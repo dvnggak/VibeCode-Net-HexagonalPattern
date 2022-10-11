@@ -27,9 +27,9 @@ public class RedisService : BaseService, IRedisService
 {
     private readonly ILogger<RedisService> _logger;
     private readonly AppSetting _appSetting;
-    private readonly Lazy<ConnectionMultiplexer> _lazyConnection = new(() => ConnectionMultiplexer.Connect(_options));
+    private readonly Lazy<ConnectionMultiplexer> _lazyConnection = new(() => ConnectionMultiplexer.Connect(Options));
 
-    private static ConfigurationOptions _options { get; set; }
+    private static ConfigurationOptions Options { get; set; }
 
     private static readonly JsonSerializerSettings _jsonSerializerSettings = JsonExtensions.SerializerSettings();
 
@@ -59,18 +59,18 @@ public class RedisService : BaseService, IRedisService
         _appSetting = appSetting;
 
         var redisServer = _appSetting.RedisServer;
-        _options = ConfigurationOptions.Parse(redisServer.Server);
+        Options = ConfigurationOptions.Parse(redisServer.Server);
 
-        _options.ConnectRetry = redisServer.ConnectRetry != null ?
-            redisServer.ConnectRetry.Value : _options.ConnectRetry;
-        _options.ConnectTimeout = redisServer.ConnectTimeout != null ?
-            redisServer.ConnectTimeout.Value : _options.ConnectTimeout;
-        _options.AsyncTimeout = redisServer.OperationTimeout != null ?
-            redisServer.OperationTimeout.Value : _options.AsyncTimeout;
-        _options.SyncTimeout = redisServer.OperationTimeout != null ?
-            redisServer.OperationTimeout.Value : _options.SyncTimeout;
-        
-        _options.ReconnectRetryPolicy = new ExponentialRetry(redisServer.DeltaBackOff, redisServer.MaxDeltaBackOff);
+        Options.ConnectRetry = redisServer.ConnectRetry != null ?
+            redisServer.ConnectRetry.Value : Options.ConnectRetry;
+        Options.ConnectTimeout = redisServer.ConnectTimeout != null ?
+            redisServer.ConnectTimeout.Value : Options.ConnectTimeout;
+        Options.AsyncTimeout = redisServer.OperationTimeout != null ?
+            redisServer.OperationTimeout.Value : Options.AsyncTimeout;
+        Options.SyncTimeout = redisServer.OperationTimeout != null ?
+            redisServer.OperationTimeout.Value : Options.SyncTimeout;
+
+        Options.ReconnectRetryPolicy = new ExponentialRetry(redisServer.DeltaBackOff, redisServer.MaxDeltaBackOff);
 
         _jsonSerializerSettings.ContractResolver = new IgnoreJsonAttributesResolver();
     }

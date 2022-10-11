@@ -40,10 +40,10 @@ public class UnhandledExceptionBehaviour<TRequest, TResponse> : IPipelineBehavio
     /// Handle
     /// </summary>
     /// <param name="request"></param>
-    /// <param name="cancellationToken"></param>
     /// <param name="next"></param>
+    /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken, RequestHandlerDelegate<TResponse> next)
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         try
         {
