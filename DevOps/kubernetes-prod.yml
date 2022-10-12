@@ -118,6 +118,8 @@ spec:
           value: "100"
         - name: DatabaseSettings__MaxRetryDelay
           value: "5"
+        - name: DatabaseSettings__EnableAuditChangelog
+          value: "true"
         - name: Messaging__AzureEventHub__0__ConnectionString
           value: "$(EVENT_HUB_CBM_CRED)"
         - name: Messaging__AzureEventHub__0__StorageAccount

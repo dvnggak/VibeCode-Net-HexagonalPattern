@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using MsCbm.Application.Common.Interfaces;
+using MsCbm.Application.Common.Models;
 using MsCbm.Domain.Common;
 using MsCbm.Domain.Entities;
 using Newtonsoft.Json;
@@ -29,6 +30,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     private readonly IDateTime _dateTime;
     private readonly IUserAuthorizationService _userAuthorizationService;
     private readonly IDomainEventService _domainEventService;
+    private readonly AppSetting _appSetting;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApplicationDbContext"/> class.
@@ -37,16 +39,19 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <param name="userAuthorizationService"></param>
     /// <param name="domainEventService"></param>
     /// <param name="dateTime"></param>
+    /// <param name="appSetting"></param>
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options,
         IUserAuthorizationService userAuthorizationService,
         IDomainEventService domainEventService,
-        IDateTime dateTime)
+        IDateTime dateTime,
+        AppSetting appSetting)
         : base(options)
     {
         _userAuthorizationService = userAuthorizationService;
         _domainEventService = domainEventService;
         _dateTime = dateTime;
+        _appSetting = appSetting;
     }
 
 #pragma warning disable
@@ -188,7 +193,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
             var tableName = entry.Metadata.GetTableName();
 
-            if (!ignoreTable.Contains(tableName))
+            if (_appSetting.DatabaseSettings.EnableAuditChangelog && !ignoreTable.Contains(tableName))
             {
                 var changelogEntry = new ChangelogEntry(entry)
                 {
