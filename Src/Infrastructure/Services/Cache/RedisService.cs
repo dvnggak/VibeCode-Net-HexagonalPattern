@@ -64,11 +64,11 @@ public class RedisService : BaseService, IRedisService
         Options.ConnectRetry = redisServer.ConnectRetry != null ?
             redisServer.ConnectRetry.Value : Options.ConnectRetry;
         Options.ConnectTimeout = redisServer.ConnectTimeout != null ?
-            redisServer.ConnectTimeout.Value : Options.ConnectTimeout;
+            redisServer.ConnectTimeout.Value * 1000 : Options.ConnectTimeout;
         Options.AsyncTimeout = redisServer.OperationTimeout != null ?
-            redisServer.OperationTimeout.Value : Options.AsyncTimeout;
+            redisServer.OperationTimeout.Value * 1000 : Options.AsyncTimeout;
         Options.SyncTimeout = redisServer.OperationTimeout != null ?
-            redisServer.OperationTimeout.Value : Options.SyncTimeout;
+            redisServer.OperationTimeout.Value * 1000 : Options.SyncTimeout;
 
         Options.ReconnectRetryPolicy = new ExponentialRetry(redisServer.DeltaBackOff, redisServer.MaxDeltaBackOff);
 
