@@ -397,7 +397,7 @@ public record DatabaseSettings
     public int CommandTimeout { get; set; } = 60;
 
     /// <summary>
-    /// Gets or sets enableAuditChangelog
+    /// Gets or sets a value indicating whether gets or sets enableAuditChangelog
     /// </summary>
     /// <value></value>
     public bool EnableAuditChangelog { get; set; }
