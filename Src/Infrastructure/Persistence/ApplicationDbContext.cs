@@ -31,6 +31,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     private readonly IUserAuthorizationService _userAuthorizationService;
     private readonly IDomainEventService _domainEventService;
     private readonly AppSetting _appSetting;
+    private readonly List<EntityState> _auditState = new();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApplicationDbContext"/> class.
@@ -52,6 +53,9 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         _domainEventService = domainEventService;
         _dateTime = dateTime;
         _appSetting = appSetting;
+
+        foreach (var state in _appSetting.DatabaseSettings.AuditState)
+            _auditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
     }
 
 #pragma warning disable
@@ -193,7 +197,11 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
             var tableName = entry.Metadata.GetTableName();
 
-            if (_appSetting.DatabaseSettings.EnableAuditChangelog && !ignoreTable.Contains(tableName))
+            var enableAuditChangelog = _appSetting.DatabaseSettings.EnableAuditChangelog &&
+                !ignoreTable.Contains(tableName) &&
+                _auditState.Contains(entry.State);
+
+            if (enableAuditChangelog)
             {
                 var changelogEntry = new ChangelogEntry(entry)
                 {

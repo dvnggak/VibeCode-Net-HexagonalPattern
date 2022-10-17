@@ -403,6 +403,17 @@ public record DatabaseSettings
     public bool EnableAuditChangelog { get; set; }
 
     /// <summary>
+    /// Gets or sets a audit state
+    /// </summary>
+    /// <value></value>
+    public List<string> AuditState { get; set; } = new()
+    {
+        "Added",
+        "Modified",
+        "Deleted"
+    };
+
+    /// <summary>
     /// Gets or sets a value indicating whether migrations
     /// </summary>
     /// <value></value>
