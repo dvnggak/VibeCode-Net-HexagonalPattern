@@ -210,8 +210,14 @@ spec:
           value: "https://app-dev.unitedtractors.com/predictivemaintenance-service/health_score"
         - name: ApplicationInsights__InstrumentationKey
           value: "$(INSIGHT_CRED)"
+        - name: Logging__LogLevel__Default
+          value: "Information"
+        - name: Logging__LogLevel__Microsoft
+          value: "Warning"
+        - name: Logging__LogLevel__Microsoft.Hosting.Lifetim
+          value: "Warning"
         - name: Serilog__MinimumLevel__Default
-          value: "Debug"
+          value: "Information"
         - name: Serilog__MinimumLevel__Override__Microsoft
           value: "Warning"
         - name: Serilog__MinimumLevel__Override__System
@@ -231,6 +237,8 @@ spec:
           readOnlyRootFilesystem: true
           runAsUser: 1234
           runAsNonRoot: true
+          capabilities:
+            drop: ["NET_RAW"]
         volumeMounts:
         - name: tmp
           mountPath: /tmp

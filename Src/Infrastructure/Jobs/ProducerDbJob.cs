@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Interfaces;
+using MsCbm.Application.Common.Models;
 using Quartz;
 
 namespace MsCbm.Infrastructure.Jobs;
@@ -25,7 +26,10 @@ public class ProducerDbJob : IJob
     /// <param name="serviceScopeFactory"></param>
     /// <param name="producerService"></param>
     /// <param name="logger"></param>
-    public ProducerDbJob(IServiceScopeFactory serviceScopeFactory, IProducerService producerService, ILogger<ProducerDbJob> logger)
+    public ProducerDbJob(
+        IServiceScopeFactory serviceScopeFactory,
+        IProducerService producerService,
+        ILogger<ProducerDbJob> logger)
     {
         _serviceScopeFactory = serviceScopeFactory;
         _producerService = producerService;
@@ -48,6 +52,8 @@ public class ProducerDbJob : IJob
 
             var entity = await db.KafkaMessage
                 .Where(x => !x.IsSend)
+                .OrderBy(x => x.StoredDate)
+                .Take(Constants.DefaultTotalMaxProcess)
                 .AsNoTracking()
                 .ToListAsync(context.CancellationToken);
 

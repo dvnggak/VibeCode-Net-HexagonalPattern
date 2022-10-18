@@ -22,7 +22,13 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
 {
     private readonly ILogger<UserAuthorizationHandlerService> _logger;
 
-    private static readonly HttpClient _httpClient = new(new HttpHandler(new HttpClientHandler()));
+    private static readonly HttpClient _httpClient = new(new HttpHandler(new HttpClientHandler())
+    {
+        UsingCircuitBreaker = true,
+        UsingWaitRetry = true,
+        RetryCount = 4,
+        SleepDuration = 1000
+    });
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UserAuthorizationHandlerService"/> class.

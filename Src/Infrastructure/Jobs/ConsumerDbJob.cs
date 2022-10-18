@@ -41,7 +41,11 @@ public class ConsumerDbJob : IJob
     /// <param name="appSetting"></param>
     /// <param name="mapper"></param>
     /// <param name="logger"></param>
-    public ConsumerDbJob(IServiceScopeFactory serviceScopeFactory, AppSetting appSetting, IMapper mapper, ILogger<ConsumerDbJob> logger)
+    public ConsumerDbJob(
+        IServiceScopeFactory serviceScopeFactory,
+        AppSetting appSetting,
+        IMapper mapper,
+        ILogger<ConsumerDbJob> logger)
     {
         _serviceScopeFactory = serviceScopeFactory;
         _appSetting = appSetting;
@@ -82,7 +86,7 @@ public class ConsumerDbJob : IJob
                     status.Contains((byte)x.Status))
                 .OrderByDescending(x => x.Status)
                 .ThenBy(x => x.TimeIn)
-                .Take(_numberOfMessage - tasks.Count)
+                .Take(_numberOfMessage)
                 .AsNoTracking()
                 .ToListAsync(context.CancellationToken);
 

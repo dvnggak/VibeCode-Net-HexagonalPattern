@@ -47,7 +47,6 @@ public class ProducerRedisJob : IJob
             for (var i = 0; i < Constants.DefaultTotalMaxProcess; i++)
             {
                 var value = "";
-                var isValid = false;
 
                 try
                 {
@@ -58,16 +57,11 @@ public class ProducerRedisJob : IJob
 
                     var redisMessage = JsonConvert.DeserializeObject<MessageDto>(value, JsonExtensions.SerializerSettings());
 
-                    isValid = true;
-
                     await _producerService.SendAsync(redisMessage.Name, redisMessage.Value);
                 }
                 catch (Exception e)
                 {
                     _logger.LogError("Error when running worker produce message from Redis: {message}", e.Message);
-
-                    if (!isValid && !string.IsNullOrEmpty(value))
-                        await _redisService.ListRightPushAsync(Constants.RedisSubKeyProduceMessage, value);
 
                     throw;
                 }

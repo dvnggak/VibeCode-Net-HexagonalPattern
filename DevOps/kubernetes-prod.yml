@@ -231,6 +231,8 @@ spec:
           readOnlyRootFilesystem: true
           runAsUser: 1234
           runAsNonRoot: true
+          capabilities:
+            drop: ["NET_RAW"]
         volumeMounts:
         - name: tmp
           mountPath: /tmp

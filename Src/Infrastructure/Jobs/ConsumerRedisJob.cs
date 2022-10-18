@@ -42,7 +42,12 @@ public class ConsumerRedisJob : IJob
     /// <param name="logger"></param>
     /// <param name="appSetting"></param>
     /// <param name="redisService"></param>
-    public ConsumerRedisJob(IServiceScopeFactory serviceScopeFactory, IMapper mapper, ILogger<ConsumerRedisJob> logger, AppSetting appSetting, IRedisService redisService)
+    public ConsumerRedisJob(
+        IServiceScopeFactory serviceScopeFactory,
+        IMapper mapper,
+        ILogger<ConsumerRedisJob> logger,
+        AppSetting appSetting,
+        IRedisService redisService)
     {
         _serviceScopeFactory = serviceScopeFactory;
         _mapper = mapper;
