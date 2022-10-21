@@ -45,6 +45,8 @@ public class UserAuthorizationService : IUserAuthorizationService
         SleepDuration = 1000
     });
 
+    private static readonly SemaphoreSlim SemaphoreSlim = new(1);
+
     /// <summary>
     /// Initializes a new instance of the <see cref="UserAuthorizationService"/> class.
     /// </summary>
@@ -66,8 +68,19 @@ public class UserAuthorizationService : IUserAuthorizationService
 
         _httpClient.BaseAddress ??= new Uri(appSetting.AuthorizationServer.Address);
 
-        if (!_httpClient.DefaultRequestHeaders.Contains(appSetting.AuthorizationServer.Header))
-            _httpClient.DefaultRequestHeaders.Add(appSetting.AuthorizationServer.Header, appSetting.AuthorizationServer.Secret);
+        SemaphoreSlim.Wait();
+
+        try
+        {
+            if (!_httpClient.DefaultRequestHeaders.Contains(appSetting.AuthorizationServer.Header))
+                _httpClient.DefaultRequestHeaders.Add(appSetting.AuthorizationServer.Header, appSetting.AuthorizationServer.Secret);
+        }
+        catch
+        {
+            logger.LogDebug("Error when add request header");
+        }
+
+        SemaphoreSlim.Release();
     }
 
     private bool IsProd() => _environment.IsProduction();

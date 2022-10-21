@@ -125,6 +125,22 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     }
 
     /// <summary>
+    /// Execute using EF Core resiliency strategy
+    /// </summary>
+    /// <param name="action"></param>
+    /// <returns></returns>
+    public async Task ExecuteResiliencyAsync(Func<Task> action)
+    {
+        var strategy = this.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await this.Database.BeginTransactionAsync();
+            await action();
+            await transaction.CommitAsync();
+        });
+    }
+
+    /// <summary>
     /// SaveChangesAsync
     /// </summary>
     /// <param name="cancellationToken"></param>

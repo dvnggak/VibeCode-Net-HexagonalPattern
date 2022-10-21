@@ -8,6 +8,7 @@ using System;
 using System.Linq;
 using System.Net.Http;
 using System.Security.Claims;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
@@ -30,6 +31,8 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
         SleepDuration = 1000
     });
 
+    private static readonly SemaphoreSlim SemaphoreSlim = new(1);
+
     /// <summary>
     /// Initializes a new instance of the <see cref="UserAuthorizationHandlerService"/> class.
     /// </summary>
@@ -41,8 +44,19 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
 
         _httpClient.BaseAddress ??= new Uri(appSetting.AuthorizationServer.Address);
 
-        if (!_httpClient.DefaultRequestHeaders.Contains(appSetting.AuthorizationServer.Header))
-            _httpClient.DefaultRequestHeaders.Add(appSetting.AuthorizationServer.Header, appSetting.AuthorizationServer.Secret);
+        SemaphoreSlim.Wait();
+
+        try
+        {
+            if (!_httpClient.DefaultRequestHeaders.Contains(appSetting.AuthorizationServer.Header))
+                _httpClient.DefaultRequestHeaders.Add(appSetting.AuthorizationServer.Header, appSetting.AuthorizationServer.Secret);
+        }
+        catch
+        {
+            logger.LogDebug("Error when add request header");
+        }
+
+        SemaphoreSlim.Release();
     }
 
     /// <summary>

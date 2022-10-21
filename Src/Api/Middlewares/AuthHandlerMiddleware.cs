@@ -6,6 +6,8 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -109,6 +111,13 @@ public static class AuthHandlerMiddlewareExtensions
                 options.Authority = appSetting.AuthorizationServer.Address;
                 options.Audience = appSetting.AuthorizationServer.Service;
                 options.RequireHttpsMetadata = false;
+                options.BackchannelHttpHandler = new HttpHandler(new HttpClientHandler())
+                {
+                    UsingCircuitBreaker = true,
+                    UsingWaitRetry = true,
+                    RetryCount = 4,
+                    SleepDuration = 1000
+                };
             });
 
         services.AddAuthorization(options =>
@@ -127,6 +136,7 @@ public static class AuthHandlerMiddlewareExtensions
 public class AuthorizationPolicyProvider : DefaultAuthorizationPolicyProvider
 {
     private readonly AuthorizationOptions _options;
+    private static readonly SemaphoreSlim SemaphoreSlim = new(1);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AuthorizationPolicyProvider"/> class.
@@ -141,6 +151,8 @@ public class AuthorizationPolicyProvider : DefaultAuthorizationPolicyProvider
     /// <inheritdoc/>
     public override async Task<AuthorizationPolicy> GetPolicyAsync(string policyName)
     {
+        SemaphoreSlim.Wait();
+
         var policy = await base.GetPolicyAsync(policyName);
 
         if (policy == null)
@@ -151,6 +163,8 @@ public class AuthorizationPolicyProvider : DefaultAuthorizationPolicyProvider
 
             _options.AddPolicy(policyName, policy);
         }
+
+        SemaphoreSlim.Release();
 
         return policy;
     }

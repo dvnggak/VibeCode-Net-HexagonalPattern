@@ -4,6 +4,7 @@
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +38,13 @@ public interface IApplicationDbContext
     /// Clear
     /// </summary>
     public void Clear();
+
+    /// <summary>
+    /// Execute using EF Core resiliency strategy
+    /// </summary>
+    /// <param name="action"></param>
+    /// <returns></returns>
+    public Task ExecuteResiliencyAsync(Func<Task> action);
 
     /// <summary>
     /// SaveChangesAsync

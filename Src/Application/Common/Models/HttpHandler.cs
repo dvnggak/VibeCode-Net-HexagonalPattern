@@ -51,6 +51,11 @@ public class HttpHandler : DelegatingHandler
     public int DurationOfBreak { get; set; } = 30;
 
     /// <summary>
+    /// Gets or sets the handle type.
+    /// </summary>
+    public Type HandleType { get; set; }
+
+    /// <summary>
     /// Gets or sets the amount of times to retry the execution.
     /// Defaults to 3 times.
     /// </summary>
@@ -84,7 +89,7 @@ public class HttpHandler : DelegatingHandler
         if (UsingCircuitBreaker || UsingWaitRetry)
         {
             if (UsingCircuitBreaker)
-                _circuitBreaker ??= GetCircuitBreakerPolicy(ExceptionAllowed, DurationOfBreak);
+                _circuitBreaker ??= GetCircuitBreakerPolicy(ExceptionAllowed, DurationOfBreak, HandleType);
 
             if (UsingWaitRetry)
             {
@@ -105,11 +110,11 @@ public class HttpHandler : DelegatingHandler
         return await base.SendAsync(request, cancellationToken);
     }
 
-    private static PolicyBuilder<HttpResponseMessage> GetPolicyBuilder()
+    private static PolicyBuilder<HttpResponseMessage> GetPolicyBuilder(Func<Exception, bool> action)
     {
         return Polly.Policy
             .HandleResult<HttpResponseMessage>(r => r.StatusCode >= HttpStatusCode.InternalServerError)
-            .Or<Exception>();
+            .Or(action);
     }
 
     private static AsyncRetryPolicy<HttpResponseMessage> GetWaitRetryPolicy(
@@ -119,13 +124,38 @@ public class HttpHandler : DelegatingHandler
             medianFirstRetryDelay: TimeSpan.FromMilliseconds(sleepDuration),
             retryCount: retryCount);
 
-        return GetPolicyBuilder().WaitAndRetryAsync(delay);
+        return GetPolicyBuilder(ex =>
+        {
+            if (ex.InnerException is TimeoutException)
+                return true;
+
+            return ex switch
+            {
+                OperationCanceledException or
+                TaskCanceledException => false,
+                _ => true,
+            };
+        })
+            .WaitAndRetryAsync(delay);
     }
 
     private static AsyncCircuitBreakerPolicy<HttpResponseMessage> GetCircuitBreakerPolicy(
-        int exceptionAllowed, int durationOfBreak)
+        int exceptionAllowed, int durationOfBreak, Type handleType)
     {
-        return GetPolicyBuilder()
-            .CircuitBreakerAsync(exceptionAllowed, TimeSpan.FromSeconds(durationOfBreak));
+        return GetPolicyBuilder(ex =>
+        {
+            if (ex.GetType() == handleType)
+                return true;
+
+            return ex switch
+            {
+                HttpRequestException or
+                OperationCanceledException or
+                TaskCanceledException or
+                TimeoutException => false,
+                _ => true,
+            };
+        })
+        .CircuitBreakerAsync(exceptionAllowed, TimeSpan.FromSeconds(durationOfBreak));
     }
 }
