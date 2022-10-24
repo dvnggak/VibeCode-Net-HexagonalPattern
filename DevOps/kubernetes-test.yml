@@ -353,6 +353,7 @@ apiVersion: autoscaling/v2beta2
 kind: HorizontalPodAutoscaler
 metadata:
   name: mscbm-autoscale
+  namespace: testakscbm
   labels:
     app: mscbm
     workstream: cbm
@@ -375,13 +376,13 @@ spec:
       name: cpu
       target:
         type: Utilization
-        averageUtilization: 75
+        averageUtilization: 100
   - type: Resource
     resource:
       name: memory
       target:
         type: Utilization
-        averageUtilization: 75
+        averageUtilization: 100
   behavior:
     scaleDown:
       stabilizationWindowSeconds: 60
