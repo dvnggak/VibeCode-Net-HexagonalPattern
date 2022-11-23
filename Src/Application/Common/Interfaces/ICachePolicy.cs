@@ -46,7 +46,15 @@ public interface ICachePolicy<TRequest, TResponse>
         var value = new { request };
         var props = value.request.GetType()
             .GetProperties()
-            .Select(x => $"{x.Name}:{x.GetValue(value.request, null)}");
+            .Select(x =>
+            {
+                var temp = x.GetValue(value.request, null);
+
+                if (temp is List<string>)
+                    return $"{x.Name}:{string.Join(",", temp as List<string>)}";
+                return $"{x.Name}:{temp}";
+            })
+            .ToList();
 
         var attributeValues = new List<string>();
 
