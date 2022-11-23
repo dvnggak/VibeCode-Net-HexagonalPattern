@@ -98,7 +98,7 @@ public class LifetimeEventsHostedService : IHostedService
         {
             var jobName = job.Name;
 
-            if (job.Parameters.Count == 0)
+            if (job.Parameters == null || job.Parameters.Count == 0)
             {
                 removeJobs.Add(new JobKey(jobName, $"{jobName}_Group"));
             }
