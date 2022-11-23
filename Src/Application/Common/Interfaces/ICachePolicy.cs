@@ -55,7 +55,6 @@ public interface ICachePolicy<TRequest, TResponse>
                 return $"{x.Name}:{temp}";
             })
             .ToList();
-
         var attributeValues = new List<string>();
 
         foreach (var attribute in attributes)
