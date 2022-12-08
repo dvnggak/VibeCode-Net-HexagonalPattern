@@ -94,7 +94,7 @@ public static class QuartzService
             .WithCronSchedule(job.Schedule, x =>
             {
                 if (job.IgnoreMisfire)
-                    x.WithMisfireHandlingInstructionIgnoreMisfires();
+                    x.WithMisfireHandlingInstructionDoNothing();
             }));
     }
 }
