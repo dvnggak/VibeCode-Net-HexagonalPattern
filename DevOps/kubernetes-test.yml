@@ -161,15 +161,15 @@ spec:
           value: "25"
         - name: Messaging__Configuration__ProcessDelay
           value: "10"
-        - name: RedisServer__Server
+        - name: Redis__Server
           value: "$(REDIS_CRED)"
-        - name: RedisServer__InstanceName
+        - name: Redis__InstanceName
           value: "mscbm"
-        - name: RedisServer__DefaultExpiryInDays
+        - name: Redis__DefaultExpiryInDays
           value: "30"
-        - name: RedisServer__RequestExpiryInMinutes
+        - name: Redis__RequestExpiryInMinutes
           value: "30"
-        - name: RedisServer__MessageExpiryInDays
+        - name: Redis__MessageExpiryInDays
           value: "180"
         - name: AuthorizationServer__Address
           value: "https://test-aks.unitedtractors.com:31015"

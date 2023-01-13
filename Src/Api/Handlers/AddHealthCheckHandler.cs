@@ -39,8 +39,8 @@ public static class AddHealthCheckHandler
     /// <param name="appSetting"></param>
     public static void AddHealthCheck(this IServiceCollection services, AppSetting appSetting)
     {
-        services.AddHealthChecks().AddCheck<SystemCpuHealthcheck>(Constants.DefaultHealthCheckCpuUsage);
-        services.AddHealthChecks().AddCheck<SystemMemoryHealthcheck>(Constants.DefaultHealthCheckMemoryUsage);
+        services.AddHealthChecks().AddCheck<SystemCpuHealthCheck>(Constants.DefaultHealthCheckCpuUsage);
+        services.AddHealthChecks().AddCheck<SystemMemoryHealthCheck>(Constants.DefaultHealthCheckMemoryUsage);
         services.AddHealthChecks().AddCheck<UmsHealthCheck>(Constants.DefaultHealthCheckUmsName);
 
         services.AddHealthChecks()
@@ -51,18 +51,22 @@ public static class AddHealthCheckHandler
                 failureStatus: HealthStatus.Degraded,
                 timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
 
-        var eventHubCBM = appSetting.Messaging.AzureEventHub.Find(x => x.Name.Equals(Constants.EventHubCBM));
-        services.AddHealthChecks()
-            .AddAzureEventHub(
-                eventHubCBM.ConnectionString,
-                eventHubCBM.Topics.Find(x => x.Name.Equals(Constants.EventHubNameFileProcessing))?.Value,
-                Constants.DefaultHealthCheckEventHubCBMName,
-                HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
+        foreach (var eventHub in appSetting.Messaging.AzureEventHub)
+        {
+            foreach (var topic in eventHub.Topics)
+            {
+                services.AddHealthChecks().AddAzureEventHub(
+                    eventHub.ConnectionString,
+                    topic.Value,
+                    $"{Constants.DefaultHealthCheckEventHub}_{eventHub.Name}_{topic.Name}",
+                    HealthStatus.Degraded,
+                    timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
+            }
+        }
 
         services.AddHealthChecks()
             .AddRedis(
-                appSetting.RedisServer.Server,
+                appSetting.Redis.Server,
                 Constants.DefaultHealthCheckRedisName,
                 HealthStatus.Degraded,
                 timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
@@ -101,9 +105,9 @@ public static class AddHealthCheckHandler
 }
 
 /// <summary>
-/// SystemCpuHealthcheck
+/// SystemCpuHealthCheck
 /// </summary>
-public class SystemCpuHealthcheck : IHealthCheck
+public class SystemCpuHealthCheck : IHealthCheck
 {
     /// <summary>
     /// CheckHealthAsync
@@ -111,7 +115,8 @@ public class SystemCpuHealthcheck : IHealthCheck
     /// <param name="context"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+    public async Task<HealthCheckResult> CheckHealthAsync(
+        HealthCheckContext context, CancellationToken cancellationToken = default)
     {
         var startTime = DateTime.UtcNow;
         var startCpuUsage = Process.GetCurrentProcess().TotalProcessorTime;
@@ -134,9 +139,9 @@ public class SystemCpuHealthcheck : IHealthCheck
 }
 
 /// <summary>
-/// SystemMemoryHealthcheck
+/// SystemMemoryHealthCheck
 /// </summary>
-public class SystemMemoryHealthcheck : IHealthCheck
+public class SystemMemoryHealthCheck : IHealthCheck
 {
     /// <summary>
     /// CheckHealthAsync
@@ -146,8 +151,7 @@ public class SystemMemoryHealthcheck : IHealthCheck
     /// <returns></returns>
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
-        var client = new MemoryMetricsClient();
-        var metrics = client.GetMetrics();
+        var metrics = MemoryMetricsClient.GetMetrics();
         var percentUsed = 100 * metrics.Used / metrics.Total;
 
         var status = HealthStatus.Healthy;
@@ -168,7 +172,7 @@ public class SystemMemoryHealthcheck : IHealthCheck
 }
 
 /// <summary>
-/// UmsHealthcheck
+/// UmsHealthCheck
 /// </summary>
 public class UmsHealthCheck : IHealthCheck
 {
@@ -189,7 +193,8 @@ public class UmsHealthCheck : IHealthCheck
     /// <param name="context"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+    public async Task<HealthCheckResult> CheckHealthAsync(
+        HealthCheckContext context, CancellationToken cancellationToken = default)
     {
         var status = HealthStatus.Healthy;
 
@@ -241,7 +246,7 @@ public class MemoryMetricsClient
     /// GetMetrics
     /// </summary>
     /// <returns></returns>
-    public MemoryMetrics GetMetrics()
+    public static MemoryMetrics GetMetrics()
     {
         var metrics = IsUnix() ? GetUnixMetrics() : GetWindowsMetrics();
 

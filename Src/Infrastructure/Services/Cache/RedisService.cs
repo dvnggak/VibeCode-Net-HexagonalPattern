@@ -35,7 +35,7 @@ public class RedisService : BaseService, IRedisService
 
     private ConnectionMultiplexer Connections => _lazyConnection.Value;
 
-    private IDatabase Database => Connections.GetDatabase(_appSetting.RedisServer.DatabaseNumber);
+    private IDatabase Database => Connections.GetDatabase(_appSetting.Redis.DatabaseNumber);
 
     private List<IServer> Servers
     {
@@ -58,19 +58,19 @@ public class RedisService : BaseService, IRedisService
         _logger = logger;
         _appSetting = appSetting;
 
-        var redisServer = _appSetting.RedisServer;
-        Options = ConfigurationOptions.Parse(redisServer.Server);
+        var redis = _appSetting.Redis;
+        Options = ConfigurationOptions.Parse(redis.Server);
 
-        Options.ConnectRetry = redisServer.ConnectRetry != null ?
-            redisServer.ConnectRetry.Value : Options.ConnectRetry;
-        Options.ConnectTimeout = redisServer.ConnectTimeout != null ?
-            redisServer.ConnectTimeout.Value * 1000 : Options.ConnectTimeout;
-        Options.AsyncTimeout = redisServer.OperationTimeout != null ?
-            redisServer.OperationTimeout.Value * 1000 : Options.AsyncTimeout;
-        Options.SyncTimeout = redisServer.OperationTimeout != null ?
-            redisServer.OperationTimeout.Value * 1000 : Options.SyncTimeout;
+        Options.ConnectRetry = redis.ConnectRetry != null ?
+            redis.ConnectRetry.Value : Options.ConnectRetry;
+        Options.ConnectTimeout = redis.ConnectTimeout != null ?
+            redis.ConnectTimeout.Value * 1000 : Options.ConnectTimeout;
+        Options.AsyncTimeout = redis.OperationTimeout != null ?
+            redis.OperationTimeout.Value * 1000 : Options.AsyncTimeout;
+        Options.SyncTimeout = redis.OperationTimeout != null ?
+            redis.OperationTimeout.Value * 1000 : Options.SyncTimeout;
 
-        Options.ReconnectRetryPolicy = new ExponentialRetry(redisServer.DeltaBackOff, redisServer.MaxDeltaBackOff);
+        Options.ReconnectRetryPolicy = new ExponentialRetry(redis.DeltaBackOff, redis.MaxDeltaBackOff);
 
         _jsonSerializerSettings.ContractResolver = new IgnoreJsonAttributesResolver();
     }
@@ -260,7 +260,7 @@ public class RedisService : BaseService, IRedisService
         var data = new List<RedisDto>();
         try
         {
-            foreach (var k in Servers.SelectMany(redisServer => redisServer.Keys(pattern: key)))
+            foreach (var k in Servers.SelectMany(redis => redis.Keys(pattern: key)))
             {
                 _logger.LogDebug("Process Redis key: {key}", k);
 
@@ -328,13 +328,13 @@ public class RedisService : BaseService, IRedisService
 
         if (key != null && value != null && sub != null)
         {
-            var expiry = TimeSpan.FromDays(_appSetting.RedisServer.DefaultExpiryInDays);
+            var expiry = TimeSpan.FromDays(_appSetting.Redis.DefaultExpiryInDays);
 
             if (sub.ToLower().Equals(Constants.RedisSubKeyHttpRequest.ToLower()))
-                expiry = TimeSpan.FromMinutes(_appSetting.RedisServer.RequestExpiryInMinutes);
+                expiry = TimeSpan.FromMinutes(_appSetting.Redis.RequestExpiryInMinutes);
 
             if (sub.ToLower().Equals(Constants.RedisSubKeyConsumeMessage.ToLower()))
-                expiry = TimeSpan.FromDays(_appSetting.RedisServer.MessageExpiryInDays);
+                expiry = TimeSpan.FromDays(_appSetting.Redis.MessageExpiryInDays);
 
             resultKey = GenerateKeyWithTimestamp(key, sub, isPublic);
 
@@ -372,7 +372,7 @@ public class RedisService : BaseService, IRedisService
 
             var stringValue = JsonConvert.SerializeObject(value, _jsonSerializerSettings);
 
-            var expiry = TimeSpan.FromDays(_appSetting.RedisServer.DefaultExpiryInDays);
+            var expiry = TimeSpan.FromDays(_appSetting.Redis.DefaultExpiryInDays);
 
             await Database.StringSetAsync(resultKey, stringValue, expiry);
 
@@ -490,7 +490,7 @@ public class RedisService : BaseService, IRedisService
     {
         if (!isPublic)
         {
-            var instanceName = _appSetting.RedisServer.InstanceName;
+            var instanceName = _appSetting.Redis.InstanceName;
             key = $"{instanceName}:{key}";
         }
 

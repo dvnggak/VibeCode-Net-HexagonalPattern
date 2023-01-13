@@ -74,10 +74,10 @@ public record AppSetting
     public Messaging Messaging { get; set; }
 
     /// <summary>
-    /// Gets or sets redisServer
+    /// Gets or sets Redis
     /// </summary>
     /// <returns></returns>
-    public RedisServer RedisServer { get; set; }
+    public Redis Redis { get; set; }
 
     /// <summary>
     /// Gets or sets authorizationServer
@@ -548,9 +548,9 @@ public record Configuration
 }
 
 /// <summary>
-/// RedisServer
+/// Redis
 /// </summary>
-public record RedisServer
+public record Redis
 {
     /// <summary>
     /// Gets or sets server

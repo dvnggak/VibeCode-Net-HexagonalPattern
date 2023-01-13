@@ -340,6 +340,11 @@ public readonly record struct Constants
     public const string DefaultHealthCheckKafkaName = "Kafka";
 
     /// <summary>
+    /// DefaultHealthCheckEventHub
+    /// </summary>
+    public const string DefaultHealthCheckEventHub = "EventHub";
+
+    /// <summary>
     /// DefaultHealthCheckEventHubCBMName
     /// </summary>
     public const string DefaultHealthCheckEventHubCBMName = "EventHubCBM";
