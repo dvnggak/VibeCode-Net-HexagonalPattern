@@ -13,7 +13,7 @@ using MsCbm.Api.Filters;
 using MsCbm.Application.Dtos;
 using NSwag.Annotations;
 
-namespace MsCbm.Api.Extension;
+namespace MsCbm.Api.Extensions;
 
 /// <summary>
 /// ControllerExtension
@@ -26,7 +26,7 @@ public static class ControllerExtension
     /// <returns></returns>
     public static List<ControllerListDto> GetControllerList()
     {
-        var controllerActionList = Assembly.GetAssembly(typeof(Startup)).GetTypes()
+        var controllerActionList = typeof(Startup).Assembly.GetTypes()
             .Where(type => typeof(ControllerBase).IsAssignableFrom(type) &&
                 type.GetCustomAttributes<ServiceFilterAttribute>().Any(x => x.ServiceType.Equals(typeof(ApiAuthorizeFilterAttribute))) &&
                 !type.GetCustomAttributes<ServiceFilterAttribute>().Any(x => x.ServiceType.Equals(typeof(ApiDevelopmentFilterAttribute))))

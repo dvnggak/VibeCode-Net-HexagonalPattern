@@ -12,7 +12,7 @@ using JsonApiSerializer.JsonApi;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using MsCbm.Api.Extension;
+using MsCbm.Api.Extensions;
 using MsCbm.Api.Filters;
 using MsCbm.Application.Common.Models;
 using MsCbm.Application.Development.Commands;

@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Models;
 
@@ -30,10 +31,11 @@ public class ApiAuthorizeFilterAttribute : ActionFilterAttribute
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
     public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
+        var environment = context.HttpContext.RequestServices.GetRequiredService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>();
         var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<ApiAuthorizeFilterAttribute>>();
         var appSetting = context.HttpContext.RequestServices.GetRequiredService<AppSetting>();
 
-        if (!appSetting.IsEnableAuth)
+        if (!(!environment.IsDevelopment() || appSetting.IsEnableAuth))
         {
             await next();
             return;
@@ -80,6 +82,8 @@ public class ApiAuthorizeFilterAttribute : ActionFilterAttribute
         logger.LogDebug("Get Policy '{policy}' if exists", policy);
 
         var policyList = appSetting.AuthorizationServer.Policy ?? new List<Policy>();
-        return policyList.Count.Equals(0) ? null : policyList.FirstOrDefault(x => x.Name.ToLower().Equals(policy.ToLower()));
+        return policyList.Count.Equals(0) ?
+            null :
+            policyList.FirstOrDefault(x => x.Name.ToLower().Equals(policy.ToLower()));
     }
 }

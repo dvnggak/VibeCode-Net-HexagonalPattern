@@ -15,7 +15,7 @@ namespace MsCbm.Api.Filters;
 public abstract class ApiUserGroupCustomAttribute : Attribute
 {
     /// <summary>
-    /// Gets or sets role
+    /// Gets or sets group
     /// </summary>
     public string[] Group { get; set; }
 }
