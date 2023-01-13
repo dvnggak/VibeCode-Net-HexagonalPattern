@@ -48,7 +48,7 @@ public class CacheTeamsJob : IJob
         var ctm = GetCounter(ch);
         var hours = (DateTime.UtcNow - ctm.Date).TotalHours;
 
-        if (hours < appSet.Bot.CacheMSTeam.Hours)
+        if (hours < appSet.Bot.CacheMsTeam.Hours)
             return Task.CompletedTask;
 
         _logger.LogWarning($"Resetting CacheMSTeams");
@@ -61,21 +61,21 @@ public class CacheTeamsJob : IJob
         return Task.CompletedTask;
     }
 
-    private static void SetCounter(CacheMSTeam cacheMsTeam, IMemoryCache mc)
+    private static void SetCounter(CacheMsTeam cacheMsTeam, IMemoryCache mc)
     {
         var cacheEntryOptions = new MemoryCacheEntryOptions()
             .SetAbsoluteExpiration(TimeSpan.FromDays(2));
         mc.Set("CacheMSTeams", cacheMsTeam, cacheEntryOptions);
     }
 
-    private static CacheMSTeam GetCounter(IMemoryCache mc)
+    private static CacheMsTeam GetCounter(IMemoryCache mc)
     {
-        var isExist = mc.TryGetValue("CacheMSTeams", out CacheMSTeam cacheMsTeam);
+        var isExist = mc.TryGetValue("CacheMSTeams", out CacheMsTeam cacheMsTeam);
 
         if (isExist)
             return cacheMsTeam;
 
-        cacheMsTeam = new CacheMSTeam { Counter = 0, Date = DateTime.UtcNow };
+        cacheMsTeam = new CacheMsTeam { Counter = 0, Date = DateTime.UtcNow };
 
         return cacheMsTeam;
     }

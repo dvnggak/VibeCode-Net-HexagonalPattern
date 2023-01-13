@@ -79,9 +79,9 @@ public record Fact
 }
 
 /// <summary>
-/// CacheMSTeam
+/// CacheMsTeam
 /// </summary>
-public record CacheMSTeam
+public record CacheMsTeam
 {
     /// <summary>
     /// Gets or sets counter

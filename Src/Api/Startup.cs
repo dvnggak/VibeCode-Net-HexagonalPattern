@@ -227,8 +227,8 @@ public class Startup
     /// <param name="env"></param>
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
-        app.UseMigrationsHandler(AppSetting);
-        app.UseCorsOriginHanlder(AppSetting);
+        app.UseMigrationsHandler(env, AppSetting);
+        app.UseCorsOriginHandler(AppSetting);
 
         if (env.IsDevelopment())
         {

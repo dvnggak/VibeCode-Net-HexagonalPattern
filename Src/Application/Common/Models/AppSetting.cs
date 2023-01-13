@@ -903,7 +903,7 @@ public record Bot
     /// Gets or sets cacheMSTeam
     /// </summary>
     /// <value></value>
-    public CacheMSTeam CacheMSTeam { get; set; }
+    public CacheMsTeam CacheMsTeam { get; set; }
 }
 
 /// <summary>

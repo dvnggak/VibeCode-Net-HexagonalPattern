@@ -51,7 +51,7 @@ public class LogEventSinkHandler : ILogEventSink
         var cacheMsTeam = GetCounter();
         var hours = (DateTime.UtcNow - cacheMsTeam.Date).TotalHours;
 
-        if (cacheMsTeam.Counter >= _appSetting.Bot.CacheMSTeam.Counter || hours >= _appSetting.Bot.CacheMSTeam.Hours)
+        if (cacheMsTeam.Counter >= _appSetting.Bot.CacheMsTeam.Counter || hours >= _appSetting.Bot.CacheMsTeam.Hours)
             return;
 
         SetCounter(cacheMsTeam);
@@ -89,26 +89,26 @@ public class LogEventSinkHandler : ILogEventSink
             Summary = $"{Constants.MsTeamsSummaryError} with {app}"
         };
 
-        Logger.Debug($"Sending message to MsTeam with color {tmpl.ThemeColor}");
+        Logger.Debug("Sending message to MsTeam with color {ThemeColor}", tmpl.ThemeColor);
 
         SendToMsTeams.Send(_appSetting, tmpl).ConfigureAwait(false);
     }
 
-    private void SetCounter(CacheMSTeam cacheMsTeam)
+    private void SetCounter(CacheMsTeam cacheMsTeam)
     {
         var cacheEntryOptions = new MemoryCacheEntryOptions()
             .SetAbsoluteExpiration(TimeSpan.FromDays(2));
-        _memoryCache.Set("CacheMSTeams", cacheMsTeam, cacheEntryOptions);
+        _memoryCache.Set("CacheMsTeams", cacheMsTeam, cacheEntryOptions);
     }
 
-    private CacheMSTeam GetCounter()
+    private CacheMsTeam GetCounter()
     {
-        var isExist = _memoryCache.TryGetValue("CacheMSTeams", out CacheMSTeam cacheMsTeam);
+        var isExist = _memoryCache.TryGetValue("CacheMsTeams", out CacheMsTeam cacheMsTeam);
 
         if (isExist)
             return cacheMsTeam;
 
-        cacheMsTeam = new CacheMSTeam
+        cacheMsTeam = new CacheMsTeam
         {
             Counter = 0,
             Date = DateTime.UtcNow

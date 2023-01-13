@@ -7,7 +7,7 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using MsCbm.Application.Common.Models;
 using MsCbm.Infrastructure.Persistence;
@@ -24,9 +24,11 @@ public static class MigrationsHandler
     /// ApplyMigration
     /// </summary>
     /// <param name="app"></param>
+    /// <param name="environment"></param>
     /// <param name="appSetting"></param>
     /// <returns></returns>
-    public static async Task ApplyMigration(IApplicationBuilder app, AppSetting appSetting)
+    public static async Task ApplyMigration(
+        IApplicationBuilder app, IWebHostEnvironment environment, AppSetting appSetting)
     {
         if (!appSetting.DatabaseSettings.Migrations && !appSetting.DatabaseSettings.SeedData)
             return;
@@ -36,19 +38,22 @@ public static class MigrationsHandler
 
         try
         {
-            logger.Warning("Migrating Database");
             if (serviceScope != null)
             {
-                var context = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                var initializer = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContextInitializer>();
+
                 if (appSetting.DatabaseSettings.Migrations)
                 {
-                    await context.Database.MigrateAsync();
+                    logger.Information("Migration Database");
+
+                    await initializer.InitializeAsync();
                 }
 
                 if (appSetting.DatabaseSettings.SeedData)
                 {
-                    logger.Warning("Seeding Database");
-                    await ApplicationDbContextSeed.SeedSampleDataAsync(context);
+                    logger.Information("Seeding Database");
+
+                    await initializer.SeedAsync();
                 }
             }
         }
@@ -68,9 +73,11 @@ public static class UseMigrationsHandlerExtensions
     /// UseMigrationsHandler
     /// </summary>
     /// <param name="builder"></param>
+    /// <param name="environment"></param>
     /// <param name="appSetting"></param>
-    public static void UseMigrationsHandler(this IApplicationBuilder builder, AppSetting appSetting)
+    public static void UseMigrationsHandler(
+        this IApplicationBuilder builder, IWebHostEnvironment environment,AppSetting appSetting)
     {
-        MigrationsHandler.ApplyMigration(builder, appSetting).ConfigureAwait(false);
+        MigrationsHandler.ApplyMigration(builder, environment, appSetting).ConfigureAwait(false);
     }
 }
