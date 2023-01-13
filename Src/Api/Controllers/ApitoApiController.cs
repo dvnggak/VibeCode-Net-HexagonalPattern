@@ -8,15 +8,6 @@ namespace MsCbm.Api.Controllers;
 /// </summary>
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/apitoapi")]
-public class ApitoApiController : ApiControllerBase<ApitoApiController>
+public class ApitoApiController : ApiControllerBase
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ApitoApiController"/> class.
-    /// </summary>
-    /// <param name="logger"></param>
-    /// <returns></returns>
-    public ApitoApiController(ILogger<ApitoApiController> logger)
-        : base(logger)
-    {
-    }
 }

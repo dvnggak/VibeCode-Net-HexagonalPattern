@@ -12,7 +12,6 @@ using JsonApiSerializer.JsonApi;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.Extensions.Logging;
 using MsCbm.Api.Extension;
 using MsCbm.Api.Filters;
 using MsCbm.Application.Common.Models;
@@ -28,18 +27,8 @@ namespace MsCbm.Api.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/development")]
 [ServiceFilter(typeof(ApiDevelopmentFilterAttribute))]
-public class DevelopmentController : ApiControllerBase<DevelopmentController>
+public class DevelopmentController : ApiControllerBase
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="DevelopmentController"/> class.
-    /// </summary>
-    /// <param name="logger">Set logger to perform logging</param>
-    /// <returns></returns>
-    public DevelopmentController(ILogger<DevelopmentController> logger)
-        : base(logger)
-    {
-    }
-
     /// <summary>
     /// Create Permissions UMS
     /// </summary>
