@@ -48,7 +48,7 @@ public readonly record struct Constants
     /// HeaderJson
     /// </summary>
     public const string HeaderJson = "application/json";
-    
+
     /// <summary>
     /// HeaderJsonVndApi
     /// </summary>

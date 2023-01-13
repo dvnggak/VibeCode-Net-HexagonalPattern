@@ -911,8 +911,4 @@ public record Bot
 /// </summary>
 public record ServerApi
 {
-    /// <summary>
-    /// Gets or sets predictiveMaintenance
-    /// </summary>
-    public string PredictiveMaintenance { get; set; } = "https://dev-aks.unitedtractors.com:31176/health_score";
 }

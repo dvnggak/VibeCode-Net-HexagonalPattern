@@ -79,15 +79,6 @@ public static class AddHealthCheckHandler
                 Constants.DefaultHealthCheckGateWayName,
                 HealthStatus.Degraded,
                 timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
-
-        var machineLearning = new Uri(appSetting.ServerApi.PredictiveMaintenance);
-        void MachineLearningSetup(TcpHealthCheckOptions x) => x.AddHost(machineLearning.Host, Convert.ToInt32(appSetting.ServerApi.PredictiveMaintenance.Split(":")[2].Split("/")[0]));
-        services.AddHealthChecks()
-            .AddTcpHealthCheck(
-                MachineLearningSetup,
-                Constants.DefaultHealthCheckMLName,
-                HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
     }
 
     /// <summary>
