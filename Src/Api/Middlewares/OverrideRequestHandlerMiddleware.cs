@@ -30,7 +30,10 @@ public class OverrideRequestHandlerMiddleware
     /// <param name="redisService"></param>
     /// <param name="logger"></param>
     /// <returns></returns>
-    public OverrideRequestHandlerMiddleware(RequestDelegate next, IRedisService redisService, ILogger<OverrideRequestHandlerMiddleware> logger)
+    public OverrideRequestHandlerMiddleware(
+        RequestDelegate next,
+        IRedisService redisService,
+        ILogger<OverrideRequestHandlerMiddleware> logger)
     {
         _next = next;
         _redisService = redisService;
@@ -53,7 +56,7 @@ public class OverrideRequestHandlerMiddleware
             if (!string.IsNullOrEmpty(requestIfNoneMatch))
             {
                 var encodedEntity = await _redisService.GetAsync(requestIfNoneMatch);
-                if (encodedEntity != null)
+                if (!string.IsNullOrEmpty(encodedEntity))
                 {
                     const int code = (int)HttpStatusCode.NotModified;
                     context.Response.StatusCode = code;

@@ -37,7 +37,11 @@ public class OverrideResponseHandlerMiddleware
     /// <param name="appSetting"></param>
     /// <param name="logger"></param>
     /// <returns></returns>
-    public OverrideResponseHandlerMiddleware(RequestDelegate next, IRedisService redisService, AppSetting appSetting, ILogger<OverrideResponseHandlerMiddleware> logger)
+    public OverrideResponseHandlerMiddleware(
+        RequestDelegate next,
+        IRedisService redisService,
+        AppSetting appSetting,
+        ILogger<OverrideResponseHandlerMiddleware> logger)
     {
         _next = next;
         _appSetting = appSetting;
@@ -69,7 +73,7 @@ public class OverrideResponseHandlerMiddleware
         {
             int statusCode;
             string responseBody;
-            var policyName = "";
+            var policyName = string.Empty;
 
             await using var memStream = new MemoryStream();
             context.Response.Body = memStream;
@@ -80,7 +84,7 @@ public class OverrideResponseHandlerMiddleware
             statusCode = context.Response.StatusCode;
             memStream.Position = 0;
 
-            if (statusCode != 200 || !context.Response.ContentType.Contains("application/json"))
+            if (statusCode != 200 || !context.Response.ContentType.Contains(Constants.HeaderJson))
             {
                 await memStream.CopyToAsync(originalBody);
                 return;
@@ -92,7 +96,8 @@ public class OverrideResponseHandlerMiddleware
             var responseTimeForCompleteRequest = watch.ElapsedMilliseconds;
 
             context = await RedisCachingAsync(policyName, context, responseBody);
-            var buffer = Encoding.UTF8.GetBytes(ToJsonApi(statusCode, responseTimeForCompleteRequest, responseBody));
+            var buffer = Encoding.UTF8.GetBytes(
+                ToJsonApi(statusCode, responseTimeForCompleteRequest, responseBody));
 
             context.Response.ContentLength = buffer.Length;
 
@@ -112,7 +117,8 @@ public class OverrideResponseHandlerMiddleware
         }
     }
 
-    private static string ToJsonApi(int statusCode, long responseTimeForCompleteRequest, string responseBody)
+    private static string ToJsonApi(
+	int statusCode, long responseTimeForCompleteRequest, string responseBody)
     {
         var json = JObject.Parse(responseBody);
         json["responseTime"] = responseTimeForCompleteRequest;
@@ -152,7 +158,9 @@ public class OverrideResponseHandlerMiddleware
     private Policy IsCache(string policy)
     {
         var policyList = _appSetting.Redis.Policy;
-        return policyList.Count.Equals(0) ? null : policyList.SingleOrDefault(x => x.Name.ToLower().Equals(policy.ToLower()));
+        return policyList.Count.Equals(0) ?
+            null :
+            policyList.SingleOrDefault(x => x.Name.ToLower().Equals(policy.ToLower()));
     }
 }
 

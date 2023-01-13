@@ -123,7 +123,11 @@ public static class AuthHandlerMiddlewareExtensions
         services.AddAuthorization(options =>
         {
             var policy = appSetting.AuthorizationServer.Policy ?? new List<Policy>();
-            policy.ForEach(p => options.AddPolicy(p.Name, pol => pol.Requirements.Add(new Permission(p.Name))));
+            policy.ForEach(p =>
+            {
+                if (p != null)
+                    options.AddPolicy(p.Name, pol => pol.Requirements.Add(new Permission(p.Name)));
+            });
         });
 
         services.AddSingleton<IAuthorizationPolicyProvider, AuthorizationPolicyProvider>();

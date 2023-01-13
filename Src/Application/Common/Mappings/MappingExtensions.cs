@@ -9,8 +9,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
-using JsonApiSerializer.JsonApi;
 using Microsoft.EntityFrameworkCore;
+using MsCbm.Application.Common.Extensions;
 
 namespace MsCbm.Application.Common.Mappings;
 
