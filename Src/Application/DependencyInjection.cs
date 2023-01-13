@@ -19,9 +19,11 @@ public static class DependencyInjection
     /// <param name="services"></param>
     public static void AddApplication(this IServiceCollection services)
     {
-        services.AddAutoMapper(Assembly.GetExecutingAssembly());
-        services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-        services.AddMediatR(Assembly.GetExecutingAssembly());
+        var assembly = typeof(DependencyInjection).Assembly;
+
+        services.AddAutoMapper(assembly);
+        services.AddValidatorsFromAssembly(assembly);
+        services.AddMediatR(assembly);
         services.AddSingleton(typeof(IPipelineBehavior<,>), typeof(RateLimitPolicyBehavior<,>));
         services.AddSingleton(typeof(IPipelineBehavior<,>), typeof(BulkheadPolicyBehavior<,>));
         services.AddSingleton(typeof(IPipelineBehavior<,>), typeof(CircuitBreakerPolicyBehavior<,>));
@@ -35,13 +37,13 @@ public static class DependencyInjection
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(RetryPolicyBehavior<,>));
 
         services.Scan(scan => scan
-            .FromAssemblies(Assembly.GetExecutingAssembly())
+            .FromAssemblies(assembly)
             .AddClasses(classes => classes.AssignableTo(typeof(ICachePolicy<,>)))
             .AsImplementedInterfaces()
             .WithTransientLifetime());
 
         services.Scan(scan => scan
-            .FromAssemblies(Assembly.GetExecutingAssembly())
+            .FromAssemblies(assembly)
             .AddClasses(classes => classes.AssignableTo(typeof(IFallbackHandler<,>)))
             .UsingRegistrationStrategy(RegistrationStrategy.Skip)
             .AsImplementedInterfaces()

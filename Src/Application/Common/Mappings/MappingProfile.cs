@@ -21,7 +21,7 @@ public class MappingProfile : Profile
     /// </summary>
     public MappingProfile()
     {
-        ApplyMappingsFromAssembly(Assembly.GetExecutingAssembly());
+        ApplyMappingsFromAssembly(typeof(DependencyInjection).Assembly);
     }
 
     /// <summary>

@@ -118,7 +118,7 @@ public class OverrideResponseHandlerMiddleware
     }
 
     private static string ToJsonApi(
-	int statusCode, long responseTimeForCompleteRequest, string responseBody)
+        int statusCode, long responseTimeForCompleteRequest, string responseBody)
     {
         var json = JObject.Parse(responseBody);
         json["responseTime"] = responseTimeForCompleteRequest;
