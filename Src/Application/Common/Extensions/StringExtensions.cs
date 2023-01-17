@@ -38,6 +38,7 @@ public static class StringExtensions
     {
         if (s == null)
             return null;
+
         return s.Length <= maxChars ? s : s[..maxChars];
     }
 
@@ -50,9 +51,10 @@ public static class StringExtensions
     {
         var result = new StringBuilder();
         var splitString = arrayString.Split(' ');
+
         if (splitString.Length > 1)
         {
-            bool first = true;
+            var first = true;
             foreach (var category in splitString)
             {
                 if (first)
@@ -78,15 +80,11 @@ public static class StringExtensions
     /// <returns></returns>
     public static string JsonRepair(string value, string regex)
     {
-        var result = value;
         var regexs = regex != null ? regex.Split(",").ToList() : new List<string>();
-        foreach (var item in regexs)
-        {
-            var regexReplace = Regex.Escape($@"{item}");
-            result = Regex.Replace(result, regexReplace, "");
-        }
 
-        return result;
+        return regexs
+            .Select(item => Regex.Escape($@"{item}"))
+            .Aggregate(value, (current, regexReplace) => Regex.Replace(current, regexReplace, ""));
     }
 
     /// <summary>
@@ -98,13 +96,13 @@ public static class StringExtensions
     /// <returns></returns>
     public static string ReplaceLast(string find, string replace, string str)
     {
-        int lastIndex = str.LastIndexOf(find);
+        var lastIndex = str.LastIndexOf(find, StringComparison.Ordinal);
 
         if (lastIndex == -1)
             return str;
 
-        string beginString = str[..lastIndex];
-        string endString = str[(lastIndex + find.Length)..];
+        var beginString = str[..lastIndex];
+        var endString = str[(lastIndex + find.Length)..];
 
         return beginString + replace + endString;
     }
@@ -120,31 +118,6 @@ public static class StringExtensions
     }
 
     /// <summary>
-    /// ToPolicyNameFormat
-    /// </summary>
-    /// <param name="serviceName"></param>
-    /// <param name="httpMethod"></param>
-    /// <param name="path"></param>
-    /// <returns></returns>
-    public static string ToPolicyNameFormat(string serviceName = "", string httpMethod = "", List<string> path = null)
-    {
-        var policy = "";
-        if (path is not { Count: > 3 })
-            return policy;
-
-        try
-        {
-            policy = serviceName + ":" + httpMethod + ":" + path[3] + "_" + string.Join("_", path.Skip(4));
-        }
-        catch
-        {
-            // ignored
-        }
-
-        return policy;
-    }
-
-    /// <summary>
     /// GetQueryString
     /// </summary>
     /// <param name="url"></param>
@@ -157,37 +130,52 @@ public static class StringExtensions
             .ToDictionary(x => x.Name, x => x.GetValue(obj, null));
 
         var propertyNames = properties
-            .Where(x => !(x.Value is string) && x.Value is IEnumerable)
+            .Where(x => x.Value is not string && x.Value is IEnumerable)
             .Select(x => x.Key)
             .ToList();
 
-        var ienumerableProperties = new List<string>();
+        var p = new List<string>();
 
         foreach (var key in propertyNames)
         {
-            var valueType = properties[key].GetType();
-            var valueElemType = valueType.IsGenericType
-                ? valueType.GetGenericArguments()[0]
-                : valueType.GetElementType();
-            if (valueElemType.IsPrimitive || valueElemType == typeof(string))
+            var valueType = properties[key]?.GetType();
+            if (valueType != null)
             {
-                var enumerable = properties[key] as IEnumerable;
-                foreach (var item in enumerable)
+                var valueElemType = valueType is { IsGenericType: true } ?
+                    valueType.GetGenericArguments()[0] :
+                    valueType.GetElementType();
+
+                if (valueElemType != null && (valueElemType.IsPrimitive || valueElemType == typeof(string)))
                 {
-                    ienumerableProperties.Add(key + "=" + item);
+                    var enumerable = properties[key] as IEnumerable;
+                    p.AddRange(from object item in enumerable select key + "=" + item);
                 }
             }
 
             properties.Remove(key);
         }
 
-        return url + "?" +
-               string.Join("&", properties
-                   .Select(x => string.Concat(
-                       Uri.EscapeDataString(x.Key),
-                       "=",
-                       Uri.EscapeDataString(x.Value.ToString())))) +
-               string.Join("&", ienumerableProperties);
+        var result = new StringBuilder(url);
+        result.Append("?");
+        result.Append(string.Join("&", properties
+            .Select(x =>
+            {
+                var (key, value) = x;
+
+                if (value != null)
+                {
+                    return string.Concat(
+                        Uri.EscapeDataString(key),
+                        "=",
+                        Uri.EscapeDataString(value.ToString() ?? string.Empty));
+                }
+
+                return null;
+            })));
+
+        result.Append(string.Join("&", p));
+
+        return result.ToString();
     }
 
     /// <summary>

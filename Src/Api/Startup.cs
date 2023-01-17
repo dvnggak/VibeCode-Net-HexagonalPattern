@@ -22,6 +22,7 @@ using MsCbm.Api.Handlers;
 using MsCbm.Api.Middlewares;
 using MsCbm.Api.Processors;
 using MsCbm.Application;
+using MsCbm.Application.Common.Extensions;
 using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
 using MsCbm.Infrastructure;

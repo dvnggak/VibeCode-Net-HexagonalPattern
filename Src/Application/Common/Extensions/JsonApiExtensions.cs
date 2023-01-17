@@ -26,14 +26,15 @@ public static class JsonApiExtensionPaginated
     /// CreateAsync
     /// </summary>
     /// <param name="source"></param>
+    /// <param name="meta"></param>
     /// <param name="pageNumber"></param>
     /// <param name="pageSize"></param>
     /// <typeparam name="T"></typeparam>
     /// <returns></returns>
     public static async Task<DocumentRootJson<List<T>>> CreateAsync<T>(
-        IQueryable<T> source, int pageNumber, int pageSize)
+        IQueryable<T> source, Meta meta, int pageNumber, int pageSize)
     {
-        return await JsonApiExtensions.ToJsonApiProjectTo(source, pageNumber, pageSize);
+        return await JsonApiExtensions.ToJsonApiProjectTo(source, meta, pageNumber, pageSize);
     }
 }
 
@@ -46,11 +47,13 @@ public static class JsonApiExtensions
     /// ToJsonApiProjectTo
     /// </summary>
     /// <param name="data"></param>
+    /// <param name="meta"></param>
     /// <param name="pageNumber"></param>
     /// <param name="pageSize"></param>
     /// <typeparam name="T"></typeparam>
     /// <returns></returns>
-    public static async Task<DocumentRootJson<List<T>>> ToJsonApiProjectTo<T>(IQueryable<T> data, int pageNumber = 1, int pageSize = 1)
+    public static async Task<DocumentRootJson<List<T>>> ToJsonApiProjectTo<T>(
+        IQueryable<T> data, Meta meta, int pageNumber = 1, int pageSize = 1)
     {
         var totalItems = await data.CountAsync();
         var items = await data.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
@@ -59,17 +62,16 @@ public static class JsonApiExtensions
         var hasNextPage = pageNumber < totalPages;
         var nextPageNumber = hasNextPage ? pageNumber + 1 : totalPages;
         var previousPageNumber = hasPreviousPage ? pageNumber - 1 : 1;
-        var meta = new Meta
-        {
-            { "totalItems", totalItems },
-            { "pageNumber", pageNumber },
-            { "pageSize", pageSize },
-            { "totalPages", totalPages },
-            { "hasPreviousPage", hasPreviousPage },
-            { "hasNextPage", hasNextPage },
-            { "nextPageNumber", nextPageNumber },
-            { "previousPageNumber", previousPageNumber },
-        };
+
+        meta.Add("totalItems", totalItems);
+        meta.Add("pageNumber", pageNumber);
+        meta.Add("pageSize", pageSize);
+        meta.Add("totalPages", totalItems);
+        meta.Add("hasPreviousPage", hasPreviousPage);
+        meta.Add("hasNextPage", hasNextPage);
+        meta.Add("nextPageNumber", nextPageNumber);
+        meta.Add("previousPageNumber", previousPageNumber);
+
         return new DocumentRootJson<List<T>>
         {
             Data = items,
@@ -83,11 +85,13 @@ public static class JsonApiExtensions
     /// </summary>
     /// <typeparam name="T"></typeparam>
     /// <param name="data"></param>
+    /// <param name="meta"></param>
     /// <param name="totalItems"></param>
     /// <param name="pageNumber"></param>
     /// <param name="pageSize"></param>
     /// <returns></returns>
-    public static DocumentRootJson<T> ToJsonApiPaginated<T>(T data, int totalItems = 1, int pageNumber = 1, int pageSize = 1)
+    public static DocumentRootJson<T> ToJsonApiPaginated<T>(
+        T data, Meta meta, int totalItems = 1, int pageNumber = 1, int pageSize = 1)
     {
         var totalPages = 1;
 
@@ -98,17 +102,15 @@ public static class JsonApiExtensions
         var hasNextPage = pageNumber < totalPages;
         var nextPageNumber = hasNextPage ? pageNumber + 1 : totalPages;
         var previousPageNumber = hasPreviousPage ? pageNumber - 1 : 1;
-        var meta = new Meta
-        {
-            { "totalItems", totalItems },
-            { "pageNumber", pageNumber },
-            { "pageSize", pageSize < 1 ? totalItems : pageSize },
-            { "totalPages", totalPages },
-            { "hasPreviousPage", hasPreviousPage },
-            { "hasNextPage", hasNextPage },
-            { "nextPageNumber", nextPageNumber },
-            { "previousPageNumber", previousPageNumber },
-        };
+
+        meta.Add("totalItems", totalItems);
+        meta.Add("pageNumber", pageNumber);
+        meta.Add("pageSize", pageSize);
+        meta.Add("totalPages", totalItems);
+        meta.Add("hasPreviousPage", hasPreviousPage);
+        meta.Add("hasNextPage", hasNextPage);
+        meta.Add("nextPageNumber", nextPageNumber);
+        meta.Add("previousPageNumber", previousPageNumber);
 
         return new DocumentRootJson<T>
         {
@@ -182,14 +184,18 @@ public class DocumentRootJson<TData> : IDocumentRoot<TData>
     /// <summary>
     /// Gets or sets data
     /// </summary>
-    /// <value></value>
+    /// <value>
+    /// Data
+    /// </value>
     [JsonProperty(Order = 2)]
     public TData Data { get; set; }
 
     /// <summary>
     /// Gets or sets included
     /// </summary>
-    /// <value></value>
+    /// <value>
+    /// Included
+    /// </value>
     [JsonProperty(Order = 3)]
     public List<JObject> Included { get; set; }
 
@@ -203,14 +209,18 @@ public class DocumentRootJson<TData> : IDocumentRoot<TData>
     /// <summary>
     /// Gets or sets responseTime in ms
     /// </summary>
-    /// <value></value>
+    /// <value>
+    /// ResponseTime in ms
+    /// </value>
     [JsonProperty(Order = 1000)]
     public long ResponseTime { get; set; }
 
     /// <summary>
     /// Gets or sets status
     /// </summary>
-    /// <value></value>
+    /// <value>
+    /// Status
+    /// </value>
     [JsonProperty(Order = 10000)]
     public Status Status { get; set; }
 }
@@ -223,12 +233,16 @@ public class Status
     /// <summary>
     /// Gets or sets code
     /// </summary>
-    /// <value></value>
+    /// <value>
+    /// Code
+    /// </value>
     public int Code { get; set; }
 
     /// <summary>
     /// Gets or sets desc
     /// </summary>
-    /// <value></value>
+    /// <value>
+    /// Desc
+    /// </value>
     public object Desc { get; set; }
 }

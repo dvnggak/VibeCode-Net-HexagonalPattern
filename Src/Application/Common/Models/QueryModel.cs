@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
+using MsCbm.Application.Common.Extensions;
 
 namespace MsCbm.Application.Common.Models;
 

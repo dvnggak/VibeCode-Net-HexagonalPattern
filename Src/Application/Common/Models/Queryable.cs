@@ -10,6 +10,7 @@ using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Linq.Dynamic.Core.Exceptions;
 using Microsoft.Extensions.Logging;
+using MsCbm.Application.Common.Extensions;
 
 namespace MsCbm.Application.Common.Models;
 

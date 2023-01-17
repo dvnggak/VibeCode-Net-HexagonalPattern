@@ -523,7 +523,7 @@ public class RedisService : BaseService, IRedisService
     {
         key = GenerateKey(key, sub, isPublic);
 
-        key = $"{key}:{DateExtensions.GetUnixTimestamp()}";
+        key = $"{key}:{DateExtensions.GetUnixUtcTimestamp()}";
 
         return key;
     }
