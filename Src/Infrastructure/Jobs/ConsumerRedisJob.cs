@@ -152,6 +152,9 @@ public class ConsumerRedisJob : IJob
         {
             switch (topicName)
             {
+                default:
+                    await Task.Delay(0);
+                    break;
             }
         }
         catch (Exception e)

@@ -150,6 +150,9 @@ public class ConsumerDbJob : IJob
         {
             switch (topicName)
             {
+                default:
+                    await Task.Delay(0);
+                    break;
             }
 
             message.Status = (byte)ProcessStatus.Succeed;

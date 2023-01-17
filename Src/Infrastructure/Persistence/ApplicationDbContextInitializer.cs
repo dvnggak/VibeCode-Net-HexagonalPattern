@@ -20,12 +20,12 @@ public class ApplicationDbContextInitializer
     private readonly ApplicationDbContext _context;
 
     /// <summary>
-    /// 
+    /// Initializes a new instance of the <see cref="ApplicationDbContextInitializer"/> class.
     /// </summary>
     /// <param name="logger"></param>
     /// <param name="context"></param>
-    public ApplicationDbContextInitializer(ILogger<ApplicationDbContextInitializer> logger,
-        ApplicationDbContext context)
+    public ApplicationDbContextInitializer(
+        ILogger<ApplicationDbContextInitializer> logger, ApplicationDbContext context)
     {
         _logger = logger;
         _context = context;
@@ -34,6 +34,7 @@ public class ApplicationDbContextInitializer
     /// <summary>
     /// InitializeAsync
     /// </summary>
+    /// <returns></returns>
     public async Task InitializeAsync()
     {
         try
@@ -54,6 +55,7 @@ public class ApplicationDbContextInitializer
     /// <summary>
     /// SeedAsync
     /// </summary>
+    /// <returns></returns>
     public async Task SeedAsync()
     {
         try
@@ -72,5 +74,6 @@ public class ApplicationDbContextInitializer
     /// </summary>
     private async Task TrySeedAsync()
     {
+        await Task.Delay(0);
     }
 }

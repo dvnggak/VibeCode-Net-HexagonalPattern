@@ -181,8 +181,9 @@ namespace MsCbm.Application.IntegrationTests
             ScopeFactory = _services.BuildServiceProvider().GetService<IServiceScopeFactory>();
         }
 
-        public static void ResetData()
+        public static async void ResetData()
         {
+            await Task.Delay(0);
             // ApplicationDbContextFactory.Destroy(DbContext as ApplicationDbContext);
         }
 
