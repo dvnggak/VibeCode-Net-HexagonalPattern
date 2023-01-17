@@ -101,9 +101,9 @@ public class Startup
 
         services.AddHttpContextAccessor();
 
-        services.AddApplication();
+        services.AddApplicationServices();
 
-        services.AddInfrastructure(Environment, AppSetting);
+        services.AddInfrastructureServices(Environment, AppSetting);
 
         services.AddScoped<ApiAuthorizeFilterAttribute>();
         services.AddScoped<ApiDevelopmentFilterAttribute>();

@@ -24,15 +24,15 @@ namespace MsCbm.Infrastructure;
 /// <summary>
 /// DependencyInjection
 /// </summary>
-public static class DependencyInjection
+public static class ConfigureServices
 {
     /// <summary>
-    /// AddInfrastructure
+    /// AddInfrastructureServices
     /// </summary>
     /// <param name="services"></param>
     /// <param name="environment"></param>
     /// <param name="appSetting"></param>
-    public static void AddInfrastructure(
+    public static void AddInfrastructureServices(
         this IServiceCollection services, IWebHostEnvironment environment, AppSetting appSetting)
     {
         services.AddEntityFrameworkNpgsql()

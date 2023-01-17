@@ -9,17 +9,17 @@ using Scrutor;
 namespace MsCbm.Application;
 
 /// <summary>
-/// DependencyInjection
+/// ConfigureServices
 /// </summary>
-public static class DependencyInjection
+public static class ConfigureServices
 {
     /// <summary>
-    /// AddApplication
+    /// AddApplicationServices
     /// </summary>
     /// <param name="services"></param>
-    public static void AddApplication(this IServiceCollection services)
+    public static void AddApplicationServices(this IServiceCollection services)
     {
-        var assembly = typeof(DependencyInjection).Assembly;
+        var assembly = typeof(ConfigureServices).Assembly;
 
         services.AddAutoMapper(assembly);
         services.AddValidatorsFromAssembly(assembly);
