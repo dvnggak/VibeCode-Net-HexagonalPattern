@@ -1,3 +1,9 @@
+// ------------------------------------------------------------------------------------
+// ChangelogConfiguration.cs  2021
+// Copyright Ahmad Ilman Fadilah. All rights reserved.
+// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MsCbm.Domain.Entities;
@@ -5,9 +11,9 @@ using MsCbm.Domain.Entities;
 namespace MsCbm.Infrastructure.Persistence.Configurations;
 
 /// <summary>
-/// ChangelogConfigurations
+/// ChangelogConfiguration
 /// </summary>
-public class ChangelogConfigurations : IEntityTypeConfiguration<Changelog>
+public class ChangelogConfiguration : IEntityTypeConfiguration<Changelog>
 {
     /// <summary>
     /// Configure Changelog

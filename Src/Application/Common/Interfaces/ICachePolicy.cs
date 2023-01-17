@@ -1,5 +1,5 @@
 // ------------------------------------------------------------------------------------
-// ICachePolicy.cs  2021
+// ICachePolicy.cs  2022
 // Copyright Ahmad Ilman Fadilah. All rights reserved.
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------

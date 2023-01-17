@@ -194,9 +194,9 @@ public static class MockData
     /// GetAuthorizedUser
     /// </summary>
     /// <returns></returns>
-    public static List<UserMangementUser> GetListMechanics()
+    public static List<UserManagementUser> GetListMechanics()
     {
-        var result = new List<UserMangementUser>
+        var result = new List<UserManagementUser>
         {
             new()
             {

@@ -5,9 +5,9 @@ using MsCbm.Domain.Entities;
 namespace MsCbm.Infrastructure.Persistence.Configurations;
 
 /// <summary>
-/// RecievedKafkaMessagesConfigurations
+/// RecievedKafkaMessagesConfiguration
 /// </summary>
-public class RecievedKafkaMessagesConfigurations : IEntityTypeConfiguration<RecievedKafkaMessages>
+public class RecievedKafkaMessagesConfiguration : IEntityTypeConfiguration<RecievedKafkaMessages>
 {
     /// <summary>
     /// Configure RecievedKafkaMessages

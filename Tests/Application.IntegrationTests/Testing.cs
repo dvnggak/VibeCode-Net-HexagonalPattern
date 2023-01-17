@@ -184,7 +184,6 @@ namespace MsCbm.Application.IntegrationTests
         public static async void ResetData()
         {
             await Task.Delay(0);
-            // ApplicationDbContextFactory.Destroy(DbContext as ApplicationDbContext);
         }
 
         [OneTimeTearDown]

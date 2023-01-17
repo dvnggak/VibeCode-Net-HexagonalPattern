@@ -1,3 +1,9 @@
+// ------------------------------------------------------------------------------------
+// Changelog.cs  2021
+// Copyright Ahmad Ilman Fadilah. All rights reserved.
+// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+
 using System;
 
 namespace MsCbm.Domain.Entities;

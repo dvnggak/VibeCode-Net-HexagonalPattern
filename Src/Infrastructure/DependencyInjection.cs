@@ -61,7 +61,6 @@ public static class DependencyInjection
 
         services.AddTransient<IApplicationDbContext>(provider => provider.GetService<ApplicationDbContext>());
         services.AddTransient<IDateTime, DateTimeService>();
-        services.AddScoped<IDomainEventService, DomainEventService>();
 
         services.AddScoped<IUserAuthorizationService, UserAuthorizationService>();
         services.AddSingleton<IAuthorizationHandler, UserAuthorizationHandlerService>();

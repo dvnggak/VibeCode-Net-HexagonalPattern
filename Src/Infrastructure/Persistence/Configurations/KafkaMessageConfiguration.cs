@@ -5,9 +5,9 @@ using MsCbm.Domain.Entities;
 namespace MsCbm.Infrastructure.Persistence.Configurations;
 
 /// <summary>
-/// KafkaMessageConfigurations
+/// KafkaMessageConfiguration
 /// </summary>
-public class KafkaMessageConfigurations : IEntityTypeConfiguration<KafkaMessage>
+public class KafkaMessageConfiguration : IEntityTypeConfiguration<KafkaMessage>
 {
     /// <summary>
     /// Configure KafkaMessage

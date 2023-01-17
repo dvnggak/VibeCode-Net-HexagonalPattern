@@ -88,7 +88,11 @@ public interface IUserAuthorizationService
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task<List<UserClientIdInfo>> GetNotifiedUsersAsync(
-        string serviceName, Dictionary<string, List<string>> attributes, string permission, IEnumerable<string> clientIds, CancellationToken cancellationToken);
+        string serviceName,
+        Dictionary<string, List<string>> attributes,
+        string permission,
+        IEnumerable<string> clientIds,
+        CancellationToken cancellationToken);
 
     /// <summary>
     /// GetDevicesIdByUserId
@@ -97,7 +101,10 @@ public interface IUserAuthorizationService
     /// <param name="clientId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<List<UserDeviceInfo>> GetDevicesIdByUserIdAsync(Guid userId, string clientId, CancellationToken cancellationToken);
+    Task<List<UserDeviceInfo>> GetDevicesIdByUserIdAsync(
+        Guid userId,
+        string clientId,
+        CancellationToken cancellationToken);
 
     /// <summary>
     /// GetEmailByUserIdAsync
@@ -113,7 +120,8 @@ public interface IUserAuthorizationService
     /// <param name="generalParameterCode"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<GeneralParameterInfo> GetGeneralParameterAsync(string generalParameterCode, CancellationToken cancellationToken);
+    Task<GeneralParameterInfo> GetGeneralParameterAsync(
+        string generalParameterCode, CancellationToken cancellationToken);
 
     /// <summary>
     /// GetUserServicesAsync
@@ -134,7 +142,7 @@ public interface IUserAuthorizationService
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<List<UserMangementUser>> GetUserListAsync(CancellationToken cancellationToken);
+    Task<List<UserManagementUser>> GetUserListAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// DeleteDeviceIdAsync

@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using MsCbm.Application.Common.Exceptions;
 using MsCbm.Application.Common.Extensions;
 using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
@@ -55,16 +56,17 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// <param name="environment"></param>
     /// <param name="httpContextAccessor"></param>
     public UserAuthorizationService(
-        ILogger<UserAuthorizationService> logger, AppSetting appSetting, IWebHostEnvironment environment, IHttpContextAccessor httpContextAccessor)
+        ILogger<UserAuthorizationService> logger,
+        AppSetting appSetting,
+        IWebHostEnvironment environment,
+        IHttpContextAccessor httpContextAccessor)
     {
         _logger = logger;
         _user = httpContextAccessor?.HttpContext?.User;
         _environment = environment;
         _permissionName = (string)httpContextAccessor?.HttpContext?.Items["CurrentPolicyName"];
         _authorization = httpContextAccessor?.HttpContext?.Request?.Headers?["Authorization"];
-
-        if (httpContextAccessor != null)
-            _isAuthenticated = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier) != null;
+        _isAuthenticated = httpContextAccessor?.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier) != null;
 
         _httpClient.BaseAddress ??= new Uri(appSetting.AuthorizationServer.Address);
 
@@ -85,6 +87,8 @@ public class UserAuthorizationService : IUserAuthorizationService
 
     private bool IsProd() => _environment.IsProduction();
 
+    private bool IsTest() => _environment.IsEnvironment("Test");
+
     /// <summary>
     /// GetUserId
     /// </summary>
@@ -104,7 +108,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// <returns></returns>
     public string GetUserName()
     {
-        if (!IsProd() && !_isAuthenticated)
+        if ((!IsProd() && !_isAuthenticated) || IsTest())
             return Constants.SystemEmail;
 
         return _user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.Name)?.Value;
@@ -127,7 +131,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// <returns></returns>
     public string GetCustomerCode()
     {
-        if (!IsProd() && !_isAuthenticated)
+        if ((!IsProd() && !_isAuthenticated) || IsTest())
             return Constants.SystemCustomerName;
 
         return _user.Claims.FirstOrDefault(i => i.Type == Constants.CustomerCode)?.Value;
@@ -139,7 +143,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// <returns></returns>
     public string GetClientId()
     {
-        if (!IsProd() && !_isAuthenticated)
+        if ((!IsProd() && !_isAuthenticated) || IsTest())
             return Constants.SystemClientId;
 
         return _user.Claims.FirstOrDefault(i => i.Type == Constants.ClientId)?.Value;
@@ -153,7 +157,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     {
         var result = MockData.GetAuthorizedUser();
 
-        if (!IsProd() && !_isAuthenticated)
+        if ((!IsProd() && !_isAuthenticated) || IsTest())
             return result;
 
         if (_isAuthenticated)
@@ -201,12 +205,12 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// <returns></returns>
     public async Task<Dictionary<string, List<string>>> GetUserAttributesAsync(CancellationToken cancellationToken)
     {
-        if (!IsProd() && !_isAuthenticated)
+        if ((!IsProd() && !_isAuthenticated) || IsTest())
             return MockData.GetUserAttribute();
 
         Dictionary<string, List<string>> result = null;
 
-        if (!_isAuthenticated)
+        if (!_isAuthenticated || _permissionName == null)
             return result;
 
         var userId = GetUserId();
@@ -244,7 +248,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     public async Task<List<UserClientIdInfo>> GetUsersByAttributesAsync(
         string serviceName, Dictionary<string, IList<string>> attributes, CancellationToken cancellationToken)
     {
-        if (!IsProd() && !_isAuthenticated)
+        if ((!IsProd() && !_isAuthenticated) || IsTest())
             return MockData.GetUserByAttribute();
 
         var result = new List<UserClientIdInfo>();
@@ -378,7 +382,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// <returns></returns>
     public async Task<UserEmailInfo> GetEmailByUserIdAsync(Guid userId, CancellationToken cancellationToken)
     {
-        if (!IsProd() && !_isAuthenticated)
+        if ((!IsProd() && !_isAuthenticated) || IsTest())
             return MockData.GetUserEmailInfo();
 
         var result = new UserEmailInfo();
@@ -460,11 +464,12 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<Dictionary<string, List<string>>> GetUserAttributesAndServicesAsync(CancellationToken cancellationToken)
+    public async Task<Dictionary<string, List<string>>> GetUserAttributesAndServicesAsync(
+        CancellationToken cancellationToken)
     {
         var result = new Dictionary<string, List<string>>();
 
-        if (!_isAuthenticated)
+        if (!_isAuthenticated || _permissionName == null)
             return result;
 
         var userId = GetUserId();
@@ -497,11 +502,11 @@ public class UserAuthorizationService : IUserAuthorizationService
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<List<UserMangementUser>> GetUserListAsync(CancellationToken cancellationToken)
+    public async Task<List<UserManagementUser>> GetUserListAsync(CancellationToken cancellationToken)
     {
-        var result = new List<UserMangementUser>();
+        var result = new List<UserManagementUser>();
 
-        if (!IsProd() && !_isAuthenticated)
+        if ((!IsProd() && !_isAuthenticated) || IsTest())
             return MockData.GetListMechanics();
 
         if (!_isAuthenticated)
@@ -521,7 +526,7 @@ public class UserAuthorizationService : IUserAuthorizationService
 
         try
         {
-            result = JsonConvert.DeserializeObject<List<UserMangementUser>>(responseString);
+            result = JsonConvert.DeserializeObject<List<UserManagementUser>>(responseString);
         }
         catch (Exception e)
         {
@@ -558,7 +563,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         var result = new List<PermissionUms>();
 
         if (string.IsNullOrEmpty(_authorization))
-            return null;
+            throw new BadRequestException("Token cannot be empty");
 
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
@@ -600,7 +605,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         var result = new List<ResponsePermissionUmsDto>();
 
         if (string.IsNullOrEmpty(_authorization))
-            return null;
+            throw new BadRequestException("Token cannot be empty");
 
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
@@ -638,7 +643,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         var result = new List<GroupUms>();
 
         if (string.IsNullOrEmpty(_authorization))
-            return null;
+            throw new BadRequestException("Token cannot be empty");
 
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
@@ -684,7 +689,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         var result = new ResponseGroupRoleUmsDto();
 
         if (string.IsNullOrEmpty(_authorization))
-            return result;
+            throw new BadRequestException("Token cannot be empty");
 
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
@@ -743,7 +748,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         var result = new List<RoleUms>();
 
         if (string.IsNullOrEmpty(_authorization))
-            return null;
+            throw new BadRequestException("Token cannot be empty");
 
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);
@@ -789,7 +794,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         var result = new ResponseGroupRoleUmsDto();
 
         if (string.IsNullOrEmpty(_authorization))
-            return result;
+            throw new BadRequestException("Token cannot be empty");
 
         if (!_httpClient.DefaultRequestHeaders.Contains("Authorization"))
             _httpClient.DefaultRequestHeaders.Add("Authorization", _authorization);

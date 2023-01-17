@@ -1,5 +1,5 @@
 // ------------------------------------------------------------------------------------
-// AuditableEntity.cs  2021
+// BaseAuditableEntity.cs  2022
 // Copyright Ahmad Ilman Fadilah. All rights reserved.
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
@@ -9,16 +9,10 @@ using System;
 namespace MsCbm.Domain.Common;
 
 /// <summary>
-/// AuditTableEntity
+/// BaseAuditableEntity
 /// </summary>
-public abstract record AuditTableEntity
+public abstract record BaseAuditableEntity : BaseEntity
 {
-    /// <summary>
-    /// Gets or sets id
-    /// </summary>
-    /// <value></value>
-    public Guid Id { get; set; }
-
     /// <summary>
     /// Gets or sets createdBy
     /// </summary>

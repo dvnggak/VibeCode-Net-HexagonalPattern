@@ -10,13 +10,15 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
-using MsCbm.Domain.Common;
 using MsCbm.Domain.Entities;
+using MsCbm.Infrastructure.Extensions;
+using MsCbm.Infrastructure.Persistence.Interceptors;
 using Newtonsoft.Json;
 
 namespace MsCbm.Infrastructure.Persistence;
@@ -26,9 +28,10 @@ namespace MsCbm.Infrastructure.Persistence;
 /// </summary>
 public class ApplicationDbContext : DbContext, IApplicationDbContext
 {
-    private readonly IDateTime _dateTime;
     private readonly IUserAuthorizationService _userAuthorizationService;
-    private readonly IDomainEventService _domainEventService;
+    private readonly IMediator _mediator;
+    private readonly AuditableEntitySaveChangesInterceptor _auditableEntitySaveChangesInterceptor;
+    private readonly IDateTime _dateTime;
     private readonly AppSetting _appSetting;
     private readonly List<EntityState> _auditState = new();
 
@@ -37,19 +40,22 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// </summary>
     /// <param name="options"></param>
     /// <param name="userAuthorizationService"></param>
-    /// <param name="domainEventService"></param>
+    /// <param name="mediator"></param>
+    /// <param name="auditableEntitySaveChangesInterceptor"></param>
     /// <param name="dateTime"></param>
     /// <param name="appSetting"></param>
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options,
         IUserAuthorizationService userAuthorizationService,
-        IDomainEventService domainEventService,
+        IMediator mediator,
+        AuditableEntitySaveChangesInterceptor auditableEntitySaveChangesInterceptor,
         IDateTime dateTime,
         AppSetting appSetting)
         : base(options)
     {
         _userAuthorizationService = userAuthorizationService;
-        _domainEventService = domainEventService;
+        _mediator = mediator;
+        _auditableEntitySaveChangesInterceptor = auditableEntitySaveChangesInterceptor;
         _dateTime = dateTime;
         _appSetting = appSetting;
 
@@ -57,11 +63,20 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             _auditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
     }
 
-#pragma warning disable
+    /// <summary>
+    /// Gets or sets Changelogs
+    /// </summary>
     public DbSet<Changelog> Changelogs { get; set; }
+
+    /// <summary>
+    /// Gets or sets KafkaMessage
+    /// </summary>
     public DbSet<KafkaMessage> KafkaMessage { get; set; }
+
+    /// <summary>
+    /// Gets or sets RecievedKafkaMessages
+    /// </summary>
     public DbSet<RecievedKafkaMessages> RecievedKafkaMessages { get; set; }
-#pragma warning restore
 
     /// <summary>
     /// AsNoTracking
@@ -124,6 +139,15 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     }
 
     /// <summary>
+    /// OnConfiguring
+    /// </summary>
+    /// <param name="optionsBuilder"></param>
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        optionsBuilder.AddInterceptors(_auditableEntitySaveChangesInterceptor);
+    }
+
+    /// <summary>
     /// Execute using EF Core resiliency strategy
     /// </summary>
     /// <param name="action"></param>
@@ -147,29 +171,11 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <exception cref="ArgumentOutOfRangeException">Exception</exception>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
+        await _mediator.DispatchDomainEvents(this);
         var changelogEntries = OnBeforeSaveChanges();
         var result = await base.SaveChangesAsync(cancellationToken);
         await OnAfterSaveChanges(changelogEntries, cancellationToken);
-        await DispatchEvents();
         return result;
-    }
-
-    private async Task DispatchEvents()
-    {
-        while (true)
-        {
-            var domainEventEntity = ChangeTracker
-                .Entries<IHasDomainEvent>()
-                .Select(x => x.Entity.DomainEvents)
-                .SelectMany(x => x)
-                .FirstOrDefault(domainEvent => !domainEvent.IsPublished);
-
-            if (domainEventEntity == null)
-                break;
-
-            domainEventEntity.IsPublished = true;
-            await _domainEventService.Publish(domainEventEntity);
-        }
     }
 
     private List<ChangelogEntry> OnBeforeSaveChanges()
@@ -182,33 +188,12 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         };
 
         ChangeTracker.DetectChanges();
-        var username = _userAuthorizationService.GetUserNameSystem();
         var changelogEntries = new List<ChangelogEntry>();
 
         foreach (var entry in ChangeTracker.Entries())
         {
             if (entry.Entity is Changelog || entry.State is EntityState.Detached or EntityState.Unchanged)
                 continue;
-
-            var now = _dateTime.UtcNow;
-
-            var entity = entry.Entity as AuditTableEntity;
-            if (entity != null)
-            {
-                switch (entry.State)
-                {
-                    case EntityState.Added:
-                        entity.Id = entity.Id == Guid.Empty ? Guid.NewGuid() : entity.Id;
-                        entity.CreatedBy ??= username;
-                        entity.CreatedDate ??= now;
-                        entity.IsActive ??= true;
-                        break;
-                    case EntityState.Modified:
-                        entity.UpdatedBy = username;
-                        entity.UpdatedDate = now;
-                        break;
-                }
-            }
 
             var tableName = entry.Metadata.GetTableName();
 
@@ -218,10 +203,12 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
             if (enableAuditChangelog)
             {
-                var changelogEntry = new ChangelogEntry(entry)
+                var username = _userAuthorizationService.GetUserNameSystem();
+
+                var changelogEntry = new ChangelogEntry
                 {
                     ChangeBy = username,
-                    ChangeDate = now,
+                    ChangeDate = _dateTime.UtcNow,
                     TableName = tableName
                 };
 
@@ -291,6 +278,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             }
 
             var propertyName = property.Metadata.Name;
+
             if (property.Metadata.IsPrimaryKey())
             {
                 changelogEntry.KeyValues[propertyName] = property.CurrentValue;
@@ -357,21 +345,6 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 /// </summary>
 public class ChangelogEntry
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ChangelogEntry"/> class.
-    /// </summary>
-    /// <param name="entry"></param>
-    public ChangelogEntry(EntityEntry entry)
-    {
-        Entry = entry;
-    }
-
-    /// <summary>
-    /// Gets entry
-    /// </summary>
-    /// <value></value>
-    private EntityEntry Entry { get; }
-
     /// <summary>
     /// Gets or sets method
     /// </summary>

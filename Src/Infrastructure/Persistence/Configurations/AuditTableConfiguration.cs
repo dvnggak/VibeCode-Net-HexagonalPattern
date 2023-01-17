@@ -1,15 +1,21 @@
-﻿using Microsoft.EntityFrameworkCore;
+// ------------------------------------------------------------------------------------
+// AuditTableConfiguration.cs  2021
+// Copyright Ahmad Ilman Fadilah. All rights reserved.
+// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MsCbm.Domain.Common;
 
 namespace MsCbm.Infrastructure.Persistence.Configurations;
 
 /// <summary>
-/// AuditTableConfigurations
+/// AuditTableConfiguration
 /// </summary>
 /// <typeparam name="TBase"></typeparam>
-public abstract class AuditTableConfigurations<TBase> : IEntityTypeConfiguration<TBase>
-    where TBase : AuditTableEntity
+public abstract class AuditTableConfiguration<TBase> : IEntityTypeConfiguration<TBase>
+    where TBase : BaseAuditableEntity
 {
     /// <summary>
     /// Configure for all entities
@@ -18,6 +24,12 @@ public abstract class AuditTableConfigurations<TBase> : IEntityTypeConfiguration
     public virtual void Configure(EntityTypeBuilder<TBase> builder)
     {
         builder.HasQueryFilter(e => e.IsActive.Value);
+
+        builder.HasKey(e => e.Id);
+
+        builder.Property(e => e.Id)
+            .HasColumnType("uuid")
+            .ValueGeneratedOnAdd();
 
         builder.Property(e => e.IsActive)
             .HasColumnType("bool")

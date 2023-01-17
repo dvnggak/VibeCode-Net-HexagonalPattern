@@ -131,7 +131,7 @@ public class UserClientIdInfo
 /// <summary>
 /// UserMangementUser
 /// </summary>
-public class UserMangementUser
+public class UserManagementUser
 {
     /// <summary>
     /// Gets or sets userId
