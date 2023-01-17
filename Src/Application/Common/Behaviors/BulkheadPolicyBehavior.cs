@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Models;
 using Polly.Bulkhead;
 
-namespace MsCbm.Application.Common.Behaviours;
+namespace MsCbm.Application.Common.Behaviors;
 
 /// <summary>
 /// Applies a fallback policy on the MediatR request.

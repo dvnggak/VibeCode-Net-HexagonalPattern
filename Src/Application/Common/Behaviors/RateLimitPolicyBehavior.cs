@@ -12,7 +12,7 @@ using MediatR;
 using MsCbm.Application.Common.Models;
 using Polly.RateLimit;
 
-namespace MsCbm.Application.Common.Behaviours;
+namespace MsCbm.Application.Common.Behaviors;
 
 /// <summary>
 /// Applies a rate limit policy on the MediatR request.

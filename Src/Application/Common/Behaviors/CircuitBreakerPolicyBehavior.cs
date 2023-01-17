@@ -18,7 +18,7 @@ using Polly.CircuitBreaker;
 using Polly.RateLimit;
 using Polly.Timeout;
 
-namespace MsCbm.Application.Common.Behaviours;
+namespace MsCbm.Application.Common.Behaviors;
 
 /// <summary>
 /// Applies a circuit breaker policy on the MediatR request.

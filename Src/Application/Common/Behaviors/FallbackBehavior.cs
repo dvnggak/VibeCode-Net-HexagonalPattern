@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Interfaces;
 using Polly;
 
-namespace MsCbm.Application.Common.Behaviours;
+namespace MsCbm.Application.Common.Behaviors;
 
 /// <summary>
 /// Wraps request handler execution of requests

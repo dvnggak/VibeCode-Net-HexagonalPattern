@@ -13,7 +13,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Interfaces;
 
-namespace MsCbm.Application.Common.Behaviours;
+namespace MsCbm.Application.Common.Behaviors;
 
 /// <summary>
 /// MediatR Caching Pipeline Behavior

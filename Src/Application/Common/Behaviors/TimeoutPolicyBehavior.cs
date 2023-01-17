@@ -14,7 +14,7 @@ using MsCbm.Application.Common.Models;
 using Polly.Timeout;
 using Timeout = MsCbm.Application.Common.Models.Timeout;
 
-namespace MsCbm.Application.Common.Behaviours;
+namespace MsCbm.Application.Common.Behaviors;
 
 /// <summary>
 /// Applies a timeout policy on the MediatR request.

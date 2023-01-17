@@ -14,7 +14,7 @@ using MsCbm.Application.Common.Exceptions;
 using Polly;
 using Polly.Contrib.WaitAndRetry;
 
-namespace MsCbm.Application.Common.Behaviours;
+namespace MsCbm.Application.Common.Behaviors;
 
 /// <summary>
 /// Applies a retry policy on the MediatR request.
