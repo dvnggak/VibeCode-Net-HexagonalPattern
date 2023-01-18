@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
@@ -13,24 +14,27 @@ namespace MsCbm.Infrastructure.Jobs;
 /// <summary>
 /// ProducerRedisJob
 /// </summary>
-[DisallowConcurrentExecution]
-public class ProducerRedisJob : IJob
+public class ProducerRedisJob : BaseJob<ProducerRedisJob>
 {
     private readonly IProducerService _producerService;
     private readonly IRedisService _redisService;
-    private readonly ILogger<ProducerRedisJob> _logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ProducerRedisJob"/> class.
     /// </summary>
+    /// <param name="serviceScopeFactory"></param>
     /// <param name="producerService"></param>
     /// <param name="redisService"></param>
     /// <param name="logger"></param>
-    public ProducerRedisJob(IProducerService producerService, IRedisService redisService, ILogger<ProducerRedisJob> logger)
+    public ProducerRedisJob(
+        IServiceScopeFactory serviceScopeFactory,
+        IProducerService producerService,
+        IRedisService redisService,
+        ILogger<ProducerRedisJob> logger)
+        : base(logger, serviceScopeFactory)
     {
         _producerService = producerService;
         _redisService = redisService;
-        _logger = logger;
     }
 
     /// <summary>
@@ -38,15 +42,15 @@ public class ProducerRedisJob : IJob
     /// </summary>
     /// <param name="context"></param>
     /// <returns></returns>
-    public async Task Execute(IJobExecutionContext context)
+    public override async Task Execute(IJobExecutionContext context)
     {
         try
         {
-            _logger.LogDebug("Process produce message from Redis");
+            Logger.LogDebug("Process produce message from Redis");
 
             for (var i = 0; i < Constants.DefaultTotalMaxProcess; i++)
             {
-                var value = "";
+                var value = string.Empty;
 
                 try
                 {
@@ -61,19 +65,19 @@ public class ProducerRedisJob : IJob
                 }
                 catch (Exception e)
                 {
-                    _logger.LogError("Error when running worker produce message from Redis: {message}", e.Message);
+                    Logger.LogError("Error when running worker produce message from Redis: {message}", e.Message);
 
                     throw;
                 }
             }
 
-            _logger.LogDebug("Produce message from Redis success");
+            Logger.LogDebug("Produce message from Redis success");
         }
         catch (Exception e)
         {
-            _logger.LogError("Error when running worker produce message from Redis: {message}", e.Message);
+            Logger.LogError("Error when running worker produce message from Redis: {message}", e.Message);
         }
 
-        _logger.LogDebug("Produce message from Redis done");
+        Logger.LogDebug("Produce message from Redis done");
     }
 }

@@ -55,7 +55,7 @@ public class JsonFileReader<T>
         var data = new HashSet<T>();
         var isExist = IsFileExist();
 
-        _logger.LogDebug($"File {_fileName} is exist {isExist}");
+        _logger.LogDebug("File {fileName} is exist {isExist}", _fileName, isExist);
 
         if (isExist)
         {

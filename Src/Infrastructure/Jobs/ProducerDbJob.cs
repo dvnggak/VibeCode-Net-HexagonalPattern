@@ -13,12 +13,9 @@ namespace MsCbm.Infrastructure.Jobs;
 /// <summary>
 /// ProducerDbJob
 /// </summary>
-[DisallowConcurrentExecution]
-public class ProducerDbJob : IJob
+public class ProducerDbJob : BaseJob<ProducerDbJob>
 {
-    private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly IProducerService _producerService;
-    private readonly ILogger<ProducerDbJob> _logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ProducerDbJob"/> class.
@@ -30,10 +27,9 @@ public class ProducerDbJob : IJob
         IServiceScopeFactory serviceScopeFactory,
         IProducerService producerService,
         ILogger<ProducerDbJob> logger)
+        : base(logger, serviceScopeFactory)
     {
-        _serviceScopeFactory = serviceScopeFactory;
         _producerService = producerService;
-        _logger = logger;
     }
 
     /// <summary>
@@ -41,13 +37,13 @@ public class ProducerDbJob : IJob
     /// </summary>
     /// <param name="context"></param>
     /// <returns></returns>
-    public async Task Execute(IJobExecutionContext context)
+    public override async Task Execute(IJobExecutionContext context)
     {
         try
         {
-            _logger.LogDebug("Process produce message from database");
+            Logger.LogDebug("Process produce message from database");
 
-            using var scope = _serviceScopeFactory.CreateScope();
+            using var scope = ServiceScopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
 
             var entity = await db.KafkaMessage
@@ -64,13 +60,13 @@ public class ProducerDbJob : IJob
 
             await db.SaveChangesAsync(context.CancellationToken);
 
-            _logger.LogDebug("Produce message from database success");
+            Logger.LogDebug("Produce message from database success");
         }
         catch (Exception e)
         {
-            _logger.LogError("Error when running worker produce message from database: {message}", e.Message);
+            Logger.LogError("Error when running worker produce message from database: {message}", e.Message);
         }
 
-        _logger.LogDebug("Produce message from database done");
+        Logger.LogDebug("Produce message from database done");
     }
 }

@@ -17,21 +17,16 @@ namespace MsCbm.Infrastructure.Jobs;
 /// <summary>
 /// CacheTeamsJob
 /// </summary>
-[DisallowConcurrentExecution]
-public class CacheTeamsJob : IJob
+public class CacheTeamsJob : BaseJob<CacheTeamsJob>
 {
-    private readonly IServiceScopeFactory _serviceScopeFactory;
-    private readonly ILogger<CacheTeamsJob> _logger;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="CacheTeamsJob"/> class.
     /// </summary>
-    /// <param name="serviceScopeFactory"></param>
     /// <param name="logger"></param>
-    public CacheTeamsJob(IServiceScopeFactory serviceScopeFactory, ILogger<CacheTeamsJob> logger)
+    /// <param name="serviceScopeFactory"></param>
+    public CacheTeamsJob(ILogger<CacheTeamsJob> logger, IServiceScopeFactory serviceScopeFactory)
+        : base(logger, serviceScopeFactory)
     {
-        _serviceScopeFactory = serviceScopeFactory;
-        _logger = logger;
     }
 
     /// <summary>
@@ -39,9 +34,9 @@ public class CacheTeamsJob : IJob
     /// </summary>
     /// <param name="context"></param>
     /// <returns></returns>
-    public Task Execute(IJobExecutionContext context)
+    public override Task Execute(IJobExecutionContext context)
     {
-        using var scope = _serviceScopeFactory.CreateScope();
+        using var scope = ServiceScopeFactory.CreateScope();
         var ch = scope.ServiceProvider.GetRequiredService<IMemoryCache>();
         var appSet = scope.ServiceProvider.GetRequiredService<AppSetting>();
 
@@ -51,7 +46,7 @@ public class CacheTeamsJob : IJob
         if (hours < appSet.Bot.CacheMsTeam.Hours)
             return Task.CompletedTask;
 
-        _logger.LogWarning($"Resetting CacheMSTeams");
+        Logger.LogWarning("Resetting CacheMSTeams");
 
         ctm.Counter = 0;
         ctm.Date = DateTime.UtcNow;

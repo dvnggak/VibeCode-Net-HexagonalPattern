@@ -25,13 +25,10 @@ namespace MsCbm.Infrastructure.Jobs;
 /// <summary>
 /// ConsumerDbJob
 /// </summary>
-[DisallowConcurrentExecution]
-public class ConsumerDbJob : IJob
+public class ConsumerDbJob : BaseJob<ConsumerDbJob>
 {
-    private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly AppSetting _appSetting;
     private readonly IMapper _mapper;
-    private readonly ILogger<ConsumerDbJob> _logger;
     private readonly int _numberOfMessage;
 
     /// <summary>
@@ -46,11 +43,10 @@ public class ConsumerDbJob : IJob
         AppSetting appSetting,
         IMapper mapper,
         ILogger<ConsumerDbJob> logger)
+        : base(logger, serviceScopeFactory)
     {
-        _serviceScopeFactory = serviceScopeFactory;
         _appSetting = appSetting;
         _mapper = mapper;
-        _logger = logger;
 
         _numberOfMessage = _appSetting.Messaging.Configuration.MessageToProcess;
     }
@@ -60,7 +56,7 @@ public class ConsumerDbJob : IJob
     /// </summary>
     /// <param name="context"></param>
     /// <returns></returns>
-    public async Task Execute(IJobExecutionContext context)
+    public override async Task Execute(IJobExecutionContext context)
     {
         var dataMap = context.JobDetail.JobDataMap;
         var topicName = !dataMap.IsEmpty ? dataMap["parameter"] as string : string.Empty;
@@ -71,11 +67,11 @@ public class ConsumerDbJob : IJob
         var topicData = Constants.ConsumerJobList[topicName];
         var topic = _appSetting.GetTopicValue(topicData.Item1, topicName);
 
-        _logger.LogInformation("Process consume message from database with topic '{topic}'", topic);
+        Logger.LogInformation("Process consume message from database with topic '{topic}'", topic);
 
         try
         {
-            using var scope = _serviceScopeFactory.CreateScope();
+            using var scope = ServiceScopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
 
             var tasks = new List<Task>();
@@ -108,10 +104,10 @@ public class ConsumerDbJob : IJob
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Error when processing message from database with topic '{topic}': {message}", topic, e.Message);
+            Logger.LogError(e, "Error when processing message from database with topic '{topic}': {message}", topic, e.Message);
         }
 
-        _logger.LogInformation("Success Consume message from database with topic '{topic}'", topic);
+        Logger.LogInformation("Success Consume message from database with topic '{topic}'", topic);
     }
 
     /// <summary>
@@ -126,11 +122,11 @@ public class ConsumerDbJob : IJob
         var stopWatch = new Stopwatch();
         stopWatch.Start();
 
-        _logger.LogDebug("Process message from database");
+        Logger.LogDebug("Process message from database");
 
-        using var scope = _serviceScopeFactory.CreateScope();
+        using var scope = ServiceScopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
-        using var scopeMediator = _serviceScopeFactory.CreateScope();
+        using var scopeMediator = ServiceScopeFactory.CreateScope();
         var mediator = scopeMediator.ServiceProvider.GetRequiredService<IMediator>();
 
         message.Status = (byte)ProcessStatus.Process;
@@ -159,7 +155,7 @@ public class ConsumerDbJob : IJob
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Error when processing message from database: {message}", e.Message);
+            Logger.LogError(e, "Error when processing message from database: {message}", e.Message);
 
             message.Error = $"{DateTime.UtcNow} | {e.Message}";
             message.InnerMessage = e.InnerException?.Message;
@@ -192,7 +188,10 @@ public class ConsumerDbJob : IJob
                 },
                 cancellationToken);
 
-        _logger.LogInformation("Process message from database success with topic '{topicName}' ({elapsed}ms)", topicName, stopWatch.Elapsed.TotalMilliseconds);
+        Logger.LogInformation(
+            "Process message from database success with topic '{topicName}' ({elapsed}ms)",
+            topicName,
+            stopWatch.Elapsed.TotalMilliseconds);
 
         stopWatch.Stop();
     }
