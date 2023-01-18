@@ -141,7 +141,8 @@ public class QueryModel
                     Logic = logic
                 });
 
-                Logger.LogDebug($"Filter = {filterSplit[0]} {Array.Find(Constants.Operators, filter.Contains) ?? "=="} {subFilters[i]}");
+                Logger.LogDebug(
+                    "Filter = {F1} {Op} {Fs}", filterSplit[0], Array.Find(Constants.Operators, filter.Contains) ?? "==", subFilters[i]);
             }
         }
         else
@@ -154,7 +155,8 @@ public class QueryModel
                 Logic = "AND"
             });
 
-            Logger.LogDebug($"Filter = {filterSplit[0]} {Array.Find(Constants.Operators, filter.Contains) ?? "=="} {filterSplit[1]}");
+            Logger.LogDebug(
+                "Filter = {F1} {Op} {Fs}", filterSplit[0], Array.Find(Constants.Operators, filter.Contains) ?? "==", filterSplit[1]);
         }
     }
 
@@ -179,11 +181,11 @@ public class QueryModel
                 Field = sort[1..],
                 Direction = "DESC"
             }
-                : new Sort
-                {
-                    Field = sort,
-                    Direction = "ASC"
-                });
+            : new Sort
+            {
+                Field = sort,
+                Direction = "ASC"
+            });
         }
 
         return value;
@@ -218,30 +220,26 @@ public class FilterQuery
     /// </summary>
     /// <value>Field name to filter</value>
     /// <example>CreatedBy</example>
-#nullable enable
-    public string? Field { get; set; }
+    public string Field { get; set; }
 
     /// <summary>
     /// Gets or sets operator eq,neq,lt,lte,gt,gte,startswith,endswith,contains,doesnotcontain
     /// </summary>
     /// <value>logical operator</value>
     /// <example>eq</example>
-#nullable enable
-    public string? Operator { get; set; }
+    public string Operator { get; set; }
 
     /// <summary>
     /// Gets or sets value
     /// </summary>
     /// <value>value to search</value>
     /// <example>xx</example>
-#nullable enable
-    public object? Value { get; set; }
+    public object Value { get; set; }
 
     /// <summary>
     /// Gets or sets logic AND OR
     /// </summary>
     /// <value>logical operator</value>
     /// <example>AND</example>
-#nullable enable
-    public string? Logic { get; set; }
+    public string Logic { get; set; }
 }

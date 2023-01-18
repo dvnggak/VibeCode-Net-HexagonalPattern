@@ -44,7 +44,12 @@ public static class Queryable
             queryModel.PageNumber = Constants.DefaultPageNumber;
 
         if (queryModel.PageSize > 0)
-            source = Limit(source, queryModel.PageNumber ?? Constants.DefaultPageNumber, queryModel.PageSize ?? Constants.DefaultPageSize);
+        {
+            source = Limit(
+                source,
+                queryModel.PageNumber ?? Constants.DefaultPageNumber,
+                queryModel.PageSize ?? Constants.DefaultPageSize);
+        }
 
         return source;
     }
@@ -124,14 +129,15 @@ public static class Queryable
             string f;
 
             if (logic.StartsWith("("))
-                f = i == 0 ? $"({Transform(logic[1..], filter[i], i)}" : $"{Transform(logic[1..] + " (", filter[i], i)}";
+                f = i == 0 ?
+                	$"({Transform(logic[1..], filter[i], i)}" :
+                	$"{Transform(logic[1..] + " (", filter[i], i)}";
             else if (logic.EndsWith(")"))
                 f = $"{Transform(logic[..^1], filter[i], i)})";
             else
                 f = Transform(logic, filter[i], i);
 
-            if (f != null)
-                where = $"{where} {f}";
+            @where = $"{@where} {f}";
         }
 
         return where;

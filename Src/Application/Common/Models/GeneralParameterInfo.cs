@@ -14,6 +14,23 @@ namespace MsCbm.Application.Common.Models;
 public class GeneralParameterInfo
 {
     /// <summary>
+    /// Initializes a new instance of the <see cref="GeneralParameterInfo"/> class.
+    /// </summary>
+    public GeneralParameterInfo()
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeneralParameterInfo"/> class.
+    /// GeneralParameterInfo
+    /// </summary>
+    /// <param name="generalParameterValue3"></param>
+    public GeneralParameterInfo(string generalParameterValue3)
+    {
+        GeneralParameterValue3 = generalParameterValue3;
+    }
+
+    /// <summary>
     /// Gets or sets generalParameterId
     /// </summary>
     /// <value></value>

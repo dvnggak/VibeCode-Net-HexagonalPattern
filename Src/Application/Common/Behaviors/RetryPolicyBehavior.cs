@@ -1,5 +1,5 @@
 // ------------------------------------------------------------------------------------
-// RetryPolicyBehavior.cs  2021
+// RetryPolicyBehavior.cs  2022
 // Copyright Ahmad Ilman Fadilah. All rights reserved.
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
@@ -18,7 +18,7 @@ namespace MsCbm.Application.Common.Behaviors;
 
 /// <summary>
 /// Applies a retry policy on the MediatR request.
-/// Apply this attribute to the MediatR <see cref="IRequest"/> class (not on the handler).
+/// Apply this attribute to the MediatR <see cref="IRequest{TResponse}"/> class (not on the handler).
 /// </summary>
 [AttributeUsage(AttributeTargets.Class)]
 public class RetryPolicyAttribute : Attribute
