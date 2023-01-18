@@ -1,5 +1,5 @@
 ﻿// ------------------------------------------------------------------------------------
-// DependencyInjection.cs  2021
+// ConfigureServices.cs  2021
 // Copyright Ahmad Ilman Fadilah. All rights reserved.
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
@@ -79,6 +79,8 @@ public static class ConfigureServices
         {
             options.Scheduling.IgnoreDuplicates = appSetting.BackgroundJob.PersistentStore.IgnoreDuplicates;
             options.Scheduling.OverWriteExistingData = appSetting.BackgroundJob.PersistentStore.OverWriteExistingData;
+            options.Scheduling.ScheduleTriggerRelativeToReplacedTrigger = appSetting.BackgroundJob.PersistentStore
+                .ScheduleTriggerRelativeToReplacedTrigger;
         });
 
         services.AddQuartz(q =>

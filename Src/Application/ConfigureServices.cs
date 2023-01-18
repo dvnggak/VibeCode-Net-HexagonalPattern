@@ -1,4 +1,10 @@
-﻿using System.Reflection;
+﻿// ------------------------------------------------------------------------------------
+// ConfigureServices.cs  2022
+// Copyright Ahmad Ilman Fadilah. All rights reserved.
+// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+
+using System.Reflection;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;

@@ -79,7 +79,7 @@ public class ConsumerService : BaseWorkerService
     /// <returns></returns>
     private async Task ConsumeAsync(string name, string topicName, CancellationToken cancellationToken)
     {
-        var eventHub = _appSetting.Messaging.AzureEventHub.Find(x => x.Name.Equals(name));
+        var eventHub = _appSetting.Messaging.AzureEventHubs.Find(x => x.Name.Equals(name));
         var connection = eventHub?.ConnectionString;
         var storageAccountConnectionString = eventHub?.StorageAccount;
         var blobContainerName = eventHub?.BlobContainerName;

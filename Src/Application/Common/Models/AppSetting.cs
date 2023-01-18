@@ -17,7 +17,7 @@ public record AppSetting
     /// Gets or sets app
     /// </summary>
     /// <returns></returns>
-    public App App { get; set; }
+    public App App { get; set; } = new();
 
     /// <summary>
     /// Gets or sets a value indicating whether isEnableAuth
@@ -47,67 +47,67 @@ public record AppSetting
     /// Gets or sets kestrel
     /// </summary>
     /// <returns></returns>
-    public Kestrel Kestrel { get; set; }
+    public Kestrel Kestrel { get; set; } = new();
 
     /// <summary>
     /// Gets or sets resiliency policy
     /// </summary>
     /// <returns></returns>
-    public ResiliencyPolicy ResiliencyPolicy { get; set; }
+    public ResiliencyPolicy ResiliencyPolicy { get; set; } = new();
 
     /// <summary>
     /// Gets or sets connectionStrings
     /// </summary>
     /// <returns></returns>
-    public ConnectionStrings ConnectionStrings { get; set; }
+    public ConnectionStrings ConnectionStrings { get; set; } = new();
 
     /// <summary>
     /// Gets or sets databaseSettings
     /// </summary>
     /// <returns></returns>
-    public DatabaseSettings DatabaseSettings { get; set; }
+    public DatabaseSettings DatabaseSettings { get; set; } = new();
 
     /// <summary>
     /// Gets or sets messaging
     /// </summary>
     /// <returns></returns>
-    public Messaging Messaging { get; set; }
+    public Messaging Messaging { get; set; } = new();
 
     /// <summary>
-    /// Gets or sets Redis
+    /// Gets or sets redis
     /// </summary>
     /// <returns></returns>
-    public Redis Redis { get; set; }
+    public Redis Redis { get; set; } = new();
 
     /// <summary>
     /// Gets or sets authorizationServer
     /// </summary>
     /// <returns></returns>
-    public AuthorizationServer AuthorizationServer { get; set; }
+    public AuthorizationServer AuthorizationServer { get; set; } = new();
 
     /// <summary>
     /// Gets or sets backgroundJob
     /// </summary>
     /// <returns></returns>
-    public BackgroundJob BackgroundJob { get; set; }
+    public BackgroundJob BackgroundJob { get; set; } = new();
 
     /// <summary>
     /// Gets or sets dataLifetime
     /// </summary>
     /// <returns></returns>
-    public DataLifetime DataLifetime { get; set; }
+    public DataLifetime DataLifetime { get; set; } = new();
 
     /// <summary>
     /// Gets or sets bot
     /// </summary>
     /// <returns></returns>
-    public Bot Bot { get; set; }
+    public Bot Bot { get; set; } = new();
 
     /// <summary>
     /// Gets or sets serverApi
     /// </summary>
     /// <returns></returns>
-    public ServerApi ServerApi { get; set; }
+    public ServerApi ServerApi { get; set; } = new();
 }
 
 /// <summary>
@@ -136,13 +136,14 @@ public record App
     /// <summary>
     /// Gets or sets urlWeb
     /// </summary>
+    /// <value></value>
     public string UrlWeb { get; set; } = "https://app-dev.unitedtractors.com/portalsvc/cbm";
 
     /// <summary>
     /// Gets or sets appContact
     /// </summary>
     /// <value></value>
-    public AppContact AppContact { get; set; }
+    public AppContact AppContact { get; set; } = new();
 
     /// <summary>
     /// Gets or sets namespace
@@ -190,13 +191,13 @@ public record Kestrel
     /// Gets or sets minRequestBodyDataRate
     /// </summary>
     /// <value></value>
-    public MinRequestBodyDataRate MinRequestBodyDataRate { get; set; }
+    public MinRequestBodyDataRate MinRequestBodyDataRate { get; set; } = new();
 
     /// <summary>
     /// Gets or sets minResponseDataRate
     /// </summary>
     /// <value></value>
-    public MinResponseDataRate MinResponseDataRate { get; set; }
+    public MinResponseDataRate MinResponseDataRate { get; set; } = new();
 }
 
 /// <summary>
@@ -244,25 +245,25 @@ public record ResiliencyPolicy
     /// Gets or sets Bulkhead
     /// </summary>
     /// <value></value>
-    public Bulkhead Bulkhead { get; set; }
+    public Bulkhead Bulkhead { get; set; } = new();
 
     /// <summary>
     /// Gets or sets CircuitBreaker
     /// </summary>
     /// <value></value>
-    public CircuitBreaker CircuitBreaker { get; set; }
+    public CircuitBreaker CircuitBreaker { get; set; } = new();
 
     /// <summary>
     /// Gets or sets RateLimit
     /// </summary>
     /// <value></value>
-    public RateLimit RateLimit { get; set; }
+    public RateLimit RateLimit { get; set; } = new();
 
     /// <summary>
     /// Gets or sets Timeout
     /// </summary>
     /// <value></value>
-    public Timeout Timeout { get; set; }
+    public Timeout Timeout { get; set; } = new();
 }
 
 /// <summary>
@@ -400,7 +401,7 @@ public record DatabaseSettings
     /// Gets or sets a value indicating whether gets or sets enableAuditChangelog
     /// </summary>
     /// <value></value>
-    public bool EnableAuditChangelog { get; set; }
+    public bool EnableAuditChangelog { get; set; } = true;
 
     /// <summary>
     /// Gets or sets a audit state
@@ -432,20 +433,20 @@ public record DatabaseSettings
 public record Messaging
 {
     /// <summary>
-    /// Gets or sets azure
+    /// Gets or sets azureEventHubs
     /// </summary>
     /// <value></value>
-    public List<AzureEventHub> AzureEventHub { get; set; }
+    public List<AzureEventHub> AzureEventHubs { get; set; } = new();
 
     /// <summary>
     /// Gets or sets configuration
     /// </summary>
     /// <value></value>
-    public Configuration Configuration { get; set; }
+    public Configuration Configuration { get; set; } = new();
 }
 
 /// <summary>
-/// Azure
+/// AzureEventHub
 /// </summary>
 public record AzureEventHub
 {
@@ -453,52 +454,55 @@ public record AzureEventHub
     /// Gets or sets name
     /// </summary>
     /// <value></value>
-    public string Name { get; set; } = "";
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets connectionString
     /// </summary>
     /// <value></value>
-    public string ConnectionString { get; set; } = "";
+    public string ConnectionString { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets storageAccount
     /// </summary>
     /// <value></value>
-    public string StorageAccount { get; set; } = "";
+    public string StorageAccount { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets blobContainerName
     /// </summary>
     /// <value></value>
-    public string BlobContainerName { get; set; } = "";
+    public string BlobContainerName { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets topics
     /// </summary>
     /// <value></value>
-    public List<Topics> Topics { get; set; }
+    public List<EventHubEntity> Topics { get; set; } = new();
 }
 
 /// <summary>
-/// Topics
+/// EventHubEntity
 /// </summary>
-public record Topics
+public record EventHubEntity
 {
     /// <summary>
     /// Gets or sets name
     /// </summary>
-    public string Name { get; set; }
+    /// <value></value>
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets groupName
     /// </summary>
-    public string GroupName { get; set; }
+    /// <value></value>
+    public string GroupName { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets value
     /// </summary>
-    public string Value { get; set; }
+    /// <value></value>
+    public string Value { get; set; } = string.Empty;
 }
 
 /// <summary>
@@ -509,41 +513,49 @@ public record Configuration
     /// <summary>
     /// Gets or sets maximum retries
     /// </summary>
+    /// <value></value>
     public int MaximumRetries { get; set; } = 4;
 
     /// <summary>
     /// Gets or sets delay in milliseconds
     /// </summary>
+    /// <value></value>
     public int Delay { get; set; } = 1000;
 
     /// <summary>
     /// Gets or sets delay in seconds
     /// </summary>
+    /// <value></value>
     public int MaximumDelay { get; set; } = 30;
 
     /// <summary>
     /// Gets or sets try timeout in seconds
     /// </summary>
+    /// <value></value>
     public int TryTimeout { get; set; } = 60;
 
     /// <summary>
     /// Gets or sets a value indicating whether saveToDb For Debug Message
     /// </summary>
-    public bool SaveToDb { get; set; }
+    /// <value></value>
+    public bool SaveToDb { get; set; } = true;
 
     /// <summary>
     /// Gets or sets max data
     /// </summary>
+    /// <value></value>
     public int MaxData { get; set; } = Constants.MaxData;
 
     /// <summary>
     /// Gets or sets message To Process
     /// </summary>
+    /// <value></value>
     public int MessageToProcess { get; set; } = 25;
 
     /// <summary>
     /// Gets or sets process delay
     /// </summary>
+    /// <value></value>
     public int ProcessDelay { get; set; } = 30;
 }
 
@@ -556,42 +568,48 @@ public record Redis
     /// Gets or sets server
     /// </summary>
     /// <value></value>
-    public string Server { get; set; } = "";
+    public string Server { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets instanceName
     /// </summary>
     /// <value></value>
-    public string InstanceName { get; set; } = "redis";
+    public string InstanceName { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets databaseNumber
     /// </summary>
+    /// <value></value>
     public int DatabaseNumber { get; set; }
 
     /// <summary>
     /// Gets or sets databaseNumber
     /// </summary>
-    public int? ConnectRetry { get; set; }
+    /// <value></value>
+    public int? ConnectRetry { get; set; } = 4;
 
     /// <summary>
     /// Gets or sets databaseNumber
     /// </summary>
-    public int? ConnectTimeout { get; set; }
+    /// <value></value>
+    public int? ConnectTimeout { get; set; } = 60;
 
     /// <summary>
     /// Gets or sets databaseNumber
     /// </summary>
-    public int? OperationTimeout { get; set; }
+    /// <value></value>
+    public int? OperationTimeout { get; set; } = 60;
 
     /// <summary>
     /// Gets or sets delta back off in milliseconds
     /// </summary>
+    /// <value></value>
     public int DeltaBackOff { get; set; } = 1000;
 
     /// <summary>
     /// Gets or sets max delta back off in milliseconds
     /// </summary>
+    /// <value></value>
     public int MaxDeltaBackOff { get; set; } = 30000;
 
     /// <summary>
@@ -616,7 +634,7 @@ public record Redis
     /// Gets or sets policy
     /// </summary>
     /// <value></value>
-    public List<Policy> Policy { get; set; }
+    public List<Policy> Policy { get; set; } = new();
 }
 
 /// <summary>
@@ -628,13 +646,13 @@ public record Policy
     /// Gets or sets name
     /// </summary>
     /// <value></value>
-    public string Name { get; set; } = "";
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets a value indicating whether isCheck
     /// </summary>
     /// <value></value>
-    public bool IsCheck { get; set; }
+    public bool IsCheck { get; set; } = true;
 
     /// <summary>
     /// Gets or sets a value indicating whether isCache
@@ -652,13 +670,13 @@ public record Role
     /// Gets or sets name
     /// </summary>
     /// <value></value>
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets name
     /// </summary>
     /// <value></value>
-    public List<string> Group { get; set; }
+    public List<string> Group { get; set; } = new();
 }
 
 /// <summary>
@@ -667,7 +685,7 @@ public record Role
 public record AuthorizationServer
 {
     /// <summary>
-    /// Gets or sets aPIConnect
+    /// Gets or sets gateway
     /// </summary>
     /// <value></value>
     public string Gateway { get; set; } = "https://apigateway-dev.unitedtractors.com/ucp/user-management";
@@ -687,13 +705,14 @@ public record AuthorizationServer
     /// <summary>
     /// Gets or sets header
     /// </summary>
+    /// <value></value>
     public string Header { get; set; } = "Ocp-Apim-Subscription-Key";
 
     /// <summary>
     /// Gets or sets secret
     /// </summary>
     /// <value></value>
-    public string Secret { get; set; } = "";
+    public string Secret { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets service
@@ -705,13 +724,13 @@ public record AuthorizationServer
     /// Gets or sets policy
     /// </summary>
     /// <value></value>
-    public List<Policy> Policy { get; set; }
+    public List<Policy> Policy { get; set; } = new();
 
     /// <summary>
-    /// Gets or sets policy
+    /// Gets or sets role
     /// </summary>
     /// <value></value>
-    public List<Role> Role { get; set; }
+    public List<Role> Role { get; set; } = new();
 }
 
 /// <summary>
@@ -722,32 +741,37 @@ public record BackgroundJob
     /// <summary>
     /// Gets or sets a value indicating whether isEnable
     /// </summary>
+    /// <value></value>
     public bool IsEnable { get; set; } = true;
 
     /// <summary>
     /// Gets or sets HostName
     /// </summary>
+    /// <value></value>
     public string HostName { get; set; } = "local";
 
     /// <summary>
     /// Gets or sets DefaultMaxRunTime
     /// </summary>
+    /// <value></value>
     public int DefaultMaxRunTime { get; set; } = 10;
 
     /// <summary>
     /// Gets or sets a value indicating whether usePersistentStore
     /// </summary>
+    /// <value></value>
     public bool UsePersistentStore { get; set; }
 
     /// <summary>
     /// Gets or sets persistentStore
     /// </summary>
-    public PersistentStore PersistentStore { get; set; }
+    /// <returns></returns>
+    public PersistentStore PersistentStore { get; set; } = new();
 
     /// <summary>
     /// Gets or sets jobs
     /// </summary>
-    public List<Job> Jobs { get; set; }
+    public List<Job> Jobs { get; set; } = new();
 }
 
 /// <summary>
@@ -758,51 +782,67 @@ public record PersistentStore
     /// <summary>
     /// Gets or sets connectionString
     /// </summary>
-    public string ConnectionString { get; set; } = "";
+    /// <value></value>
+    public string ConnectionString { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets a value indicating whether UseCluster
+    /// Gets or sets a value indicating whether useCluster
     /// </summary>
+    /// <value></value>
     public bool UseCluster { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether ignoreDuplicates
     /// </summary>
+    /// <value></value>
     public bool IgnoreDuplicates { get; set; } = true;
 
     /// <summary>
     /// Gets or sets a value indicating whether overWriteExistingData
     /// </summary>
+    /// <value></value>
     public bool OverWriteExistingData { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether ScheduleTriggerRelativeToReplacedTrigger
+    /// </summary>
+    /// <value></value>
+    public bool ScheduleTriggerRelativeToReplacedTrigger { get; set; } = true;
 
     /// <summary>
     /// Gets or sets maxConcurrency
     /// </summary>
+    /// <value></value>
     public int MaxConcurrency { get; set; } = 10;
 
     /// <summary>
     /// Gets or sets retryInterval
     /// </summary>
+    /// <value></value>
     public int RetryInterval { get; set; } = 15;
 
     /// <summary>
     /// Gets or sets checkInInterval
     /// </summary>
+    /// <value></value>
     public int CheckInInterval { get; set; } = 15000;
 
     /// <summary>
     /// Gets or sets checkInMisfireThreshold
     /// </summary>
+    /// <value></value>
     public int CheckInMisfireThreshold { get; set; } = 15000;
 
     /// <summary>
     /// Gets or sets misfireThreshold
     /// </summary>
+    /// <value></value>
     public int MisfireThreshold { get; set; } = 15000;
 
     /// <summary>
     /// Gets or sets tablePrefix
     /// </summary>
+    /// <value></value>
     public string TablePrefix { get; set; } = "QRTZ_";
 }
 
@@ -814,37 +854,43 @@ public record Job
     /// <summary>
     /// Gets or sets name
     /// </summary>
-    public string Name { get; set; } = "";
-
-    /// <summary>
-    /// Gets or sets a value indicating whether isParallel
-    /// </summary>
-    public bool IsParallel { get; set; }
+    /// <value></value>
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets a value indicating whether isEnable
     /// </summary>
+    /// <value></value>
     public bool IsEnable { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether isParallel
+    /// </summary>
+    /// <value></value>
+    public bool IsParallel { get; set; }
 
     /// <summary>
     /// Gets or sets schedule
     /// </summary>
-    public string Schedule { get; set; } = "";
+    /// <value></value>
+    public string Schedule { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets a value indicating whether ignoreMisfire
     /// </summary>
+    /// <value></value>
     public bool IgnoreMisfire { get; set; }
 
     /// <summary>
     /// Gets or sets description
     /// </summary>
-    public string Description { get; set; } = "";
+    /// <value></value>
+    public string Description { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets parameters
     /// </summary>
-    public List<object> Parameters { get; set; }
+    public List<object> Parameters { get; set; } = new();
 }
 
 /// <summary>
@@ -891,19 +937,20 @@ public record Bot
     /// <summary>
     /// Gets or sets header
     /// </summary>
+    /// <value></value>
     public string Header { get; set; } = "Ocp-Apim-Subscription-Key";
 
     /// <summary>
     /// Gets or sets secret
     /// </summary>
     /// <value></value>
-    public string Secret { get; set; } = "";
+    public string Secret { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets cacheMSTeam
+    /// Gets or sets cacheMsTeam
     /// </summary>
-    /// <value></value>
-    public CacheMsTeam CacheMsTeam { get; set; }
+    /// <returns></returns>
+    public CacheMsTeam CacheMsTeam { get; set; } = new();
 }
 
 /// <summary>

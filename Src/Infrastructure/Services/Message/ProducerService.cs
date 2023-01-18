@@ -92,7 +92,7 @@ public class ProducerService : IProducerService
 
         try
         {
-            var connectionString = _appSetting.Messaging.AzureEventHub
+            var connectionString = _appSetting.Messaging.AzureEventHubs
                 .FirstOrDefault(x => x.Topics.Any(y => y.Value.NullSafeToLower() == topic.NullSafeToLower()))?
                 .ConnectionString;
 
