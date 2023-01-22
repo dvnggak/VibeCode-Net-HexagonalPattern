@@ -23,7 +23,7 @@ using MsCbm.Domain.Entities;
 using MsCbm.Domain.Enums;
 using Timeout = System.Threading.Timeout;
 
-namespace MsCbm.Infrastructure.Services.Message;
+namespace MsCbm.Infrastructure.Services.Messages;
 
 /// <summary>
 /// ConsumerService

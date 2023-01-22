@@ -16,7 +16,7 @@ using MsCbm.Application.Common.Models;
 using MsCbm.Infrastructure.Persistence;
 using MsCbm.Infrastructure.Services;
 using MsCbm.Infrastructure.Services.Cache;
-using MsCbm.Infrastructure.Services.Message;
+using MsCbm.Infrastructure.Services.Messages;
 using Quartz;
 
 namespace MsCbm.Infrastructure;

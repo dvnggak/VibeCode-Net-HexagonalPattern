@@ -16,10 +16,9 @@ namespace MsCbm.Infrastructure.Services;
 /// </summary>
 public abstract class BaseWorkerService : IHostedService, IDisposable
 {
-    private readonly CancellationTokenSource _stoppingCts = new();
-
-    private bool _disposedValue;
     private Task _executingTask;
+    private readonly CancellationTokenSource _stoppingCts = new();
+    private bool _disposedValue;
 
     /// <summary>
     /// ExecuteAsync
@@ -37,10 +36,7 @@ public abstract class BaseWorkerService : IHostedService, IDisposable
     {
         _executingTask = ExecuteAsync(_stoppingCts.Token);
 
-        if (_executingTask.IsCompleted)
-            return _executingTask;
-
-        return Task.CompletedTask;
+        return _executingTask.IsCompleted ? _executingTask : Task.CompletedTask;
     }
 
     /// <summary>
@@ -50,11 +46,6 @@ public abstract class BaseWorkerService : IHostedService, IDisposable
     /// <returns></returns>
     public virtual async Task StopAsync(CancellationToken cancellationToken)
     {
-        if (_executingTask == null)
-        {
-            return;
-        }
-
         try
         {
             _stoppingCts.Cancel();
@@ -66,45 +57,18 @@ public abstract class BaseWorkerService : IHostedService, IDisposable
     }
 
     /// <summary>
-    /// RepeatActionEvery
-    /// </summary>
-    /// <param name="action"></param>
-    /// <param name="interval"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    protected static async Task RepeatActionEvery(Action action, TimeSpan interval, CancellationToken cancellationToken)
-    {
-        while (true)
-        {
-            action();
-            Task task = Task.Delay(interval, cancellationToken);
-
-            try
-            {
-                await task;
-            }
-            catch (TaskCanceledException)
-            {
-                return;
-            }
-        }
-    }
-
-    /// <summary>
     /// Dispose
     /// </summary>
     /// <param name="disposing"></param>
     protected virtual void Dispose(bool disposing)
     {
-        if (!_disposedValue)
-        {
-            if (disposing)
-            {
-                _stoppingCts.Cancel();
-            }
+        if (_disposedValue)
+            return;
 
-            _disposedValue = true;
-        }
+        if (disposing)
+            _stoppingCts.Cancel();
+
+        _disposedValue = true;
     }
 
     /// <summary>

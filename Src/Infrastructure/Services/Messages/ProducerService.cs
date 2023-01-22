@@ -22,7 +22,7 @@ using MsCbm.Domain.Entities;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
-namespace MsCbm.Infrastructure.Services.Message;
+namespace MsCbm.Infrastructure.Services.Messages;
 
 /// <summary>
 /// ProducerService
