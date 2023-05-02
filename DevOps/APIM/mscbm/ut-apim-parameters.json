@@ -8,6 +8,9 @@
     "BackEndUrl": {
       "value": ""
     },
+    "PmmUrl": {
+      "value": ""
+    },
     "LinkedTemplatesBaseUrl": {
       "value": ""
     },
@@ -15,6 +18,12 @@
       "value": ""
     },
     "PolicyXMLBaseUrl": {
+      "value": ""
+    },
+    "RateLimitCalls": {
+      "value": ""
+    },
+    "RateLimitNewPeriod": {
       "value": ""
     }
   }

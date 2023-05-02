@@ -4,18 +4,6 @@
   "parameters": {
     "ApimServiceName": {
       "type": "string"
-    },
-    "BackEndUrl": {
-      "type": "string"
-    },
-    "LinkedTemplatesBaseUrl": {
-      "type": "string"
-    },
-    "LinkedTemplatesUrlQueryString": {
-      "type": "string"
-    },
-    "PolicyXMLBaseUrl": {
-      "type": "string"
     }
   },
   "resources": [

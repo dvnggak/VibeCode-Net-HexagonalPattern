@@ -8,13 +8,7 @@
     "BackEndUrl": {
       "type": "string"
     },
-    "LinkedTemplatesBaseUrl": {
-      "type": "string"
-    },
-    "LinkedTemplatesUrlQueryString": {
-      "type": "string"
-    },
-    "PolicyXMLBaseUrl": {
+    "PmmUrl": {
       "type": "string"
     }
   },
@@ -24,13 +18,29 @@
         "title": "CBM-MSCBM",
         "description": "CBM-MSCBM",
         "tls": {
-          "validateCertificateChain": false,
-          "validateCertificateName": false
+          "validateCertificateChain": true,
+          "validateCertificateName": true
         },
         "url": "[parameters('BackEndUrl')]",
         "protocol": "http"
       },
       "name": "[concat(parameters('ApimServiceName'), '/CBM-MSCBM')]",
+      "type": "Microsoft.ApiManagement/service/backends",
+      "apiVersion": "2021-01-01-preview",
+      "dependsOn": []
+    },
+    {
+      "properties": {
+        "title": "CBM-PMM",
+        "description": "CBM-PMM",
+        "tls": {
+          "validateCertificateChain": true,
+          "validateCertificateName": true
+        },
+        "url": "[parameters('PmmUrl')]",
+        "protocol": "http"
+      },
+      "name": "[concat(parameters('ApimServiceName'), '/CBM-PMM')]",
       "type": "Microsoft.ApiManagement/service/backends",
       "apiVersion": "2021-01-01-preview",
       "dependsOn": []

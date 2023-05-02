@@ -4,23 +4,17 @@
   "parameters": {
     "ApimServiceName": {
       "type": "string"
-    },
-    "BackEndUrl": {
-      "type": "string"
-    },
-    "LinkedTemplatesBaseUrl": {
-      "type": "string"
-    },
-    "LinkedTemplatesUrlQueryString": {
-      "type": "string"
-    },
-    "PolicyXMLBaseUrl": {
-      "type": "string"
     }
   },
   "resources": [
     {
       "name": "[concat(parameters('ApimServiceName'), '/CBM/bot-msteam-dad')]",
+      "type": "Microsoft.ApiManagement/service/products/apis",
+      "apiVersion": "2021-01-01-preview",
+      "dependsOn": []
+    },
+    {
+      "name": "[concat(parameters('ApimServiceName'), '/CBM/cbm-pmm')]",
       "type": "Microsoft.ApiManagement/service/products/apis",
       "apiVersion": "2021-01-01-preview",
       "dependsOn": []

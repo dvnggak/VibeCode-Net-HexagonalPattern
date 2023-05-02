@@ -8,6 +8,9 @@
     "BackEndUrl": {
       "type": "string"
     },
+    "PmmUrl": {
+      "type": "string"
+    },
     "LinkedTemplatesBaseUrl": {
       "type": "string"
     },
@@ -16,9 +19,41 @@
     },
     "PolicyXMLBaseUrl": {
       "type": "string"
+    },
+    "RateLimitCalls": {
+      "type": "string"
+    },
+    "RateLimitNewPeriod": {
+      "type": "string"
     }
   },
   "resources": [
+    {
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/mscbm-namedValues.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "ApimServiceName": {
+            "value": "[parameters('ApimServiceName')]"
+          },
+          "RateLimitCalls": {
+            "value": "[parameters('RateLimitCalls')]"
+          },
+          "RateLimitNewPeriod": {
+            "value": "[parameters('RateLimitNewPeriod')]"
+          }
+        }
+      },
+      "name": "mscbm-namedValues.template",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2018-05-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'backendsTemplate')]"
+      ]
+    },
     {
       "properties": {
         "mode": "Incremental",
@@ -29,18 +64,6 @@
         "parameters": {
           "ApimServiceName": {
             "value": "[parameters('ApimServiceName')]"
-          },
-          "BackEndUrl": {
-            "value": "[parameters('BackEndUrl')]"
-          },
-          "LinkedTemplatesBaseUrl": {
-            "value": "[parameters('LinkedTemplatesBaseUrl')]"
-          },
-          "LinkedTemplatesUrlQueryString": {
-            "value": "[parameters('LinkedTemplatesUrlQueryString')]"
-          },
-          "PolicyXMLBaseUrl": {
-            "value": "[parameters('PolicyXMLBaseUrl')]"
           }
         }
       },
@@ -59,18 +82,6 @@
         "parameters": {
           "ApimServiceName": {
             "value": "[parameters('ApimServiceName')]"
-          },
-          "BackEndUrl": {
-            "value": "[parameters('BackEndUrl')]"
-          },
-          "LinkedTemplatesBaseUrl": {
-            "value": "[parameters('LinkedTemplatesBaseUrl')]"
-          },
-          "LinkedTemplatesUrlQueryString": {
-            "value": "[parameters('LinkedTemplatesUrlQueryString')]"
-          },
-          "PolicyXMLBaseUrl": {
-            "value": "[parameters('PolicyXMLBaseUrl')]"
           }
         }
       },
@@ -96,14 +107,8 @@
           "BackEndUrl": {
             "value": "[parameters('BackEndUrl')]"
           },
-          "LinkedTemplatesBaseUrl": {
-            "value": "[parameters('LinkedTemplatesBaseUrl')]"
-          },
-          "LinkedTemplatesUrlQueryString": {
-            "value": "[parameters('LinkedTemplatesUrlQueryString')]"
-          },
-          "PolicyXMLBaseUrl": {
-            "value": "[parameters('PolicyXMLBaseUrl')]"
+          "PmmUrl": {
+            "value": "[parameters('PmmUrl')]"
           }
         }
       },
@@ -126,9 +131,6 @@
           "BackEndUrl": {
             "value": "[parameters('BackEndUrl')]"
           },
-          "LinkedTemplatesBaseUrl": {
-            "value": "[parameters('LinkedTemplatesBaseUrl')]"
-          },
           "LinkedTemplatesUrlQueryString": {
             "value": "[parameters('LinkedTemplatesUrlQueryString')]"
           },
@@ -138,6 +140,33 @@
         }
       },
       "name": "mscbm-APITemplate",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2018-05-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'productsTemplate')]",
+        "[resourceId('Microsoft.Resources/deployments', 'backendsTemplate')]"
+      ]
+    },
+    {
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/cbm-pmm.api.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "ApimServiceName": {
+            "value": "[parameters('ApimServiceName')]"
+          },
+          "LinkedTemplatesUrlQueryString": {
+            "value": "[parameters('LinkedTemplatesUrlQueryString')]"
+          },
+          "PolicyXMLBaseUrl": {
+            "value": "[parameters('PolicyXMLBaseUrl')]"
+          }
+        }
+      },
+      "name": "cbm-pmm-APITemplate",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2018-05-01",
       "dependsOn": [

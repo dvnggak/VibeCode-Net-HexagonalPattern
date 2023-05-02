@@ -25,6 +25,13 @@
         <header>*</header>
       </allowed-headers>
     </cors>
+		<choose>
+      <when condition="@(context.Request.OriginalUrl.Host == "apigateway.unitedtractors.com")">
+        <set-variable name="cbm-mscbm-calls" value="{{cbm-mscbm-calls}}" />
+        <set-variable name="cbm-mscbm-new-period" value="{{cbm-mscbm-new-period}}" />
+        <rate-limit-by-key calls="@(int.Parse(context.Variables.GetValueOrDefault<string>("cbm-mscbm-calls")))" renewal-period="@(int.Parse(context.Variables.GetValueOrDefault<string>("cbm-mscbm-new-period")))" counter-key="@(context.Request.IpAddress)" />
+      </when>
+    </choose>
   </inbound>
   <backend>
     <base />

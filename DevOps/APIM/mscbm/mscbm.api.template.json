@@ -8,9 +8,6 @@
     "BackEndUrl": {
       "type": "string"
     },
-    "LinkedTemplatesBaseUrl": {
-      "type": "string"
-    },
     "LinkedTemplatesUrlQueryString": {
       "type": "string"
     },
