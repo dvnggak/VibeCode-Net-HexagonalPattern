@@ -3,6 +3,7 @@ using System.Buffers;
 using System.Linq;
 using System.Net;
 using System.Text;
+using FluentValidation;
 using FluentValidation.AspNetCore;
 using JsonApiSerializer;
 using Microsoft.AspNetCore.Builder;
@@ -144,12 +145,11 @@ public class Startup
                 {
                     NamingStrategy = new CamelCaseNamingStrategy()
                 };
-            })
-            .AddFluentValidation(fv =>
-            {
-                fv.AutomaticValidationEnabled = false;
-                fv.RegisterValidatorsFromAssemblyContaining<IApplicationDbContext>();
             });
+
+        services.AddFluentValidationClientsideAdapters()
+            .AddValidatorsFromAssemblyContaining<IApplicationDbContext>()
+            .AddFluentValidationClientsideAdapters();
 
         services.AddCors();
 

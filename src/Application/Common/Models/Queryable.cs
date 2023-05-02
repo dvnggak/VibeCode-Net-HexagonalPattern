@@ -129,13 +129,19 @@ public static class Queryable
             string f;
 
             if (logic.StartsWith("("))
+            {
                 f = i == 0 ?
-                	$"({Transform(logic[1..], filter[i], i)}" :
-                	$"{Transform(logic[1..] + " (", filter[i], i)}";
+                    $"({Transform(logic[1..], filter[i], i)}" :
+                    $"{Transform(logic[1..] + " (", filter[i], i)}";
+            }
             else if (logic.EndsWith(")"))
+            {
                 f = $"{Transform(logic[..^1], filter[i], i)})";
+            }
             else
+            {
                 f = Transform(logic, filter[i], i);
+            }
 
             @where = $"{@where} {f}";
         }
