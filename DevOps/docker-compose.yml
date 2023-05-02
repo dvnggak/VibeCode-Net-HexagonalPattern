@@ -2,14 +2,25 @@ version: '3.4'
 
 services:
   mscbm:
-    image: mscbm:2.0.0
+    image: mscbm:#{Build.BuildNumber}#
     ports:
       - "8080:8080"
     environment:
       ASPNETCORE_URLS: "http://*:8080"
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: ./DevOps/Dockerfile
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "1"
+          memory: "1G"
+        reservations:
+          cpus: "0.5"
+          memory: "2G"
+      restart_policy:
+        condition: "no"
     healthcheck:
       test: curl --fail http://localhost:8080/health || exit 1
       interval: 3s
