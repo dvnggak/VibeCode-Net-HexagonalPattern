@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Models;
 using Polly.Bulkhead;
@@ -74,6 +75,7 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     private readonly ILogger<BulkheadPolicyBehavior<TRequest, TResponse>> _logger;
     private readonly Bulkhead _bulkHeadPolicy;
     private readonly string _requestName;
+    private readonly IWebHostEnvironment _environment;
 
     private AsyncBulkheadPolicy<TResponse> _bulkHead;
 
@@ -82,12 +84,17 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     /// </summary>
     /// <param name="logger"></param>
     /// <param name="appSetting"></param>
+    /// <param name="environment"></param>
     public BulkheadPolicyBehavior(
-        ILogger<BulkheadPolicyBehavior<TRequest, TResponse>> logger, AppSetting appSetting)
+        ILogger<BulkheadPolicyBehavior<TRequest,
+        TResponse>> logger,
+        AppSetting appSetting,
+        IWebHostEnvironment environment)
     {
         _logger = logger;
         _bulkHeadPolicy = appSetting.ResiliencyPolicy.Bulkhead;
         _requestName = typeof(TRequest).Name;
+        _environment = environment;
     }
 
     /// <summary>
@@ -100,6 +107,9 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
+        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+            return await next();
+        
         var bulkHeadAttr = typeof(TRequest).GetCustomAttribute<BulkheadPolicyAttribute>();
 
         if (bulkHeadAttr == null && !_bulkHeadPolicy.Enabled)

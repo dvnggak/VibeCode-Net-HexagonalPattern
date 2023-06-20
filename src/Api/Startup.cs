@@ -109,7 +109,7 @@ public class Startup
         services.AddScoped<ApiAuthorizeFilterAttribute>();
         services.AddScoped<ApiDevelopmentFilterAttribute>();
 
-        if (Environment.EnvironmentName == Constants.EnvirontmentNameTest)
+        if (Environment.EnvironmentName == Constants.EnvironmentNameTest)
             services.AddLocalPermissions(AppSetting);
         else
             services.AddPermissions(AppSetting);

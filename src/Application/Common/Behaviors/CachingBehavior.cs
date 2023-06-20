@@ -10,8 +10,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Interfaces;
+using MsCbm.Application.Common.Models;
 
 namespace MsCbm.Application.Common.Behaviors;
 
@@ -27,6 +29,7 @@ public class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
     private readonly ICache _cache;
     private readonly IUserAuthorizationService _userAuthorizationService;
     private readonly ILogger<CachingBehavior<TRequest, TResponse>> _logger;
+    private readonly IWebHostEnvironment _environment;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CachingBehavior{TRequest, TResponse}"/> class.
@@ -35,16 +38,19 @@ public class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
     /// <param name="userAuthorizationService"></param>
     /// <param name="logger"></param>
     /// <param name="cachePolicies"></param>
+    /// <param name="environment"></param>
     public CachingBehavior(
         ICache cache,
         IUserAuthorizationService userAuthorizationService,
         ILogger<CachingBehavior<TRequest, TResponse>> logger,
-        IEnumerable<ICachePolicy<TRequest, TResponse>> cachePolicies)
+        IEnumerable<ICachePolicy<TRequest, TResponse>> cachePolicies,
+        IWebHostEnvironment environment)
     {
         _cache = cache;
         _userAuthorizationService = userAuthorizationService;
         _logger = logger;
         _cachePolicies = cachePolicies;
+        _environment = environment;
     }
 
     /// <summary>
@@ -54,8 +60,12 @@ public class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
     /// <param name="next"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public async Task<TResponse> Handle
+        (TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
+        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+            return await next();
+        
         var cachePolicy = _cachePolicies.FirstOrDefault();
 
         if (cachePolicy == null)

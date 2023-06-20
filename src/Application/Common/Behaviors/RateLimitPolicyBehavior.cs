@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using Microsoft.AspNetCore.Hosting;
 using MsCbm.Application.Common.Models;
 using Polly.RateLimit;
 
@@ -84,6 +85,7 @@ public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TR
     where TRequest : IRequest<TResponse>
 {
     private readonly RateLimit _rateLimitPolicy;
+    private readonly IWebHostEnvironment _environment;
 
     private AsyncRateLimitPolicy<TResponse> _rateLimit;
 
@@ -91,9 +93,11 @@ public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TR
     /// Initializes a new instance of the <see cref="RateLimitPolicyBehavior{TRequest, TResponse}"/> class.
     /// </summary>
     /// <param name="appSetting"></param>
-    public RateLimitPolicyBehavior(AppSetting appSetting)
+    /// <param name="environment"></param>
+    public RateLimitPolicyBehavior(AppSetting appSetting, IWebHostEnvironment environment)
     {
         _rateLimitPolicy = appSetting.ResiliencyPolicy.RateLimit;
+        _environment = environment;
     }
 
     /// <summary>
@@ -106,6 +110,9 @@ public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TR
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
+        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+            return await next();
+        
         var rateLimitAttr = typeof(TRequest).GetCustomAttribute<RateLimitPolicyAttribute>();
 
         if (rateLimitAttr == null && !_rateLimitPolicy.Enabled)

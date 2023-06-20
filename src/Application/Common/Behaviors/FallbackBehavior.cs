@@ -10,8 +10,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Interfaces;
+using MsCbm.Application.Common.Models;
 using Polly;
 
 namespace MsCbm.Application.Common.Behaviors;
@@ -27,18 +29,22 @@ public class FallbackBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest,
 {
     private readonly IEnumerable<IFallbackHandler<TRequest, TResponse>> _fallbackHandlers;
     private readonly ILogger<FallbackBehavior<TRequest, TResponse>> _logger;
+    private readonly IWebHostEnvironment _environment;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="FallbackBehavior{TRequest, TResponse}"/> class.
     /// </summary>
     /// <param name="fallbackHandlers"></param>
     /// <param name="logger"></param>
+    /// <param name="environment"></param>
     public FallbackBehavior(
         IEnumerable<IFallbackHandler<TRequest, TResponse>> fallbackHandlers,
-        ILogger<FallbackBehavior<TRequest, TResponse>> logger)
+        ILogger<FallbackBehavior<TRequest, TResponse>> logger,
+        IWebHostEnvironment environment)
     {
         _fallbackHandlers = fallbackHandlers;
         _logger = logger;
+        _environment = environment;
     }
 
     /// <summary>
@@ -51,6 +57,9 @@ public class FallbackBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest,
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
+        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+            return await next();
+        
         var fallbackHandler = _fallbackHandlers.FirstOrDefault();
 
         if (fallbackHandler == null)

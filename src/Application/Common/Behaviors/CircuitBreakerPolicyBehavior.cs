@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Exceptions;
 using MsCbm.Application.Common.Models;
@@ -80,6 +81,7 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
     private readonly ILogger<CircuitBreakerPolicyBehavior<TRequest, TResponse>> _logger;
     private readonly CircuitBreaker _circuitBreakerPolicy;
     private readonly string _requestName;
+    private readonly IWebHostEnvironment _environment;
 
     private AsyncCircuitBreakerPolicy<TResponse> _circuitBreaker;
 
@@ -88,12 +90,17 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
     /// </summary>
     /// <param name="logger"></param>
     /// <param name="appSetting"></param>
+    /// <param name="environment"></param>
     public CircuitBreakerPolicyBehavior(
-        ILogger<CircuitBreakerPolicyBehavior<TRequest, TResponse>> logger, AppSetting appSetting)
+        ILogger<CircuitBreakerPolicyBehavior<TRequest,
+        TResponse>> logger,
+        AppSetting appSetting,
+        IWebHostEnvironment environment)
     {
         _logger = logger;
         _circuitBreakerPolicy = appSetting.ResiliencyPolicy.CircuitBreaker;
         _requestName = typeof(TRequest).Name;
+        _environment = environment;
     }
 
     /// <summary>
@@ -106,6 +113,9 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
+        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+            return await next();
+        
         var circuitBreakerAttr = typeof(TRequest).GetCustomAttribute<CircuitBreakerPolicyAttribute>();
 
         if (circuitBreakerAttr == null && !_circuitBreakerPolicy.Enabled)

@@ -33,7 +33,7 @@ public readonly record struct Constants
     /// <summary>
     /// EnvirontmentNameTest
     /// </summary>
-    public const string EnvirontmentNameTest = "Test";
+    public const string EnvironmentNameTest = "Test";
 
     #endregion environment
 

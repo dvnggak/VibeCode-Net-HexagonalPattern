@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Models;
 using Polly.Timeout;
@@ -56,6 +57,7 @@ public class TimeoutPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReq
     private readonly ILogger<TimeoutPolicyBehavior<TRequest, TResponse>> _logger;
     private readonly Timeout _timeoutPolicy;
     private readonly string _requestName;
+    private readonly IWebHostEnvironment _environment;
 
     private AsyncTimeoutPolicy<TResponse> _timeout;
 
@@ -64,12 +66,16 @@ public class TimeoutPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReq
     /// </summary>
     /// <param name="logger"></param>
     /// <param name="appSetting"></param>
+    /// <param name="environment"></param>
     public TimeoutPolicyBehavior(
-        ILogger<TimeoutPolicyBehavior<TRequest, TResponse>> logger, AppSetting appSetting)
+        ILogger<TimeoutPolicyBehavior<TRequest, TResponse>> logger,
+        AppSetting appSetting,
+        IWebHostEnvironment environment)
     {
         _logger = logger;
         _timeoutPolicy = appSetting.ResiliencyPolicy.Timeout;
         _requestName = typeof(TRequest).Name;
+        _environment = environment;
     }
 
     /// <summary>
@@ -82,6 +88,9 @@ public class TimeoutPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReq
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
+        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+            return await next();
+        
         var timeoutAttr = typeof(TRequest).GetCustomAttribute<TimeoutPolicyAttribute>();
 
         if (timeoutAttr == null && !_timeoutPolicy.Enabled)

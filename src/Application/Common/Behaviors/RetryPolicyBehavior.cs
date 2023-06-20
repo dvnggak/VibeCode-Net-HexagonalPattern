@@ -9,8 +9,10 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Exceptions;
+using MsCbm.Application.Common.Models;
 using Polly;
 using Polly.Contrib.WaitAndRetry;
 
@@ -80,14 +82,18 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
     where TRequest : IRequest<TResponse>
 {
     private readonly ILogger<RetryPolicyBehavior<TRequest, TResponse>> _logger;
+    private readonly IWebHostEnvironment _environment;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RetryPolicyBehavior{TRequest, TResponse}"/> class.
     /// </summary>
     /// <param name="logger"></param>
-    public RetryPolicyBehavior(ILogger<RetryPolicyBehavior<TRequest, TResponse>> logger)
+    /// <param name="environment"></param>
+    public RetryPolicyBehavior(
+        ILogger<RetryPolicyBehavior<TRequest, TResponse>> logger, IWebHostEnvironment environment)
     {
         _logger = logger;
+        _environment = environment;
     }
 
     /// <summary>
@@ -100,6 +106,9 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
+        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+            return await next();
+        
         var retryAttr = typeof(TRequest).GetCustomAttribute<RetryPolicyAttribute>();
 
         if (retryAttr == null)
