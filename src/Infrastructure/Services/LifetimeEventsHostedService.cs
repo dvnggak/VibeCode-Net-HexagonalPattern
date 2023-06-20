@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MsCbm.Application.Common.Models;
@@ -25,29 +26,30 @@ public class LifetimeEventsHostedService : IHostedService
 {
     private readonly IHostApplicationLifetime _appLifetime;
     private readonly ILogger<LifetimeEventsHostedService> _logger;
-    private readonly ISchedulerFactory _schedulerFactory;
+    private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly AppSetting _appSetting;
     private readonly string _appName;
     private readonly bool _isEnable;
+
     private const string ImgWarning = Constants.MsTeamsImageWarning;
-    private MsTeamTemplate? _tmpl;
+    private MsTeamTemplate _tmpl = null!;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LifetimeEventsHostedService"/> class.
     /// </summary>
-    /// <param name="logger"></param>
+    /// <param name="serviceScopeFactory"></param>
     /// <param name="appLifetime"></param>
-    /// <param name="schedulerFactory"></param>
+    /// <param name="logger"></param>
     /// <param name="appSetting"></param>
     public LifetimeEventsHostedService(
-        ILogger<LifetimeEventsHostedService> logger,
+        IServiceScopeFactory serviceScopeFactory,
         IHostApplicationLifetime appLifetime,
-        ISchedulerFactory schedulerFactory,
+        ILogger<LifetimeEventsHostedService> logger,
         AppSetting appSetting)
     {
-        _logger = logger;
         _appLifetime = appLifetime;
-        _schedulerFactory = schedulerFactory;
+        _logger = logger;
+        _serviceScopeFactory = serviceScopeFactory;
         _appSetting = appSetting;
 
         _isEnable = _appSetting.Bot.IsEnable;
@@ -110,7 +112,8 @@ public class LifetimeEventsHostedService : IHostedService
             }
         }
 
-        var scheduler = _schedulerFactory.GetScheduler().Result;
+        var schedulerFactory = _serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<ISchedulerFactory>();
+        var scheduler = schedulerFactory.GetScheduler().Result;
 
         scheduler.DeleteJobs(removeJobs);
     }
@@ -120,7 +123,9 @@ public class LifetimeEventsHostedService : IHostedService
         if (!_appSetting.BackgroundJob.IsEnable || !_appSetting.BackgroundJob.UsePersistentStore)
             return;
 
-        var scheduler = _schedulerFactory.GetScheduler().Result;
+        var schedulerFactory = _serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<ISchedulerFactory>();
+
+        var scheduler = schedulerFactory.GetScheduler().Result;
 
         var triggers = (
                 from jobGroupName in scheduler.GetTriggerGroupNames().Result
