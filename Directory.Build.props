@@ -1,18 +1,19 @@
 <Project>
   <PropertyGroup>
-    <CodeAnalysisRuleSet>$(SolutionDir)StyleCop.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet>$(SolutionDir)/StyleCop.ruleset</CodeAnalysisRuleSet>
+    <SolutionDir>$(MSBuildThisFileDirectory)</SolutionDir>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference 
       Include="StyleCop.Analyzers" 
-      Version="1.2.0-beta.406"
+      Version="1.1.118"
       PrivateAssets="all" 
       Condition="$(MSBuildProjectExtension) == '.csproj'" 
     />
     <PackageReference
       Include="SonarAnalyzer.CSharp"
-      Version="8.46.0.54807"
+      Version="9.3.0.71466"
       PrivateAssets="all"
       Condition="$(MSBuildProjectExtension) == '.csproj'"
     />
