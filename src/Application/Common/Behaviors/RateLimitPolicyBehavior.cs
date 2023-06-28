@@ -27,6 +27,12 @@ public class RateLimitPolicyAttribute : Attribute
     private int _burst = 1;
 
     /// <summary>
+    /// Gets or sets to enabling/disabling policy.
+    /// Defaults to true.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets the amount of times execution allowed per duration.
     /// Defaults to 100 times.
     /// </summary>
@@ -115,7 +121,8 @@ public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TR
 
         var rateLimitAttr = typeof(TRequest).GetCustomAttribute<RateLimitPolicyAttribute>();
 
-        if (rateLimitAttr == null && !_rateLimitPolicy.Enabled)
+        if ((rateLimitAttr != null && !rateLimitAttr.Enabled) ||
+            (rateLimitAttr == null && !_rateLimitPolicy.Enabled))
             return await next();
 
         _rateLimit ??= Polly.Policy.RateLimitAsync<TResponse>(

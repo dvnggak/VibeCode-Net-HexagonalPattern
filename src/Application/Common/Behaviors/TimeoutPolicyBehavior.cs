@@ -27,6 +27,12 @@ public class TimeoutPolicyAttribute : Attribute
     private int _duration = 180;
 
     /// <summary>
+    /// Gets or sets to enabling/disabling policy.
+    /// Defaults to true.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets the timeout duration of the execution.
     /// Defaults to 180 seconds.
     /// </summary>
@@ -93,7 +99,8 @@ public class TimeoutPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReq
 
         var timeoutAttr = typeof(TRequest).GetCustomAttribute<TimeoutPolicyAttribute>();
 
-        if (timeoutAttr == null && !_timeoutPolicy.Enabled)
+        if ((timeoutAttr != null && !timeoutAttr.Enabled) ||
+            (timeoutAttr == null && !_timeoutPolicy.Enabled))
             return await next();
 
         _timeout ??= Polly.Policy.TimeoutAsync<TResponse>(

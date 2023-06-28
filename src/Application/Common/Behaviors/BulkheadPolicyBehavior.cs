@@ -27,6 +27,12 @@ public class BulkheadPolicyAttribute : Attribute
     private int _maxQueuingActions = 20;
 
     /// <summary>
+    /// Gets or sets to enabling/disabling policy.
+    /// Defaults to true.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets the max parallelization.
     /// Defaults to 100 parallel.
     /// </summary>
@@ -112,7 +118,8 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
 
         var bulkHeadAttr = typeof(TRequest).GetCustomAttribute<BulkheadPolicyAttribute>();
 
-        if (bulkHeadAttr == null && !_bulkHeadPolicy.Enabled)
+        if ((bulkHeadAttr != null && !bulkHeadAttr.Enabled) ||
+            (bulkHeadAttr == null && !_bulkHeadPolicy.Enabled))
             return await next();
 
         _bulkHead ??= Polly.Policy.BulkheadAsync<TResponse>(

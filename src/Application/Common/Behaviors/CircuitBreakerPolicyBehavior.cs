@@ -32,6 +32,12 @@ public class CircuitBreakerPolicyAttribute : Attribute
     private int _durationOfBreak = 30;
 
     /// <summary>
+    /// Gets or sets to enabling/disabling policy.
+    /// Defaults to true.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets the amount of times to exception allowed the execution.
     /// Defaults to 3 times.
     /// </summary>
@@ -118,7 +124,8 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
 
         var circuitBreakerAttr = typeof(TRequest).GetCustomAttribute<CircuitBreakerPolicyAttribute>();
 
-        if (circuitBreakerAttr == null && !_circuitBreakerPolicy.Enabled)
+        if ((circuitBreakerAttr != null && !circuitBreakerAttr.Enabled) || 
+            (circuitBreakerAttr == null && !_circuitBreakerPolicy.Enabled))
             return await next();
 
         _circuitBreaker ??= Policy<TResponse>
