@@ -454,7 +454,7 @@ public class UiHealthReportEntry
 public static class UiResponseWriter
 {
     private static readonly byte[] EmptyResponse = { (byte)'{', (byte)'}' };
-    private static readonly Lazy<JsonSerializerOptions> Options = new(CreateJsonOptions);
+    private static readonly Lazy<JsonSerializerOptions> Options = new (CreateJsonOptions);
 
     /// <summary>
     /// WriteHealthCheckUIResponse

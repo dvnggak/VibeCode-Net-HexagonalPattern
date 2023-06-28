@@ -204,7 +204,7 @@ public class DocumentRootJson<TData> : IDocumentRoot<TData>
     /// </summary>
     /// <value></value>
     [JsonProperty(NullValueHandling = NullValueHandling.Ignore, Order = 1)]
-    public Meta Meta { get; set; } = new();
+    public Meta Meta { get; set; } = new ();
 
     /// <summary>
     /// Gets or sets responseTime in ms

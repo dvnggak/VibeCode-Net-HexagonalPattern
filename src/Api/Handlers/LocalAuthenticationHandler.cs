@@ -29,7 +29,7 @@ public class LocalAuthenticationHandler : AuthenticationHandler<AuthenticationSc
     /// </summary>
     public const string AuthScheme = "LocalAuth";
 
-    private readonly Claim _defaultUserIdClaim = new(
+    private readonly Claim _defaultUserIdClaim = new (
         ClaimTypes.NameIdentifier, UserId.ToString());
 
     /// <summary>

@@ -16,8 +16,8 @@ namespace MsCbm.Infrastructure.Services;
 /// </summary>
 public abstract class BaseWorkerService : IHostedService, IDisposable
 {
+    private readonly CancellationTokenSource _stoppingCts = new ();
     private Task _executingTask;
-    private readonly CancellationTokenSource _stoppingCts = new();
     private bool _disposedValue;
 
     /// <summary>

@@ -102,7 +102,7 @@ public static class StringExtensions
             return str;
 
         var beginString = str[..lastIndex];
-        var endString = str[(lastIndex + find.Length)..];
+        var endString = str[(lastIndex + find.Length) ..];
 
         return beginString + replace + endString;
     }

@@ -54,7 +54,7 @@ public class ProducerService : IProducerService
 
         _options = new EventHubProducerClientOptions
         {
-            RetryOptions = new()
+            RetryOptions = new ()
             {
                 Mode = EventHubsRetryMode.Exponential,
                 MaximumRetries = messaging.MaximumRetries,

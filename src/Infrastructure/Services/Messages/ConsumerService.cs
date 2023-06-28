@@ -37,7 +37,7 @@ public class ConsumerService : BaseWorkerService
     private readonly IRedisService _redisService;
     private readonly EventProcessorClientOptions _options;
 
-    private static readonly List<string> _redirectRedis = new();
+    private static readonly List<string> _redirectRedis = new ();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ConsumerService"/> class.
@@ -56,7 +56,7 @@ public class ConsumerService : BaseWorkerService
 
         _options = new EventProcessorClientOptions
         {
-            RetryOptions = new()
+            RetryOptions = new ()
             {
                 Mode = EventHubsRetryMode.Exponential,
                 MaximumRetries = messaging.MaximumRetries,

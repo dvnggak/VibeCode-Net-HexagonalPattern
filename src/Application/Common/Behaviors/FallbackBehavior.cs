@@ -59,7 +59,7 @@ public class FallbackBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest,
     {
         if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
             return await next();
-        
+
         var fallbackHandler = _fallbackHandlers.FirstOrDefault();
 
         if (fallbackHandler == null)

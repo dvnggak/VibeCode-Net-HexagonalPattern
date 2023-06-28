@@ -76,7 +76,7 @@ public class QueryModel
 
     private static void CheckStartWith(string filter, ICollection<FilterQuery> value)
     {
-        var filterOpAndVal = filter[(filter.LastIndexOf(")", StringComparison.Ordinal) + 1)..];
+        var filterOpAndVal = filter[(filter.LastIndexOf(")", StringComparison.Ordinal) + 1) ..];
         var sub = filter.Replace(filterOpAndVal, "").Replace("(", "").Replace(")", "");
 
         var subFilters = Regex.Split(sub, Constants.EscapedPipePattern);

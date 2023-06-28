@@ -108,7 +108,7 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
     {
         if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
             return await next();
-        
+
         var retryAttr = typeof(TRequest).GetCustomAttribute<RetryPolicyAttribute>();
 
         if (retryAttr == null)

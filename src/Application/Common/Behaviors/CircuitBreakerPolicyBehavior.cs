@@ -115,7 +115,7 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
     {
         if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
             return await next();
-        
+
         var circuitBreakerAttr = typeof(TRequest).GetCustomAttribute<CircuitBreakerPolicyAttribute>();
 
         if (circuitBreakerAttr == null && !_circuitBreakerPolicy.Enabled)

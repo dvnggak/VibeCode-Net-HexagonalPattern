@@ -90,7 +90,7 @@ public class TimeoutPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReq
     {
         if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
             return await next();
-        
+
         var timeoutAttr = typeof(TRequest).GetCustomAttribute<TimeoutPolicyAttribute>();
 
         if (timeoutAttr == null && !_timeoutPolicy.Enabled)

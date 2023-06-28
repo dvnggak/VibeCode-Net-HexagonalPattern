@@ -112,7 +112,7 @@ public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TR
     {
         if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
             return await next();
-        
+
         var rateLimitAttr = typeof(TRequest).GetCustomAttribute<RateLimitPolicyAttribute>();
 
         if (rateLimitAttr == null && !_rateLimitPolicy.Enabled)

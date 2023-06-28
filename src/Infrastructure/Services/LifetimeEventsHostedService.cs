@@ -152,8 +152,8 @@ public class LifetimeEventsHostedService : IHostedService
         var sections = new List<Section>();
         var facts = new List<Fact>
         {
-            new() { Name = "Date", Value = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}" },
-            new() { Name = "Message", Value = message }
+            new () { Name = "Date", Value = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}" },
+            new () { Name = "Message", Value = message }
         };
 
         sections.Add(new Section
@@ -185,8 +185,8 @@ public class LifetimeEventsHostedService : IHostedService
         var sections = new List<Section>();
         var facts = new List<Fact>
         {
-            new() { Name = "Date", Value = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}" },
-            new() { Name = "Message", Value = message }
+            new () { Name = "Date", Value = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}" },
+            new () { Name = "Message", Value = message }
         };
 
         sections.Add(new Section

@@ -33,7 +33,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     private readonly AuditableEntitySaveChangesInterceptor _auditableEntitySaveChangesInterceptor;
     private readonly IDateTime _dateTime;
     private readonly AppSetting _appSetting;
-    private readonly List<EntityState> _auditState = new();
+    private readonly List<EntityState> _auditState = new ();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApplicationDbContext"/> class.
@@ -245,7 +245,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                         Encoding.ASCII.EncodingName,
                         new EncoderReplacementFallback(string.Empty),
                         new DecoderExceptionFallback()),
-                    Encoding.UTF8.GetBytes(property.CurrentValue.ToString()!)));
+                    Encoding.UTF8.GetBytes(property.CurrentValue.ToString() !)));
 
             property.CurrentValue = ((string)property.CurrentValue)
                     .Replace("\u0000", string.Empty);
@@ -260,7 +260,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                         Encoding.ASCII.EncodingName,
                         new EncoderReplacementFallback(string.Empty),
                         new DecoderExceptionFallback()),
-                    Encoding.UTF8.GetBytes(property.OriginalValue.ToString()!)));
+                    Encoding.UTF8.GetBytes(property.OriginalValue.ToString() !)));
 
             property.OriginalValue = ((string)property.OriginalValue)
                 .Replace("\u0000", string.Empty);
@@ -373,25 +373,25 @@ public class ChangelogEntry
     /// Gets keyValues
     /// </summary>
     /// <returns></returns>
-    public Dictionary<string, object> KeyValues { get; } = new();
+    public Dictionary<string, object> KeyValues { get; } = new ();
 
     /// <summary>
     /// Gets oldValues
     /// </summary>
     /// <returns></returns>
-    public Dictionary<string, object> OldValues { get; } = new();
+    public Dictionary<string, object> OldValues { get; } = new ();
 
     /// <summary>
     /// Gets newValues
     /// </summary>
     /// <returns></returns>
-    public Dictionary<string, object> NewValues { get; } = new();
+    public Dictionary<string, object> NewValues { get; } = new ();
 
     /// <summary>
     /// Gets temporaryProperties
     /// </summary>
     /// <returns></returns>
-    public List<PropertyEntry> TemporaryProperties { get; } = new();
+    public List<PropertyEntry> TemporaryProperties { get; } = new ();
 
     /// <summary>
     /// Gets a value indicating whether hasTemporaryProperties

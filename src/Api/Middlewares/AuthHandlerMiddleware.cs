@@ -140,7 +140,7 @@ public static class AuthHandlerMiddlewareExtensions
 public class AuthorizationPolicyProvider : DefaultAuthorizationPolicyProvider
 {
     private readonly AuthorizationOptions _options;
-    private static readonly SemaphoreSlim SemaphoreSlim = new(1);
+    private static readonly SemaphoreSlim SemaphoreSlim = new (1);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AuthorizationPolicyProvider"/> class.

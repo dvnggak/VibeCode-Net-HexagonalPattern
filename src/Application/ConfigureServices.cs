@@ -29,19 +29,22 @@ public static class ConfigureServices
 
         services.AddAutoMapper(assembly);
         services.AddValidatorsFromAssembly(assembly);
-        services.AddMediatR(assembly);
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<>));
-        services.AddSingleton(typeof(IPipelineBehavior<,>), typeof(RateLimitPolicyBehavior<,>));
-        services.AddSingleton(typeof(IPipelineBehavior<,>), typeof(BulkheadPolicyBehavior<,>));
-        services.AddSingleton(typeof(IPipelineBehavior<,>), typeof(CircuitBreakerPolicyBehavior<,>));
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(TimeoutPolicyBehavior<,>));
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(UnhandledExceptionBehavior<,>));
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(RequestBehavior<,>));
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(PerformanceBehavior<,>));
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(CachingBehavior<,>));
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(FallbackBehavior<,>));
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(RetryPolicyBehavior<,>));
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(assembly);
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<>));
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(RateLimitPolicyBehavior<,>), ServiceLifetime.Singleton);
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(BulkheadPolicyBehavior<,>), ServiceLifetime.Singleton);
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(CircuitBreakerPolicyBehavior<,>), ServiceLifetime.Singleton);
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(TimeoutPolicyBehavior<,>));
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(UnhandledExceptionBehavior<,>));
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(RequestBehavior<,>));
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(PerformanceBehavior<,>));
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(CachingBehavior<,>));
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(FallbackBehavior<,>));
+            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(RetryPolicyBehavior<,>));
+        });
 
         services.Scan(scan => scan
             .FromAssemblies(assembly)

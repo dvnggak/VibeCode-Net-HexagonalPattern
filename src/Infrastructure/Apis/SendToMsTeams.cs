@@ -19,7 +19,7 @@ namespace MsCbm.Infrastructure.Apis;
 /// </summary>
 public static class SendToMsTeams
 {
-    private static readonly HttpClient _httpClient = new(new HttpHandler(new HttpClientHandler()));
+    private static readonly HttpClient _httpClient = new (new HttpHandler(new HttpClientHandler()));
     private static readonly ILogger _logger = Log.ForContext(typeof(SendToMsTeams));
 
     /// <summary>
