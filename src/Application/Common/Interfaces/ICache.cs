@@ -8,7 +8,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MsCbm.Application.Common.Interfaces;
+namespace NetCa.Application.Common.Interfaces;
 
 /// <summary>
 /// Interface of cache implementation.

@@ -7,7 +7,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MsCbm.Domain.Common;
+namespace NetCa.Domain.Common;
 
 /// <summary>
 /// ValueObject Learn more: https://docs.microsoft.com/en-us/dotnet/standard/microservices-architecture/microservice-ddd-cqrs-patterns/implement-value-objects

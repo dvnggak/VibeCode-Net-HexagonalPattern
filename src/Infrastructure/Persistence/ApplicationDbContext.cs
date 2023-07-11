@@ -14,14 +14,14 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Domain.Entities;
-using MsCbm.Infrastructure.Extensions;
-using MsCbm.Infrastructure.Persistence.Interceptors;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Domain.Entities;
+using NetCa.Infrastructure.Extensions;
+using NetCa.Infrastructure.Persistence.Interceptors;
 using Newtonsoft.Json;
 
-namespace MsCbm.Infrastructure.Persistence;
+namespace NetCa.Infrastructure.Persistence;
 
 /// <summary>
 /// ApplicationDbContext

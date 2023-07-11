@@ -9,11 +9,11 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Mvc;
-using MsCbm.Api.Filters;
-using MsCbm.Application.Dtos;
+using NetCa.Api.Filters;
+using NetCa.Application.Dtos;
 using NSwag.Annotations;
 
-namespace MsCbm.Api.Extensions;
+namespace NetCa.Api.Extensions;
 
 /// <summary>
 /// ControllerExtension

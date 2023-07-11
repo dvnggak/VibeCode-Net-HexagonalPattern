@@ -1,4 +1,4 @@
-﻿namespace MsCbm.Application.Dtos;
+﻿namespace NetCa.Application.Dtos;
 #pragma warning disable
 public record MessageDto
 {

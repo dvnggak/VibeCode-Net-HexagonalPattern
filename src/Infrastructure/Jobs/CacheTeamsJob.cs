@@ -9,10 +9,10 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Models;
 using Quartz;
 
-namespace MsCbm.Infrastructure.Jobs;
+namespace NetCa.Infrastructure.Jobs;
 
 /// <summary>
 /// CacheTeamsJob

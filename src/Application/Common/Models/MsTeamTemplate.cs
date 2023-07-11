@@ -7,7 +7,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace MsCbm.Application.Common.Models;
+namespace NetCa.Application.Common.Models;
 
 /// <summary>
 /// MsTeamTemplate

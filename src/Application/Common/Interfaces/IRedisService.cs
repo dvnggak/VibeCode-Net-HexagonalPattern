@@ -7,10 +7,10 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using MsCbm.Application.Dtos;
+using NetCa.Application.Dtos;
 using StackExchange.Redis;
 
-namespace MsCbm.Application.Common.Interfaces;
+namespace NetCa.Application.Common.Interfaces;
 
 /// <summary>
 /// IRedisService

@@ -4,23 +4,21 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Extensions;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Domain.Entities;
-using MsCbm.Domain.Enums;
+using NetCa.Application.Common.Extensions;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Domain.Entities;
+using NetCa.Domain.Enums;
 using Polly.Bulkhead;
 using Polly.CircuitBreaker;
 using Polly.RateLimit;
 using Quartz;
 using Z.EntityFramework.Plus;
 
-namespace MsCbm.Infrastructure.Jobs;
+namespace NetCa.Infrastructure.Jobs;
 
 /// <summary>
 /// ConsumerDbJob
@@ -28,7 +26,6 @@ namespace MsCbm.Infrastructure.Jobs;
 public class ConsumerDbJob : BaseJob<ConsumerDbJob>
 {
     private readonly AppSetting _appSetting;
-    private readonly IMapper _mapper;
     private readonly int _numberOfMessage;
 
     /// <summary>
@@ -36,17 +33,14 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
     /// </summary>
     /// <param name="serviceScopeFactory"></param>
     /// <param name="appSetting"></param>
-    /// <param name="mapper"></param>
     /// <param name="logger"></param>
     public ConsumerDbJob(
         IServiceScopeFactory serviceScopeFactory,
         AppSetting appSetting,
-        IMapper mapper,
         ILogger<ConsumerDbJob> logger)
         : base(logger, serviceScopeFactory)
     {
         _appSetting = appSetting;
-        _mapper = mapper;
 
         _numberOfMessage = _appSetting.Messaging.Configuration.MessageToProcess;
     }
@@ -67,7 +61,7 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
         var topicData = Constants.ConsumerJobList[topicName];
         var topic = _appSetting.GetTopicValue(topicData.Item1, topicName);
 
-        Logger.LogInformation("Process consume message from database with topic '{topic}'", topic);
+        Logger.LogInformation("Process consume message from database with topic '{Topic}'", topic);
 
         try
         {
@@ -104,10 +98,10 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
         }
         catch (Exception e)
         {
-            Logger.LogError(e, "Error when processing message from database with topic '{topic}': {message}", topic, e.Message);
+            Logger.LogError(e, "Error when processing message from database with topic '{Topic}': {Message}", topic, e.Message);
         }
 
-        Logger.LogInformation("Success Consume message from database with topic '{topic}'", topic);
+        Logger.LogInformation("Success Consume message from database with topic '{Topic}'", topic);
     }
 
     /// <summary>
@@ -127,7 +121,6 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
         using var scope = ServiceScopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
         using var scopeMediator = ServiceScopeFactory.CreateScope();
-        var mediator = scopeMediator.ServiceProvider.GetRequiredService<IMediator>();
 
         message.Status = (byte)ProcessStatus.Process;
         message.TimeProcess = DateTime.UtcNow;
@@ -155,7 +148,7 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
         }
         catch (Exception e)
         {
-            Logger.LogError(e, "Error when processing message from database: {message}", e.Message);
+            Logger.LogError(e, "Error when processing message from database: {Message}", e.Message);
 
             message.Error = $"{DateTime.UtcNow} | {e.Message}";
             message.InnerMessage = e.InnerException?.Message;
@@ -189,7 +182,7 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
                 cancellationToken);
 
         Logger.LogInformation(
-            "Process message from database success with topic '{topicName}' ({elapsed}ms)",
+            "Process message from database success with topic '{TopicName}' ({Elapsed}ms)",
             topicName,
             stopWatch.Elapsed.TotalMilliseconds);
 

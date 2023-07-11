@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 
-namespace MsCbm.Application.Common.Interfaces;
+namespace NetCa.Application.Common.Interfaces;
 
 /// <summary>
 /// Interface of fallback policy implementation.

@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------------------
 
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,7 +13,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
-namespace MsCbm.Application.Common.Extensions;
+namespace NetCa.Application.Common.Extensions;
 
 /// <summary>
 /// DistributedCachingExtensions
@@ -27,7 +28,7 @@ public static class DistributedCachingExtensions
     public static byte[] ToByteArray(this object obj)
     {
         if (obj == null)
-            return default;
+            return Enumerable.Empty<byte[]>().ToByteArray();
 
         var value = JsonConvert.SerializeObject(obj, JsonExtensions.SerializerSettings());
 

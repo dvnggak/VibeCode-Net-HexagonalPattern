@@ -18,15 +18,15 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using MsCbm.Api.Filters;
-using MsCbm.Api.Handlers;
-using MsCbm.Api.Middlewares;
-using MsCbm.Api.Processors;
-using MsCbm.Application;
-using MsCbm.Application.Common.Extensions;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Infrastructure;
+using NetCa.Api.Filters;
+using NetCa.Api.Handlers;
+using NetCa.Api.Middlewares;
+using NetCa.Api.Processors;
+using NetCa.Application;
+using NetCa.Application.Common.Extensions;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Infrastructure;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using NJsonSchema.Generation;
@@ -34,7 +34,7 @@ using NSwag;
 using NSwag.Generation.Processors.Security;
 using Serilog;
 
-namespace MsCbm.Api;
+namespace NetCa.Api;
 
 /// <summary>
 /// Startup

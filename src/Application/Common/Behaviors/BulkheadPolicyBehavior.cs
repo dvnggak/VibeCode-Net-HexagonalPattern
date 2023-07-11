@@ -11,10 +11,10 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Models;
 using Polly.Bulkhead;
 
-namespace MsCbm.Application.Common.Behaviors;
+namespace NetCa.Application.Common.Behaviors;
 
 /// <summary>
 /// Applies a fallback policy on the MediatR request.
@@ -27,7 +27,7 @@ public class BulkheadPolicyAttribute : Attribute
     private int _maxQueuingActions = 20;
 
     /// <summary>
-    /// Gets or sets to enabling/disabling policy.
+    /// Gets or sets a value indicating whether gets or sets to enabling/disabling policy.
     /// Defaults to true.
     /// </summary>
     public bool Enabled { get; set; } = true;

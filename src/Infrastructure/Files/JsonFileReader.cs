@@ -8,10 +8,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Extensions;
+using NetCa.Application.Common.Extensions;
 using Newtonsoft.Json;
 
-namespace MsCbm.Infrastructure.Files;
+namespace NetCa.Infrastructure.Files;
 
 /// <summary>
 /// JsonFileReader

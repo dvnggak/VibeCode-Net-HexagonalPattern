@@ -4,7 +4,7 @@ FROM mcr.microsoft.com/dotnet/sdk:6.0-jammy AS base
 # Build app from sdk image
 WORKDIR /src
 COPY . .
-RUN dotnet publish "MsCbm.sln" -c Release -o /app /p:VersionPrefix=#{major-minor}#.#{patch}# /p:VersionSuffix=#{suffix-version}#
+RUN dotnet publish "NetCa.sln" -c Release -o /app /p:VersionPrefix=#{major-minor}#.#{patch}# /p:VersionSuffix=#{suffix-version}#
 
 #Part 2
 FROM mcr.microsoft.com/dotnet/aspnet:6.0-jammy AS final
@@ -38,4 +38,4 @@ USER default
 
 EXPOSE 8080
 
-ENTRYPOINT ["dotnet", "MsCbm.Api.dll"]
+ENTRYPOINT ["dotnet", "NetCa.Api.dll"]

@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using MsCbm.Application.Common.Extensions;
+using NetCa.Application.Common.Extensions;
 
-namespace MsCbm.Application.Common.Utils;
+namespace NetCa.Application.Common.Utils;
 
 /// <summary>
 /// Convert

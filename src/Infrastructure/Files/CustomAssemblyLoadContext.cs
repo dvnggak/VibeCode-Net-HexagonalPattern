@@ -8,7 +8,7 @@ using System;
 using System.Reflection;
 using System.Runtime.Loader;
 
-namespace MsCbm.Infrastructure.Files;
+namespace NetCa.Infrastructure.Files;
 
 /// <summary>
 /// CustomAssemblyLoadContext

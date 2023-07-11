@@ -4,7 +4,7 @@
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
-namespace MsCbm.Domain.Enums;
+namespace NetCa.Domain.Enums;
 
 /// <summary>
 /// DataStatus

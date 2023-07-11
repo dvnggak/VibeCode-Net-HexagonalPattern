@@ -1,8 +1,8 @@
 using FluentAssertions;
-using MsCbm.Application.Common.Exceptions;
+using NetCa.Application.Common.Exceptions;
 using NUnit.Framework;
 
-namespace MsCbm.Application.UnitTests.Common.Exceptions
+namespace NetCa.Application.UnitTests.Common.Exceptions
 {
     public class NotFoundExceptionTests
     {
@@ -11,7 +11,7 @@ namespace MsCbm.Application.UnitTests.Common.Exceptions
         {
             var actual = new NotFoundException();
 
-            actual.Message.Should().BeEquivalentTo("Exception of type 'MsCbm.Application.Common.Exceptions.NotFoundException' was thrown.");
+            actual.Message.Should().BeEquivalentTo("Exception of type 'NetCa.Application.Common.Exceptions.NotFoundException' was thrown.");
         }
 
         [Test]

@@ -8,7 +8,7 @@
       }
     },
     "profiles": {
-      "MsCbm.Api.IntegrationTests": {
+      "NetCa.Api.IntegrationTests": {
         "commandName": "Project",
         "launchBrowser": true,
         "environmentVariables": {

@@ -9,10 +9,10 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using MsCbm.Api.Handlers;
-using MsCbm.Application.Common.Models;
+using NetCa.Api.Handlers;
+using NetCa.Application.Common.Models;
 
-namespace MsCbm.Api.Middlewares;
+namespace NetCa.Api.Middlewares;
 
 /// <summary>
 /// AuthHandlerMiddlewareLocal

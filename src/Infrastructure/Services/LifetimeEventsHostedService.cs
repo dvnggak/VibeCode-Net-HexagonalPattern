@@ -12,12 +12,12 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Models;
-using MsCbm.Infrastructure.Apis;
+using NetCa.Application.Common.Models;
+using NetCa.Infrastructure.Apis;
 using Quartz;
 using Quartz.Impl.Matchers;
 
-namespace MsCbm.Infrastructure.Services;
+namespace NetCa.Infrastructure.Services;
 
 /// <summary>
 /// LifetimeEventsHostedService

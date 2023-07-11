@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using MsCbm.Domain.Common;
+using NetCa.Domain.Common;
 using NUnit.Framework;
 
-namespace MsCbm.Domain.UnitTests.Common
+namespace NetCa.Domain.UnitTests.Common
 {
     public class ValueObjectTests
     {

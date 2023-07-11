@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <RootNamespace>MsCbm.Domain.UnitTests</RootNamespace>
-    <AssemblyName>MsCbm.Domain.UnitTests</AssemblyName>
+    <RootNamespace>NetCa.Domain.UnitTests</RootNamespace>
+    <AssemblyName>NetCa.Domain.UnitTests</AssemblyName>
     <IsPackable>false</IsPackable>
     <IsPublishable>false</IsPublishable>
   </PropertyGroup>

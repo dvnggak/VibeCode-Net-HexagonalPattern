@@ -6,7 +6,7 @@
     <ProjectGuid>{DA1F9820-830F-4AA4-BFAB-A123AF7F2B7B}</ProjectGuid>
     <DockerLaunchBrowser>True</DockerLaunchBrowser>
     <DockerServiceUrl>{Scheme}://localhost:{ServicePort}/swagger</DockerServiceUrl>
-    <DockerServiceName>MsCbm</DockerServiceName>
+    <DockerServiceName>NetCa</DockerServiceName>
   </PropertyGroup>
   <ItemGroup>
     <None Include="docker-compose.override.yml">

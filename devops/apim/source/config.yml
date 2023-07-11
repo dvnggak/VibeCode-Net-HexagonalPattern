@@ -1,10 +1,10 @@
 version: 0.0.1
 apimServiceName: ut-apim
 apis:
-  - name: mscbm
+  - name: netca
     openApiSpec: https://dev-aks.unitedtractors.com:32262/swagger/v1/swagger.json
-    policy: D:\Development\CBM\Postgre Migration\Backend\MsCBM\DevOps\APIM\mscbm\policies\Backend-Policy.xml
-    suffix: cbm/mscbm
+    policy: D:\Development\CBM\Postgre Migration\Backend\MsCBM\DevOps\APIM\netca\policies\Backend-Policy.xml
+    suffix: cbm/netca
     subscriptionRequired: true
     isCurrent: true
     protocols: https
@@ -29,5 +29,5 @@ products:
       state: published
 outputLocation:  D:\Development\APIM\result
 linked: true
-linkedTemplatesBaseUrl : https://utseacstapinpsta.blob.core.windows.net/cbm/mscbm
+linkedTemplatesBaseUrl : https://utseacstapinpsta.blob.core.windows.net/cbm/netca
 linkedTemplatesUrlQueryString : query

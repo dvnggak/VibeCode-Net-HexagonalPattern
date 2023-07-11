@@ -6,7 +6,7 @@
 
 using System;
 
-namespace MsCbm.Domain.Entities;
+namespace NetCa.Domain.Entities;
 
 /// <summary>
 /// Changelog

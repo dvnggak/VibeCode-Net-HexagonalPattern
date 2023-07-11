@@ -12,11 +12,11 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
 using Polly;
 
-namespace MsCbm.Application.Common.Behaviors;
+namespace NetCa.Application.Common.Behaviors;
 
 /// <summary>
 /// Wraps request handler execution of requests

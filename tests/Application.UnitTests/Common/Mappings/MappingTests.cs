@@ -2,10 +2,10 @@
 using System.Runtime.Serialization;
 using AutoMapper;
 using FluentAssertions;
-using MsCbm.Application.Common.Mappings;
+using NetCa.Application.Common.Mappings;
 using NUnit.Framework;
 
-namespace MsCbm.Application.UnitTests.Common.Mappings
+namespace NetCa.Application.UnitTests.Common.Mappings
 {
     public class MappingTests
     {

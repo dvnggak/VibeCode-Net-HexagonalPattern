@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <RootNamespace>MsCbm.Application</RootNamespace>
-    <AssemblyName>MsCbm.Application</AssemblyName>
+    <RootNamespace>NetCa.Application</RootNamespace>
+    <AssemblyName>NetCa.Application</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PreserveCompilationContext>false</PreserveCompilationContext>
   </PropertyGroup>

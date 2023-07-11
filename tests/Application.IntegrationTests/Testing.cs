@@ -16,13 +16,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using MsCbm.Api;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Infrastructure.Persistence;
+using NetCa.Api;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Infrastructure.Persistence;
 using NUnit.Framework;
 
-namespace MsCbm.Application.IntegrationTests
+namespace NetCa.Application.IntegrationTests
 {
     /// <summary>
     /// Testing
@@ -41,6 +41,7 @@ namespace MsCbm.Application.IntegrationTests
         public static Mock<IProducerService> ProduceMock { get; private set; }
 
         [OneTimeSetUp]
+        [Obsolete("Obsolete")]
         public void RunBeforeAnyTests()
         {
             try
@@ -57,8 +58,8 @@ namespace MsCbm.Application.IntegrationTests
 
                 _services = new ServiceCollection();
 
-                _services.AddSingleton(Mock.Of<IHostingEnvironment>(x => x.EnvironmentName == "Test" && x.ApplicationName == "MsCbm.Api"));
-                _services.AddSingleton(Mock.Of<IWebHostEnvironment>(x => x.EnvironmentName == "Test" && x.ApplicationName == "MsCbm.Api"));
+                _services.AddSingleton(Mock.Of<IHostingEnvironment>(x => x.EnvironmentName == "Test" && x.ApplicationName == "NetCa.Api"));
+                _services.AddSingleton(Mock.Of<IWebHostEnvironment>(x => x.EnvironmentName == "Test" && x.ApplicationName == "NetCa.Api"));
 
                 _services.AddLogging();
 
@@ -181,7 +182,7 @@ namespace MsCbm.Application.IntegrationTests
             ScopeFactory = _services.BuildServiceProvider().GetService<IServiceScopeFactory>();
         }
 
-        public static async void ResetData()
+        public static async Task ResetData()
         {
             await Task.Delay(0);
         }
@@ -189,7 +190,7 @@ namespace MsCbm.Application.IntegrationTests
         [OneTimeTearDown]
         public void RunAfterAnyTests()
         {
-            ResetData();
+            ResetData().ConfigureAwait(false);
         }
     }
 }

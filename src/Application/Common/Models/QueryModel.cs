@@ -9,9 +9,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Extensions;
+using NetCa.Application.Common.Extensions;
 
-namespace MsCbm.Application.Common.Models;
+namespace NetCa.Application.Common.Models;
 
 /// <summary>
 /// Model for receive sort, filter and pagging
@@ -65,7 +65,7 @@ public class QueryModel
             if (string.IsNullOrWhiteSpace(filter))
                 continue;
 
-            if (filter.StartsWith("("))
+            if (filter.StartsWith('('))
                 CheckStartWith(filter, value);
             else
                 NotCheckStartWith(filter, value);
@@ -115,7 +115,7 @@ public class QueryModel
             .Select(t => t.Trim())
             .ToArray();
 
-        if (filterSplit[1].StartsWith("("))
+        if (filterSplit[1].StartsWith('('))
         {
             var subFilters = Regex
                 .Split(

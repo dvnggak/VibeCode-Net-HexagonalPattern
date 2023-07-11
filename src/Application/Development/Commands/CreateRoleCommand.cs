@@ -5,12 +5,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using MsCbm.Application.Common.Extensions;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Application.Dtos;
+using NetCa.Application.Common.Extensions;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Application.Dtos;
 
-namespace MsCbm.Application.Development.Commands;
+namespace NetCa.Application.Development.Commands;
 
 /// <summary>
 /// CreateRoleCommand
@@ -78,17 +78,17 @@ public class CreateRoleCommand : IRequest<DocumentRootJson<ResponseGroupRoleUmsV
 
                 itemRole.Group = itemRole.Group.Distinct().ToList();
 
-                var isAllGroup = itemRole.Group.Any(x => x.Equals("*"));
+                var isAllGroup = itemRole.Group.Contains("*");
 
                 if (!isAllGroup)
-                    isGroupValid = groupNameList.All(itemRole.Group.Contains);
+                    isGroupValid = groupNameList.TrueForAll(itemRole.Group.Contains);
 
-                var groupIds = itemRole.Group.Any(x => x.Equals("*")) ?
+                var groupIds = itemRole.Group.Contains("*") ?
                     groupList.Where(x => groupNameList.Contains(x.GroupCode))
-                        .Select(x => x.GroupId.Value)
+                        .Select(x => x.GroupId ?? Guid.Empty)
                         .ToList() :
                     groupList.Where(x => itemRole.Group.Contains(x.GroupCode))
-                        .Select(x => x.GroupId.Value)
+                        .Select(x => x.GroupId ?? Guid.Empty)
                         .ToList();
 
                 isGroupValid &= isAllGroup ?

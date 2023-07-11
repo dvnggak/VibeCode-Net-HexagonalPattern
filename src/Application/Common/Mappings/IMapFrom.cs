@@ -6,7 +6,7 @@
 
 using AutoMapper;
 
-namespace MsCbm.Application.Common.Mappings;
+namespace NetCa.Application.Common.Mappings;
 
 /// <summary>
 /// IMapFrom

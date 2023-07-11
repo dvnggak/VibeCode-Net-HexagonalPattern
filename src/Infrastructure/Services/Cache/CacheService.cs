@@ -10,11 +10,11 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Extensions;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Extensions;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
 
-namespace MsCbm.Infrastructure.Services.Cache;
+namespace NetCa.Infrastructure.Services.Cache;
 
 /// <summary>
 /// CacheService

@@ -3,13 +3,13 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MsCbm.Application.KafkaLog.Delete;
-using MsCbm.Domain.Entities;
-using MsCbm.Infrastructure.Persistence;
+using NetCa.Application.KafkaLog.Delete;
+using NetCa.Domain.Entities;
+using NetCa.Infrastructure.Persistence;
 using NUnit.Framework;
-using static MsCbm.Application.IntegrationTests.Testing;
+using static NetCa.Application.IntegrationTests.Testing;
 
-namespace MsCbm.Application.IntegrationTests.MessageLog.Command;
+namespace NetCa.Application.IntegrationTests.MessageLog.Command;
 
 /// <summary>
 /// DeleteReceivedMessageCommandTest

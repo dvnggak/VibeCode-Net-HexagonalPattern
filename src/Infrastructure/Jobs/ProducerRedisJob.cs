@@ -2,14 +2,14 @@
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Application.Dtos;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Application.Dtos;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using Quartz;
 
-namespace MsCbm.Infrastructure.Jobs;
+namespace NetCa.Infrastructure.Jobs;
 
 /// <summary>
 /// ProducerRedisJob
@@ -50,11 +50,9 @@ public class ProducerRedisJob : BaseJob<ProducerRedisJob>
 
             for (var i = 0; i < Constants.DefaultTotalMaxProcess; i++)
             {
-                var value = string.Empty;
-
                 try
                 {
-                    value = await _redisService.ListLeftPopAsync(Constants.RedisSubKeyProduceMessage);
+                    var value = await _redisService.ListLeftPopAsync(Constants.RedisSubKeyProduceMessage);
 
                     if (value == null)
                         break;
@@ -65,7 +63,7 @@ public class ProducerRedisJob : BaseJob<ProducerRedisJob>
                 }
                 catch (Exception e)
                 {
-                    Logger.LogError("Error when running worker produce message from Redis: {message}", e.Message);
+                    Logger.LogError("Error when running worker produce message from Redis: {Message}", e.Message);
 
                     throw;
                 }
@@ -75,7 +73,7 @@ public class ProducerRedisJob : BaseJob<ProducerRedisJob>
         }
         catch (Exception e)
         {
-            Logger.LogError("Error when running worker produce message from Redis: {message}", e.Message);
+            Logger.LogError("Error when running worker produce message from Redis: {Message}", e.Message);
         }
 
         Logger.LogDebug("Produce message from Redis done");

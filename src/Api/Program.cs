@@ -6,11 +6,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using MsCbm.Api.Handlers;
-using MsCbm.Application.Common.Models;
+using NetCa.Api.Handlers;
+using NetCa.Application.Common.Models;
 using Serilog;
 
-namespace MsCbm.Api;
+namespace NetCa.Api;
 
 /// <summary>
 /// Program

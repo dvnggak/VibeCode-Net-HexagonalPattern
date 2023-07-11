@@ -11,10 +11,10 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Domain.Common;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Domain.Common;
 
-namespace MsCbm.Infrastructure.Persistence.Interceptors;
+namespace NetCa.Infrastructure.Persistence.Interceptors;
 
 /// <summary>
 /// AuditableEntitySaveChangesInterceptor

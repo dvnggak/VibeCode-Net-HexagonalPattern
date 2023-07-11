@@ -7,14 +7,14 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Extensions.Caching.Memory;
-using MsCbm.Application.Common.Models;
-using MsCbm.Infrastructure.Apis;
+using NetCa.Application.Common.Models;
+using NetCa.Infrastructure.Apis;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
-using Constants = MsCbm.Application.Common.Models.Constants;
+using Constants = NetCa.Application.Common.Models.Constants;
 
-namespace MsCbm.Api.Handlers;
+namespace NetCa.Api.Handlers;
 
 /// <summary>
 /// LogEventSinkHandler
