@@ -32,18 +32,18 @@ public static class ConfigureServices
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssembly(assembly);
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<>));
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(RateLimitPolicyBehavior<,>), ServiceLifetime.Singleton);
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(BulkheadPolicyBehavior<,>), ServiceLifetime.Singleton);
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(CircuitBreakerPolicyBehavior<,>), ServiceLifetime.Singleton);
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(TimeoutPolicyBehavior<,>));
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(UnhandledExceptionBehavior<,>));
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(RequestBehavior<,>));
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(PerformanceBehavior<,>));
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(CachingBehavior<,>));
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(FallbackBehavior<,>));
-            cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(RetryPolicyBehavior<,>));
+            cfg.AddOpenRequestPreProcessor(typeof(LoggingBehavior<>));
+            cfg.AddOpenBehavior(typeof(RateLimitPolicyBehavior<,>), ServiceLifetime.Singleton);
+            cfg.AddOpenBehavior(typeof(BulkheadPolicyBehavior<,>), ServiceLifetime.Singleton);
+            cfg.AddOpenBehavior(typeof(CircuitBreakerPolicyBehavior<,>), ServiceLifetime.Singleton);
+            cfg.AddOpenBehavior(typeof(TimeoutPolicyBehavior<,>));
+            cfg.AddOpenBehavior(typeof(UnhandledExceptionBehavior<,>));
+            cfg.AddOpenBehavior(typeof(RequestBehavior<,>));
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+            cfg.AddOpenBehavior(typeof(PerformanceBehavior<,>));
+            cfg.AddOpenBehavior(typeof(CachingBehavior<,>));
+            cfg.AddOpenBehavior(typeof(FallbackBehavior<,>));
+            cfg.AddOpenBehavior(typeof(RetryPolicyBehavior<,>));
         });
 
         services.Scan(scan => scan
