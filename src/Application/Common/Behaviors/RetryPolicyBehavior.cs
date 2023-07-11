@@ -29,6 +29,12 @@ public class RetryPolicyAttribute : Attribute
     private int _sleepDuration = 200;
 
     /// <summary>
+    /// Gets or sets to enabling/disabling policy.
+    /// Defaults to true.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets the amount of times to retry the execution.
     /// Each retry the sleep duration is incremented by <see cref="SleepDuration"/>.
     /// Defaults to 3 times.
@@ -111,7 +117,7 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
 
         var retryAttr = typeof(TRequest).GetCustomAttribute<RetryPolicyAttribute>();
 
-        if (retryAttr == null)
+        if (retryAttr == null || !retryAttr.Enabled)
             return await next();
 
         var delay = Backoff.DecorrelatedJitterBackoffV2(

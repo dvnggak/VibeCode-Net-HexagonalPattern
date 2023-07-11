@@ -14,6 +14,7 @@ using Microsoft.Extensions.Hosting;
 using MsCbm.Application.Common.Interfaces;
 using MsCbm.Application.Common.Models;
 using MsCbm.Infrastructure.Persistence;
+using MsCbm.Infrastructure.Persistence.Interceptors;
 using MsCbm.Infrastructure.Services;
 using MsCbm.Infrastructure.Services.Cache;
 using MsCbm.Infrastructure.Services.Messages;
@@ -35,6 +36,8 @@ public static class ConfigureServices
     public static void AddInfrastructureServices(
         this IServiceCollection services, IWebHostEnvironment environment, AppSetting appSetting)
     {
+        services.AddScoped<AuditableEntitySaveChangesInterceptor>();
+
         services.AddEntityFrameworkNpgsql()
             .AddDbContext<ApplicationDbContext>(
                 (provider, options) =>
