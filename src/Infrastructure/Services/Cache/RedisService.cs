@@ -9,16 +9,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Extensions;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Application.Common.Utils;
-using MsCbm.Application.Dtos;
+using NetCa.Application.Common.Extensions;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Application.Common.Utils;
+using NetCa.Application.Dtos;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using StackExchange.Redis;
 
-namespace MsCbm.Infrastructure.Services.Cache;
+namespace NetCa.Infrastructure.Services.Cache;
 
 /// <summary>
 /// RedisService

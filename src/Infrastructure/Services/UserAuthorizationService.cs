@@ -17,14 +17,14 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Exceptions;
-using MsCbm.Application.Common.Extensions;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Application.Dtos;
+using NetCa.Application.Common.Exceptions;
+using NetCa.Application.Common.Extensions;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Application.Dtos;
 using Newtonsoft.Json;
 
-namespace MsCbm.Infrastructure.Services;
+namespace NetCa.Infrastructure.Services;
 
 /// <summary>
 /// UserAuthorizationService

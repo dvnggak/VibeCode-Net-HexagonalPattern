@@ -6,9 +6,9 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MsCbm.Domain.Entities;
+using NetCa.Domain.Entities;
 
-namespace MsCbm.Infrastructure.Persistence.Configurations;
+namespace NetCa.Infrastructure.Persistence.Configurations;
 
 /// <summary>
 /// ChangelogConfiguration

@@ -7,7 +7,7 @@
 using System.Collections.Generic;
 using System.Dynamic;
 
-namespace MsCbm.Application.Common.Extensions;
+namespace NetCa.Application.Common.Extensions;
 
 /// <summary>
 /// ClassExtensions

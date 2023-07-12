@@ -15,7 +15,7 @@ using Polly.Contrib.WaitAndRetry;
 using Polly.Retry;
 using Polly.Wrap;
 
-namespace MsCbm.Application.Common.Models;
+namespace NetCa.Application.Common.Models;
 
 /// <summary>
 /// HttpHandler

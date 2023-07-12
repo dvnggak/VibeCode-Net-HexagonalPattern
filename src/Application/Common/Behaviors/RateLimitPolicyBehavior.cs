@@ -10,10 +10,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Hosting;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Models;
 using Polly.RateLimit;
 
-namespace MsCbm.Application.Common.Behaviors;
+namespace NetCa.Application.Common.Behaviors;
 
 /// <summary>
 /// Applies a rate limit policy on the MediatR request.
@@ -27,7 +27,7 @@ public class RateLimitPolicyAttribute : Attribute
     private int _burst = 1;
 
     /// <summary>
-    /// Gets or sets to enabling/disabling policy.
+    /// Gets or sets a value indicating whether gets or sets to enabling/disabling policy.
     /// Defaults to true.
     /// </summary>
     public bool Enabled { get; set; } = true;

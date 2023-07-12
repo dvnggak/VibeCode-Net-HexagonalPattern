@@ -11,12 +11,12 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Exceptions;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Exceptions;
+using NetCa.Application.Common.Models;
 using Polly;
 using Polly.Contrib.WaitAndRetry;
 
-namespace MsCbm.Application.Common.Behaviors;
+namespace NetCa.Application.Common.Behaviors;
 
 /// <summary>
 /// Applies a retry policy on the MediatR request.
@@ -29,7 +29,7 @@ public class RetryPolicyAttribute : Attribute
     private int _sleepDuration = 200;
 
     /// <summary>
-    /// Gets or sets to enabling/disabling policy.
+    /// Gets or sets a value indicating whether gets or sets to enabling/disabling policy.
     /// Defaults to true.
     /// </summary>
     public bool Enabled { get; set; } = true;

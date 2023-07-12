@@ -11,15 +11,15 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using MsCbm.Api.Extensions;
-using MsCbm.Api.Filters;
-using MsCbm.Application.Common.Extensions;
-using MsCbm.Application.Common.Models;
-using MsCbm.Application.Development.Commands;
-using MsCbm.Application.Dtos;
+using NetCa.Api.Extensions;
+using NetCa.Api.Filters;
+using NetCa.Application.Common.Extensions;
+using NetCa.Application.Common.Models;
+using NetCa.Application.Development.Commands;
+using NetCa.Application.Dtos;
 using NSwag.Annotations;
 
-namespace MsCbm.Api.Controllers;
+namespace NetCa.Api.Controllers;
 
 /// <summary>
 /// Represents RESTful of DevelopmentController

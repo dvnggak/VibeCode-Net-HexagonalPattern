@@ -8,11 +8,11 @@ using System.Reflection;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
-using MsCbm.Application.Common.Behaviors;
-using MsCbm.Application.Common.Interfaces;
+using NetCa.Application.Common.Behaviors;
+using NetCa.Application.Common.Interfaces;
 using Scrutor;
 
-namespace MsCbm.Application;
+namespace NetCa.Application;
 
 /// <summary>
 /// ConfigureServices

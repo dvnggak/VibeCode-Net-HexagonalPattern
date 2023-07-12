@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace MsCbm.Api.Controllers;
+namespace NetCa.Api.Controllers;
 
 /// <summary>
 /// Represents RESTful of ApitoApi

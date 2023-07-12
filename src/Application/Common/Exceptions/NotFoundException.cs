@@ -7,7 +7,7 @@
 using System;
 using System.Runtime.Serialization;
 
-namespace MsCbm.Application.Common.Exceptions;
+namespace NetCa.Application.Common.Exceptions;
 
 /// <summary>
 /// NotFoundException

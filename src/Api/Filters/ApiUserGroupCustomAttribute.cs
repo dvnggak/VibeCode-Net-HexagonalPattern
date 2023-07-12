@@ -6,7 +6,7 @@
 
 using System;
 
-namespace MsCbm.Api.Filters;
+namespace NetCa.Api.Filters;
 
 /// <summary>
 /// ApiUserGroupCustomAttribute

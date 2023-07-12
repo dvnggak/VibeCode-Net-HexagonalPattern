@@ -16,14 +16,14 @@ using Azure.Storage.Blobs;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Application.MessageLog.Create;
-using MsCbm.Domain.Entities;
-using MsCbm.Domain.Enums;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Application.MessageLog.Create;
+using NetCa.Domain.Entities;
+using NetCa.Domain.Enums;
 using Timeout = System.Threading.Timeout;
 
-namespace MsCbm.Infrastructure.Services.Messages;
+namespace NetCa.Infrastructure.Services.Messages;
 
 /// <summary>
 /// ConsumerService

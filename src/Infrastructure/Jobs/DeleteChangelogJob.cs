@@ -9,11 +9,11 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Changelogs.Commands.DeleteChangelog;
-using MsCbm.Application.KafkaLog.Delete;
+using NetCa.Application.Changelogs.Commands.DeleteChangelog;
+using NetCa.Application.KafkaLog.Delete;
 using Quartz;
 
-namespace MsCbm.Infrastructure.Jobs;
+namespace NetCa.Infrastructure.Jobs;
 
 /// <summary>
 /// DeleteChangelogJob
@@ -50,7 +50,7 @@ public class DeleteChangelogJob : BaseJob<DeleteChangelogJob>
         }
         catch (Exception e)
         {
-            Logger.LogError("Error when running worker delete changelog: {message}", e.Message);
+            Logger.LogError("Error when running worker delete changelog: {Message}", e.Message);
         }
         finally
         {

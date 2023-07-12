@@ -14,9 +14,9 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Models;
 
-namespace MsCbm.Api.Filters;
+namespace NetCa.Api.Filters;
 
 /// <summary>
 /// ApiAuthorizeFilterAttribute

@@ -5,11 +5,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using MsCbm.Application.Common.Extensions;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Dtos;
+using NetCa.Application.Common.Extensions;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Dtos;
 
-namespace MsCbm.Application.Development.Commands;
+namespace NetCa.Application.Development.Commands;
 
 /// <summary>
 /// CreateGroupCommand

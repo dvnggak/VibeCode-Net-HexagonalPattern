@@ -2,10 +2,10 @@
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Domain.Entities;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Domain.Entities;
 
-namespace MsCbm.Application.MessageLog.Create;
+namespace NetCa.Application.MessageLog.Create;
 
 /// <summary>
 /// CreateSendMessageCommand

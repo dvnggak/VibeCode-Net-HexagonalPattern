@@ -20,10 +20,10 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
 
-namespace MsCbm.Api.Handlers;
+namespace NetCa.Api.Handlers;
 
 /// <summary>
 /// AddHealthCheckHandler

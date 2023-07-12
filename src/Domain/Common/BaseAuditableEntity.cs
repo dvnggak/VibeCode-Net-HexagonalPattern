@@ -6,7 +6,7 @@
 
 using System;
 
-namespace MsCbm.Domain.Common;
+namespace NetCa.Domain.Common;
 
 /// <summary>
 /// BaseAuditableEntity

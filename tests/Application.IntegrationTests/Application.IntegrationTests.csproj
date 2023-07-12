@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <RootNamespace>MsCbm.Application.IntegrationTests</RootNamespace>
-    <AssemblyName>MsCbm.Application.IntegrationTests</AssemblyName>
+    <RootNamespace>NetCa.Application.IntegrationTests</RootNamespace>
+    <AssemblyName>NetCa.Application.IntegrationTests</AssemblyName>
     <IsPackable>false</IsPackable>
     <IsPublishable>false</IsPublishable>
   </PropertyGroup>
@@ -39,10 +39,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Api\Api.csproj" />
     <ProjectReference Include="..\..\src\Domain\Domain.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Data\" />
   </ItemGroup>
 
 </Project>

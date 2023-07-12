@@ -9,10 +9,10 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
 
-namespace MsCbm.Api.Middlewares;
+namespace NetCa.Api.Middlewares;
 
 /// <summary>
 /// OverrideRequestHandlerMiddleware

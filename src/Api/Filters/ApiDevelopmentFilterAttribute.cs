@@ -11,9 +11,9 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Extensions;
+using NetCa.Application.Common.Extensions;
 
-namespace MsCbm.Api.Filters;
+namespace NetCa.Api.Filters;
 
 /// <summary>
 /// ApiDevelopmentFilterAttribute

@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <RootNamespace>MsCbm.Api</RootNamespace>
-    <AssemblyName>MsCbm.Api</AssemblyName>
+    <RootNamespace>NetCa.Api</RootNamespace>
+    <AssemblyName>NetCa.Api</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PreserveCompilationContext>false</PreserveCompilationContext>
     <IsWebConfigTransformDisabled>true</IsWebConfigTransformDisabled>

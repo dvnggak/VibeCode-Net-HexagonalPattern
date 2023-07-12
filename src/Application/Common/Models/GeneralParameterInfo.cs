@@ -6,7 +6,7 @@
 
 using System;
 
-namespace MsCbm.Application.Common.Models;
+namespace NetCa.Application.Common.Models;
 
 /// <summary>
 /// GeneralParameterInfo

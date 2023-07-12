@@ -8,9 +8,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using MsCbm.Domain.Common;
+using NetCa.Domain.Common;
 
-namespace MsCbm.Infrastructure.Extensions;
+namespace NetCa.Infrastructure.Extensions;
 
 /// <summary>
 /// MediatorExtension

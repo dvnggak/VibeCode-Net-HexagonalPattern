@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <RootNamespace>MsCbm.Infrastructure</RootNamespace>
-    <AssemblyName>MsCbm.Infrastructure</AssemblyName>
+    <RootNamespace>NetCa.Infrastructure</RootNamespace>
+    <AssemblyName>NetCa.Infrastructure</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PreserveCompilationContext>false</PreserveCompilationContext>
   </PropertyGroup>
@@ -25,9 +25,5 @@
   
   <ItemGroup>
     <ProjectReference Include="..\Application\Application.csproj" />
-  </ItemGroup>
-  
-  <ItemGroup>
-    <Folder Include="Migrations\" />
   </ItemGroup>
 </Project>

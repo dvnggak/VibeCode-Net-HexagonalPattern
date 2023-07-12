@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using FluentAssertions;
 using FluentValidation.Results;
-using MsCbm.Application.Common.Exceptions;
+using NetCa.Application.Common.Exceptions;
 using NUnit.Framework;
 
-namespace MsCbm.Application.UnitTests.Common.Exceptions
+namespace NetCa.Application.UnitTests.Common.Exceptions
 {
     public class ValidationExceptionTests
     {
@@ -27,8 +27,8 @@ namespace MsCbm.Application.UnitTests.Common.Exceptions
 
             var actual = new ValidationException(failures).Errors;
 
-            actual.Keys.Should().BeEquivalentTo(new[] { "Age" });
-            actual["Age"].Should().BeEquivalentTo(new[] { "must be over 18" });
+            actual.Keys.Should().BeEquivalentTo("Age");
+            actual["Age"].Should().BeEquivalentTo("must be over 18");
         }
 
         [Test]
@@ -46,21 +46,11 @@ namespace MsCbm.Application.UnitTests.Common.Exceptions
 
             var actual = new ValidationException(failures).Errors;
 
-            actual.Keys.Should().BeEquivalentTo(new[] { "Password", "Age" });
+            actual.Keys.Should().BeEquivalentTo("Password", "Age");
 
-            actual["Age"].Should().BeEquivalentTo(new[]
-            {
-                "must be 25 or younger",
-                "must be 18 or older",
-            });
+            actual["Age"].Should().BeEquivalentTo("must be 25 or younger", "must be 18 or older");
 
-            actual["Password"].Should().BeEquivalentTo(new[]
-            {
-                "must contain lower case letter",
-                "must contain upper case letter",
-                "must contain at least 8 characters",
-                "must contain a digit",
-            });
+            actual["Password"].Should().BeEquivalentTo("must contain lower case letter", "must contain upper case letter", "must contain at least 8 characters", "must contain a digit");
         }
     }
 }

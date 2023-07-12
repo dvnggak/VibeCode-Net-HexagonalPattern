@@ -7,7 +7,7 @@
 using System;
 using System.Globalization;
 
-namespace MsCbm.Application.Common.Extensions;
+namespace NetCa.Application.Common.Extensions;
 
 /// <summary>
 /// DateExtensions

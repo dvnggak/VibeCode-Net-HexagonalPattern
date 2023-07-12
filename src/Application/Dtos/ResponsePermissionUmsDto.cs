@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace MsCbm.Application.Dtos;
+namespace NetCa.Application.Dtos;
 
 #pragma warning disable
 public record ResponsePermissionUmsVm

@@ -11,9 +11,9 @@ using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using JsonApiSerializer.JsonApi;
 using Microsoft.EntityFrameworkCore;
-using MsCbm.Application.Common.Extensions;
+using NetCa.Application.Common.Extensions;
 
-namespace MsCbm.Application.Common.Mappings;
+namespace NetCa.Application.Common.Mappings;
 
 /// <summary>
 /// MappingExtensions

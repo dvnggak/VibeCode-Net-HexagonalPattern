@@ -4,11 +4,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
 using Z.EntityFramework.Plus;
 
-namespace MsCbm.Application.KafkaLog.Delete;
+namespace NetCa.Application.KafkaLog.Delete;
 
 /// <summary>
 /// DeleteSendMessageCommand

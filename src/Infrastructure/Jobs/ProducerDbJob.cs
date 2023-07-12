@@ -4,11 +4,11 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
 using Quartz;
 
-namespace MsCbm.Infrastructure.Jobs;
+namespace NetCa.Infrastructure.Jobs;
 
 /// <summary>
 /// ProducerDbJob
@@ -64,7 +64,7 @@ public class ProducerDbJob : BaseJob<ProducerDbJob>
         }
         catch (Exception e)
         {
-            Logger.LogError("Error when running worker produce message from database: {message}", e.Message);
+            Logger.LogError("Error when running worker produce message from database: {Message}", e.Message);
         }
 
         Logger.LogDebug("Produce message from database done");

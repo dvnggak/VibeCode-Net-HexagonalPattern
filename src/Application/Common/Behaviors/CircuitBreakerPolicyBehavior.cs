@@ -11,15 +11,15 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Exceptions;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Exceptions;
+using NetCa.Application.Common.Models;
 using Polly;
 using Polly.Bulkhead;
 using Polly.CircuitBreaker;
 using Polly.RateLimit;
 using Polly.Timeout;
 
-namespace MsCbm.Application.Common.Behaviors;
+namespace NetCa.Application.Common.Behaviors;
 
 /// <summary>
 /// Applies a circuit breaker policy on the MediatR request.
@@ -32,7 +32,7 @@ public class CircuitBreakerPolicyAttribute : Attribute
     private int _durationOfBreak = 30;
 
     /// <summary>
-    /// Gets or sets to enabling/disabling policy.
+    /// Gets or sets a value indicating whether gets or sets to enabling/disabling policy.
     /// Defaults to true.
     /// </summary>
     public bool Enabled { get; set; } = true;
@@ -124,7 +124,7 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
 
         var circuitBreakerAttr = typeof(TRequest).GetCustomAttribute<CircuitBreakerPolicyAttribute>();
 
-        if ((circuitBreakerAttr != null && !circuitBreakerAttr.Enabled) || 
+        if ((circuitBreakerAttr != null && !circuitBreakerAttr.Enabled) ||
             (circuitBreakerAttr == null && !_circuitBreakerPolicy.Enabled))
             return await next();
 
