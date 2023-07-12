@@ -214,7 +214,7 @@ public class LifetimeEventsHostedService : IHostedService
 
     private void Send()
     {
-        _logger.LogDebug("Sending message to MsTeam with color {color}", _tmpl.ThemeColor);
+        _logger.LogDebug("Sending message to MsTeam with color {Color}", _tmpl.ThemeColor);
 
         if (_tmpl != null)
             SendToMsTeams.Send(_appSetting, _tmpl).ConfigureAwait(false);

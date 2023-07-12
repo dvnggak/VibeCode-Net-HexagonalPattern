@@ -106,7 +106,7 @@ public static class Queryable
                 {
                     var values = filter.Select(f => f.Value).ToArray();
 
-                    Logger.LogDebug("Filter {type} with {where} {values}", _type, where, values);
+                    Logger.LogDebug("Filter {Type} with {Where} {Values}", _type, where, values);
 
                     source = source.Where(where, values);
                 }
@@ -114,7 +114,7 @@ public static class Queryable
         }
         catch (Exception e)
         {
-            Logger.LogWarning("Failed to filter {message}", e.Message);
+            Logger.LogWarning("Failed to filter {Message}", e.Message);
         }
 
         return source;
@@ -153,7 +153,7 @@ public static class Queryable
     {
         var skip = pageSize * (pageNumber - 1);
 
-        Logger.LogDebug("Try to skip {skip} and take {pageSize}", skip, pageSize);
+        Logger.LogDebug("Try to skip {Skip} and take {PageSize}", skip, pageSize.ToString());
 
         return source
             .Skip(skip)
@@ -205,7 +205,7 @@ public static class Queryable
         }
         catch (Exception e)
         {
-            Logger.LogWarning("Operator {operator} not part of the Dictionary: {message}", filter.Operator, e.Message);
+            Logger.LogWarning("Operator {Operator} not part of the Dictionary: {Message}", filter.Operator, e.Message);
         }
 
         return null;
@@ -222,14 +222,14 @@ public static class Queryable
                     logic,
                     filter.Field,
                     comparison,
-                    index);
+                    index.ToString());
             }
 
             return string.Format(
                 "({0} != null && !{0}.ToString().{1}(@{2}))",
                 filter.Field,
                 comparison,
-                index);
+                index.ToString());
         }
 
         if (comparison != "StartsWith" && comparison != "EndsWith" && comparison != "Contains")
@@ -242,18 +242,18 @@ public static class Queryable
         if (index > 0)
         {
             return string.Format(
-                "{0} ({1} != null && {1}.ToString().{2}(@{3}))",
+                "{0} ({1} != null && {1}.ToString().ToLower().{2}(@{3}))",
                 logic,
                 filter.Field,
                 comparison,
-                index);
+                index.ToString());
         }
 
         return string.Format(
-            "({0} != null && {0}.{1}(@{2}))",
+            "({0} != null && {0}.ToString().ToLower().{1}(@{2}))",
             filter.Field,
             comparison,
-            index);
+            index.ToString());
     }
 
     /// <summary>
@@ -272,13 +272,13 @@ public static class Queryable
         {
             var ordering = string.Join(",", sort.Select(s => $"{s.Field} {s.Direction}"));
 
-            Logger.LogDebug("Try to sort {type} with {ordering}", _type, ordering);
+            Logger.LogDebug("Try to sort {Type} with {Ordering}", _type, ordering);
 
             return source.OrderBy(ordering);
         }
         catch (ParseException e)
         {
-            Logger.LogWarning("sortBy include field not part of the {type}: {message}", _type, e.Message);
+            Logger.LogWarning("sortBy include field not part of the {Type}: {Message}", _type, e.Message);
         }
 
         return source;
