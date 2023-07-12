@@ -28,7 +28,7 @@ public static class Convert
     /// <returns></returns>
     public static string ToTimeStamp(this DateTime date)
     {
-        long timestamp = date.Ticks - new DateTime(1970, 1, 1).Ticks;
+        long timestamp = date.Ticks - DateTime.UnixEpoch.Ticks;
         timestamp /= TimeSpan.TicksPerSecond;
         return timestamp.ToString();
     }

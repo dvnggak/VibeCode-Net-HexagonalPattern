@@ -19,6 +19,7 @@ using NetCa.Infrastructure.Services;
 using NetCa.Infrastructure.Services.Cache;
 using NetCa.Infrastructure.Services.Messages;
 using Quartz;
+using Quartz.AspNetCore;
 
 namespace NetCa.Infrastructure;
 
