@@ -1,95 +1,155 @@
-using System;
+﻿using System;
+using System.Text;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Rewrite;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging;
+using NetCa.Api;
 using NetCa.Api.Handlers;
+using NetCa.Api.Middlewares;
+using NetCa.Application;
+using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Models;
+using NetCa.Infrastructure;
+using NSwag;
 using Serilog;
 
-namespace NetCa.Api;
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog((hostingContext, loggerConfiguration) =>
+{
+    loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration).WriteTo
+        .Console();
+});
+
+builder.Configuration.AddJsonFile("appsettings.json", optional: true, true);
+builder.Configuration.AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, false);
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, true);
+builder.Configuration.AddEnvironmentVariables();
+builder.Configuration.AddCommandLine(args);
+
+var appSetting = builder.Configuration.Get<AppSetting>();
+
+builder.Services.AddApiServices(builder.Environment, builder.WebHost, appSetting);
+builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructureServices(builder.Environment, appSetting);
+builder.Services.AddMvc(options => options.EnableEndpointRouting = false);
+
+var app = builder.Build();
+
+app.UseCorsOriginHandler(appSetting);
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseMigrationsHandler(app.Environment, appSetting);
+    app.UseDeveloperExceptionPage();
+    app.UseMigrationsEndPoint();
+    RegisteredServicesPage(app, builder.Services);
+
+    var option = new RewriteOptions();
+
+    option.AddRedirect("^$", "swagger");
+    app.UseRewriter(option);
+}
+else
+{
+    app.UseHsts();
+}
+
+app.UseHealthCheck();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseResponseCompression();
+
+if (!appSetting.IsEnableDetailError)
+{
+    Log.Debug("Activate exception middleware");
+    app.UseCustomExceptionHandler();
+}
+else
+{
+    Log.Warning("enable detail error response");
+}
+
+if (appSetting.IsEnableAuth)
+{
+    Log.Information("Activate auth middleware");
+
+    if (builder.Environment.EnvironmentName == Constants.EnvironmentNameTest)
+    {
+        app.UseLocalAuthHandler();
+    }
+    else
+    {
+        app.UseAuthHandler();
+    }
+}
+else
+{
+    Log.Warning("Disable Auth middleware");
+}
+
+app.UseOverrideRequestHandler();
+
+app.UseOverrideResponseHandler();
+
+app.UseOpenApi(x =>
+    x.PostProcess = (document, _) =>
+    {
+        document.Schemes = new[]
+        {
+            OpenApiSchema.Https, OpenApiSchema.Http
+        };
+    });
+
+app.UseSwaggerUi3(settings =>
+{
+    settings.Path = "/swagger";
+    settings.EnableTryItOut = true;
+});
+
+app.UseMvc();
+
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.All
+});
+
+Log.Information("Starting host");
+
+app.Run();
+
+void RegisteredServicesPage(IApplicationBuilder appBuilder, IServiceCollection services)
+{
+    appBuilder.Map("/services", build => build.Run(async context =>
+    {
+        var sb = new StringBuilder();
+        sb.Append("<h1>Registered Services</h1>");
+        sb.Append("<table><thead>");
+        sb.Append("<tr><th>Type</th><th>Lifetime</th><th>Instance</th></tr>");
+        sb.Append("</thead><tbody>");
+        foreach (var svc in services)
+        {
+            sb.Append("<tr>");
+            sb.Append($"<td>{svc.ServiceType.FullName}</td>");
+            sb.Append($"<td>{svc.Lifetime}</td>");
+            sb.Append($"<td>{svc.ImplementationType?.FullName}</td>");
+            sb.Append("</tr>");
+        }
+
+        sb.Append("</tbody></table>");
+        await context.Response.WriteAsync(sb.ToString());
+    }));
+}
 
 /// <summary>
 /// Program
 /// </summary>
-public static class Program
+public partial class Program
 {
-    /// <summary>
-    /// Main function
-    /// </summary>
-    /// <param name="args"></param>
-    public static void Main(string[] args)
-    {
-        var host = CreateWebHostBuilder(args).Build();
-        try
-        {
-            Log.Information("Starting host");
-            host.Run();
-        }
-        catch (Exception ex)
-        {
-            Log.Fatal(ex, "Host terminated unexpectedly");
-        }
-        finally
-        {
-            Log.CloseAndFlush();
-        }
-    }
-
-    private static IHostBuilder CreateWebHostBuilder(string[] args)
-    {
-        var services = new ServiceCollection();
-        var appSetting = new AppSetting();
-
-        services.AddOptions();
-
-        return Host.CreateDefaultBuilder(args)
-            .ConfigureAppConfiguration((hostingContext, config) =>
-            {
-                var env = hostingContext.HostingEnvironment;
-
-                config.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-                    .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true, reloadOnChange: true)
-                    .AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
-
-                config.AddEnvironmentVariables();
-
-                config.AddCommandLine(args);
-            })
-            .ConfigureWebHostDefaults(webBuilder =>
-            {
-                webBuilder.UseKestrel((hostingContext, option) =>
-                {
-                    services.Configure<AppSetting>(hostingContext.Configuration);
-                    appSetting = services
-                        .BuildServiceProvider()
-                        .GetService<IOptionsSnapshot<AppSetting>>()?.Value ?? new AppSetting();
-
-                    option.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(appSetting.Kestrel.KeepAliveTimeoutInM);
-                    option.Limits.MinRequestBodyDataRate = new MinDataRate(
-                        appSetting.Kestrel.MinRequestBodyDataRate.BytesPerSecond,
-                        TimeSpan.FromSeconds(appSetting.Kestrel.MinRequestBodyDataRate.GracePeriod));
-                    option.Limits.MinResponseDataRate = new MinDataRate(
-                        appSetting.Kestrel.MinResponseDataRate.BytesPerSecond,
-                        TimeSpan.FromSeconds(appSetting.Kestrel.MinResponseDataRate.GracePeriod));
-                    option.AddServerHeader = false;
-                });
-                webBuilder.UseStartup<Startup>();
-            })
-            .UseSerilog((hostingContext, loggerConfiguration) =>
-            {
-                services.Configure<AppSetting>(hostingContext.Configuration);
-                services.AddMemoryCache();
-                appSetting = services
-                    .BuildServiceProvider()
-                    .GetService<IOptionsSnapshot<AppSetting>>()?.Value ?? new AppSetting();
-                var memoryCache = services.BuildServiceProvider().GetService<IMemoryCache>();
-                var sink = new LogEventSinkHandler(appSetting, memoryCache);
-                loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration).WriteTo
-                    .Sink(sink);
-            });
-    }
 }
