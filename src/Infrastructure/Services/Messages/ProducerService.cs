@@ -129,7 +129,7 @@ public class ProducerService : IProducerService
 
             try
             {
-                var redisMessage = new MessageDto
+                var redisMessage = new MessageBrokerDto
                 {
                     Name = topic,
                     Value = message
@@ -158,7 +158,7 @@ public class ProducerService : IProducerService
 
     private async Task SaveMessageToDb(string topic, string message, bool isSend = false)
     {
-        var record = new KafkaMessage
+        var record = new MessageBroker
         {
             Id = Guid.NewGuid(),
             StoredDate = DateTime.UtcNow,
@@ -167,6 +167,6 @@ public class ProducerService : IProducerService
             IsSend = isSend
         };
 
-        await _mediator.Send(new CreateSendMessageCommand { Message = record });
+        await _mediator.Send(new CreateSendMessageCommand { MessageBroker = record });
     }
 }

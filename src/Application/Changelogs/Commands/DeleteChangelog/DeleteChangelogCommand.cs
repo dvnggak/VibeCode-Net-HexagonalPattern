@@ -57,8 +57,10 @@ public class DeleteChangelogCommand : IRequest<bool>
             {
                 int lifeTime = _appSetting.DataLifetime.Changelog;
 
+                var date = DateTime.UtcNow.AddDays(-lifeTime);
+
                 await _context.Changelogs
-                    .Where(x => DateTime.UtcNow.AddDays(-lifeTime) > x.ChangeDate)
+                    .Where(x => date > x.ChangeDate)
                     .DeleteAsync(cancellationToken);
 
                 status = true;

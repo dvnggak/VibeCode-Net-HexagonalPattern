@@ -14,7 +14,7 @@ namespace NetCa.Application.IntegrationTests.MessageLog.Command;
 /// <summary>
 /// CreateReceivedMessageCommandTest
 /// </summary>
-public class CreateReceivedMessageCommandTest
+public class CreateReceivedMessageCommandTest : BaseTestFixture
 {
     [Test]
     public async Task ShouldCreateReceivedMessage()
@@ -26,12 +26,12 @@ public class CreateReceivedMessageCommandTest
 
         var query = new CreateReceivedMessageCommand
         {
-            Message = new RecievedKafkaMessages { Id = id }
+            Message = new ReceivedMessageBroker { Id = id }
         };
 
-        (await SendAsync(query)).Should();
+        await SendAsync(query);
 
-        var test = await context.RecievedKafkaMessages
+        var test = await context.ReceivedMessageBroker
             .FirstOrDefaultAsync(x => x.Id.Equals(id));
 
         test.Should().NotBeNull();

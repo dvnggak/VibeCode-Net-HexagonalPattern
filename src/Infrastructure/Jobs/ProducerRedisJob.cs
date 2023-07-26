@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Application.Dtos;
@@ -57,7 +58,7 @@ public class ProducerRedisJob : BaseJob<ProducerRedisJob>
                     if (value == null)
                         break;
 
-                    var redisMessage = JsonConvert.DeserializeObject<MessageDto>(value, JsonExtensions.SerializerSettings());
+                    var redisMessage = JsonConvert.DeserializeObject<MessageBrokerDto>(value, JsonExtensions.SerializerSettings());
 
                     await _producerService.SendAsync(redisMessage.Name, redisMessage.Value);
                 }

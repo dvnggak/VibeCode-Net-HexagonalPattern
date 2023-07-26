@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using NetCa.Application.KafkaLog.Delete;
+using NetCa.Application.MessageLog.Delete;
 using NetCa.Domain.Entities;
 using NetCa.Infrastructure.Persistence;
 using NUnit.Framework;
@@ -14,7 +14,7 @@ namespace NetCa.Application.IntegrationTests.MessageLog.Command;
 /// <summary>
 /// DeleteSendMessageCommandTest
 /// </summary>
-public class DeleteSendMessageCommandTest
+public class DeleteSendMessageCommandTest : BaseTestFixture
 {
     [Test]
     [TestCase("2000-01-01", true)]
@@ -28,7 +28,7 @@ public class DeleteSendMessageCommandTest
 
         var id = Guid.NewGuid();
 
-        context.KafkaMessage.Add(new KafkaMessage
+        context.MessageBroker.Add(new MessageBroker
         {
             Id = id,
             StoredDate = changeDate
@@ -36,7 +36,7 @@ public class DeleteSendMessageCommandTest
 
         await context.SaveChangesAsync();
 
-        var test = await context.KafkaMessage
+        var test = await context.MessageBroker
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id.Equals(id));
 
@@ -44,7 +44,7 @@ public class DeleteSendMessageCommandTest
 
         (await SendAsync(query)).Should().BeTrue();
 
-        test = await context.KafkaMessage
+        test = await context.MessageBroker
             .FirstOrDefaultAsync(x => x.Id.Equals(id));
 
         if (shouldDelete)

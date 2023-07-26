@@ -60,9 +60,14 @@ public readonly record struct Constants
     #region environment
 
     /// <summary>
-    /// EnvirontmentNameTest
+    /// EnvironmentNameTest
     /// </summary>
     public const string EnvironmentNameTest = "Test";
+
+    /// <summary>
+    /// ApplicationName
+    /// </summary>
+    public const string ApplicationName = "NetCa.Api";
 
     #endregion environment
 

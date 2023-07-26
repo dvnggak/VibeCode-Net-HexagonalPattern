@@ -61,9 +61,10 @@ public static class ConfigureServices
                                     options.EnableDetailedErrors();
                                 }
                             }),
-                ServiceLifetime.Transient);
+                ServiceLifetime.Scoped);
 
         services.AddTransient<IApplicationDbContext>(provider => provider.GetService<ApplicationDbContext>());
+        services.AddScoped<ApplicationDbContextInitializer>();
         services.AddTransient<IDateTime, DateTimeService>();
 
         services.AddScoped<IUserAuthorizationService, UserAuthorizationService>();
@@ -94,6 +95,7 @@ public static class ConfigureServices
             {
                 options.DefaultMaxRunTime = TimeSpan.FromMinutes(appSetting.BackgroundJob.DefaultMaxRunTime);
             });
+
             q.InterruptJobsOnShutdown = false;
             q.InterruptJobsOnShutdownWithWait = true;
 

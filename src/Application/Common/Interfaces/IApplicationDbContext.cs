@@ -20,8 +20,8 @@ public interface IApplicationDbContext
 {
 #pragma warning disable
     public DbSet<Changelog> Changelogs { get; set; }
-    public DbSet<KafkaMessage> KafkaMessage { get; set; }
-    public DbSet<RecievedKafkaMessages> RecievedKafkaMessages { get; set; }
+    public DbSet<MessageBroker> MessageBroker { get; set; }
+    public DbSet<ReceivedMessageBroker> ReceivedMessageBroker { get; set; }
 #pragma warning restore
 
     /// <summary>

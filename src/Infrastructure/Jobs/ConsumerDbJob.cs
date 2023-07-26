@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -71,7 +72,7 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
             var tasks = new List<Task>();
             byte[] status = { (byte)ProcessStatus.Incoming, (byte)ProcessStatus.Process };
 
-            var messages = await db.RecievedKafkaMessages
+            var messages = await db.ReceivedMessageBroker
                 .Where(x => x.Topic.ToLower().Equals(topic.NullSafeToLower()) &&
                     status.Contains((byte)x.Status))
                 .OrderByDescending(x => x.Status)
@@ -111,7 +112,7 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
     /// <param name="message"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task ProcessMessage(string topicName, RecievedKafkaMessages message, CancellationToken cancellationToken)
+    public async Task ProcessMessage(string topicName, ReceivedMessageBroker message, CancellationToken cancellationToken)
     {
         var stopWatch = new Stopwatch();
         stopWatch.Start();
@@ -125,10 +126,10 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
         message.Status = (byte)ProcessStatus.Process;
         message.TimeProcess = DateTime.UtcNow;
 
-        await db.RecievedKafkaMessages
+        await db.ReceivedMessageBroker
             .Where(x => x.Id.Equals(message.Id))
             .UpdateAsync(
-                x => new RecievedKafkaMessages
+                x => new ReceivedMessageBroker
                 {
                     Status = message.Status,
                     TimeProcess = message.TimeProcess
@@ -140,7 +141,7 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
             switch (topicName)
             {
                 default:
-                    await Task.Delay(0);
+                    await Task.Delay(0, cancellationToken);
                     break;
             }
 
@@ -168,10 +169,10 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
 
         message.TimeFinish = message.Status == (byte)ProcessStatus.Process ? null : DateTime.UtcNow;
 
-        await db.RecievedKafkaMessages
+        await db.ReceivedMessageBroker
             .Where(x => x.Id.Equals(message.Id))
             .UpdateAsync(
-                x => new RecievedKafkaMessages
+                x => new ReceivedMessageBroker
                 {
                     Status = message.Status,
                     Error = message.Error,
@@ -184,7 +185,7 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
         Logger.LogInformation(
             "Process message from database success with topic '{TopicName}' ({Elapsed}ms)",
             topicName,
-            stopWatch.Elapsed.TotalMilliseconds);
+            stopWatch.Elapsed.TotalMilliseconds.ToString(CultureInfo.InvariantCulture));
 
         stopWatch.Stop();
     }

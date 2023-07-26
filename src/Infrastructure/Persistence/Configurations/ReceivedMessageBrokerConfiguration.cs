@@ -5,20 +5,19 @@ using NetCa.Domain.Entities;
 namespace NetCa.Infrastructure.Persistence.Configurations;
 
 /// <summary>
-/// RecievedKafkaMessagesConfiguration
+/// ReceivedMessageBrokerConfiguration
 /// </summary>
-public class RecievedKafkaMessagesConfiguration : IEntityTypeConfiguration<RecievedKafkaMessages>
+public class ReceivedMessageBrokerConfiguration : IEntityTypeConfiguration<ReceivedMessageBroker>
 {
     /// <summary>
-    /// Configure RecievedKafkaMessages
+    /// Configure ReceivedMessageBroker
     /// </summary>
     /// <param name="builder"></param>
-    public void Configure(EntityTypeBuilder<RecievedKafkaMessages> builder)
+    public void Configure(EntityTypeBuilder<ReceivedMessageBroker> builder)
     {
         builder.HasKey(e => e.Id);
 
         builder.Property(e => e.Id)
-            .HasColumnName("RecievedKafkaMessagesId")
             .HasColumnType("uuid")
             .ValueGeneratedOnAdd();
 
@@ -30,13 +29,13 @@ public class RecievedKafkaMessagesConfiguration : IEntityTypeConfiguration<Recie
             .HasColumnType("text");
 
         builder.Property(e => e.TimeIn)
-            .HasColumnType("Timestamp");
+            .HasColumnType("timestamp");
 
         builder.Property(e => e.TimeProcess)
-            .HasColumnType("Timestamp");
+            .HasColumnType("timestamp");
 
         builder.Property(e => e.TimeFinish)
-            .HasColumnType("Timestamp");
+            .HasColumnType("timestamp");
 
         builder.Property(e => e.Error)
             .HasColumnType("text");

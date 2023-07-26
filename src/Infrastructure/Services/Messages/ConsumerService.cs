@@ -46,7 +46,8 @@ public class ConsumerService : BaseWorkerService
     /// <param name="logger"></param>
     /// <param name="redisService"></param>
     /// <param name="appSetting"></param>
-    public ConsumerService(IServiceProvider serviceProvider, ILogger<ConsumerService> logger, IRedisService redisService, AppSetting appSetting)
+    public ConsumerService(IServiceProvider serviceProvider, ILogger<ConsumerService> logger,
+        IRedisService redisService, AppSetting appSetting)
     {
         _appSetting = appSetting;
         _serviceProvider = serviceProvider;
@@ -56,7 +57,7 @@ public class ConsumerService : BaseWorkerService
 
         _options = new EventProcessorClientOptions
         {
-            RetryOptions = new ()
+            RetryOptions = new EventHubsRetryOptions
             {
                 Mode = EventHubsRetryMode.Exponential,
                 MaximumRetries = messaging.MaximumRetries,
@@ -95,7 +96,7 @@ public class ConsumerService : BaseWorkerService
         {
             try
             {
-                _logger.LogDebug("Process consume message with topic '{topic}'", topic);
+                _logger.LogDebug("Process consume message with topic '{Topic}'", topic);
 
                 var processed = false;
 
@@ -125,7 +126,7 @@ public class ConsumerService : BaseWorkerService
                 {
                     _logger.LogError(
                         e,
-                        "Error when processing message with topic '{topic}': {message}",
+                        "Error when processing message with topic '{Topic}': {Message}",
                         topic,
                         e.Message);
 
@@ -151,7 +152,7 @@ public class ConsumerService : BaseWorkerService
                         {
                             _logger.LogError(
                                 ex,
-                                "Failed to trying save message with topic '{topic}' to database/redis: {message}",
+                                "Failed to trying save message with topic '{Topic}' to database/redis: {Message}",
                                 topic,
                                 ex.Message);
 
@@ -169,13 +170,13 @@ public class ConsumerService : BaseWorkerService
                 }
 
                 if (processed)
-                    _logger.LogDebug("Data processed with value: \n {value}", value);
+                    _logger.LogDebug("Data processed with value: \n {Value}", value);
 
-                _logger.LogDebug("Consume message done with topic '{topic}'", topic);
+                _logger.LogDebug("Consume message done with topic '{Topic}'", topic);
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Error when consume message with topic '{topic}': {message}", topic, e.Message);
+                _logger.LogError(e, "Error when consume message with topic '{Topic}': {Message}", topic, e.Message);
             }
 
             await eventArgs.UpdateCheckpointAsync(eventArgs.CancellationToken);
@@ -183,8 +184,10 @@ public class ConsumerService : BaseWorkerService
 
         Task ProcessErrorHandler(ProcessErrorEventArgs eventArgs)
         {
-            _logger.LogError("Partition '{partitionId}': an unhandled exception was encountered. This was not expected to happen.", eventArgs.PartitionId);
-            _logger.LogError(eventArgs.Exception, "{message}", eventArgs.Exception.Message);
+            _logger.LogError(
+                "Partition '{PartitionId}': an unhandled exception was encountered. This was not expected to happen",
+                eventArgs.PartitionId);
+            _logger.LogError(eventArgs.Exception, "{Message}", eventArgs.Exception.Message);
 
             return Task.CompletedTask;
         }
@@ -201,11 +204,11 @@ public class ConsumerService : BaseWorkerService
             }
             catch (TaskCanceledException e)
             {
-                _logger.LogWarning(e, "Consume message with topic '{topic}' has been cancelled.", topic);
+                _logger.LogWarning(e, "Consume message with topic '{Topic}' has been cancelled", topic);
             }
             finally
             {
-                processor.StopProcessing();
+                await processor.StopProcessingAsync(cancellationToken);
             }
         }
         catch (Exception e)
@@ -213,10 +216,10 @@ public class ConsumerService : BaseWorkerService
             switch (e)
             {
                 case TaskCanceledException:
-                    _logger.LogWarning(e, "Consume message with topic '{topic}' has been cancelled.", topic);
+                    _logger.LogWarning(e, "Consume message with topic '{Topic}' has been cancelled", topic);
                     break;
                 default:
-                    _logger.LogError(e, "Error when consume message with topic '{topic}': {message}", topic, e.Message);
+                    _logger.LogError(e, "Error when consume message with topic '{Topic}': {Message}", topic, e.Message);
                     break;
             }
         }
@@ -234,7 +237,7 @@ public class ConsumerService : BaseWorkerService
     /// <returns></returns>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("ConsumerService is runing");
+        _logger.LogInformation("ConsumerService is running");
         await RunJob(stoppingToken);
     }
 
@@ -253,7 +256,8 @@ public class ConsumerService : BaseWorkerService
                     }
                     catch (Exception e)
                     {
-                        _logger.LogError(e, "Error when consume message with topic '{topic}': {message}", topicData.Key, e.Message);
+                        _logger.LogError(e, "Error when consume message with topic '{Topic}': {Message}", topicData.Key,
+                            e.Message);
                     }
                 },
                 cancellationToken));
@@ -267,12 +271,13 @@ public class ConsumerService : BaseWorkerService
         await _redisService.ListRightPushAsync(Constants.RedisSubKeyConsumeMessage, value, topic);
     }
 
-    private async Task SaveMessageToDb(EventData result, string topic, string partition, CancellationToken cancellationToken, string error = null)
+    private async Task SaveMessageToDb(EventData result, string topic, string partition,
+        CancellationToken cancellationToken, string error = null)
     {
         using var scope = _serviceProvider.CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 
-        var record = new RecievedKafkaMessages
+        var record = new ReceivedMessageBroker
         {
             Id = Guid.NewGuid(),
             Message = Encoding.UTF8.GetString(result.Body.ToArray()),

@@ -41,7 +41,8 @@ public static class ConfigureServices
     /// <param name="environment"></param>
     /// <param name="webHost"></param>
     /// <param name="appSetting"></param>
-    public static void AddApiServices(this IServiceCollection services,
+    public static void AddApiServices(
+        this IServiceCollection services,
         IWebHostEnvironment environment,
         ConfigureWebHostBuilder webHost,
         AppSetting appSetting)
@@ -103,11 +104,14 @@ public static class ConfigureServices
                 options.EnableEndpointRouting = false;
 
                 options.Filters.Add<ApiExceptionFilterAttribute>();
-                options.Filters.Add(new ProducesResponseTypeAttribute(typeof(object),
+                options.Filters.Add(new ProducesResponseTypeAttribute(
+                    typeof(object),
                     (int)System.Net.HttpStatusCode.Unauthorized));
-                options.Filters.Add(new ProducesResponseTypeAttribute(typeof(object),
+                options.Filters.Add(new ProducesResponseTypeAttribute(
+                    typeof(object),
                     (int)System.Net.HttpStatusCode.Forbidden));
-                options.Filters.Add(new ProducesResponseTypeAttribute(typeof(object),
+                options.Filters.Add(new ProducesResponseTypeAttribute(
+                    typeof(object),
                     (int)System.Net.HttpStatusCode.InternalServerError));
             })
             .AddNewtonsoftJson(options =>

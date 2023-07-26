@@ -12,9 +12,10 @@ namespace NetCa.Application.MessageLog.Create;
 /// </summary>
 public class CreateSendMessageCommand : IRequest<Unit>
 {
-#pragma warning disable
-    public KafkaMessage Message { get; set; }
-#pragma warning restore
+    /// <summary>
+    /// Gets or sets MessageBroker
+    /// </summary>
+    public MessageBroker MessageBroker { get; set; }
 
     /// <summary>
     /// Handling CreateSendMessageCommand
@@ -29,7 +30,9 @@ public class CreateSendMessageCommand : IRequest<Unit>
         /// </summary>
         /// <param name="context">Set context to perform CRUD into Database</param>
         /// <param name="logger">Set logger to perform logging</param>
-        public CreateSendMessageCommandHandler(IApplicationDbContext context, ILogger<CreateSendMessageCommandHandler> logger)
+        public CreateSendMessageCommandHandler(
+            IApplicationDbContext context,
+            ILogger<CreateSendMessageCommandHandler> logger)
         {
             _context = context;
             _logger = logger;
@@ -47,9 +50,12 @@ public class CreateSendMessageCommand : IRequest<Unit>
         /// <returns></returns>
         public async Task<Unit> Handle(CreateSendMessageCommand request, CancellationToken cancellationToken)
         {
-            _context.KafkaMessage.Add(request.Message);
+            _context.MessageBroker.Add(request.MessageBroker);
+
             await _context.SaveChangesAsync(cancellationToken);
+
             _logger.LogDebug("Save send message success");
+
             return Unit.Value;
         }
     }

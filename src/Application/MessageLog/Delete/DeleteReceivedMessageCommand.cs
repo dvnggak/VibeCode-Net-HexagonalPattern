@@ -8,7 +8,7 @@ using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using Z.EntityFramework.Plus;
 
-namespace NetCa.Application.KafkaLog.Delete;
+namespace NetCa.Application.MessageLog.Delete;
 
 /// <summary>
 /// DeleteReceivedMessageCommand
@@ -58,15 +58,17 @@ public class DeleteReceivedMessageCommand : IRequest<bool>
 
                 var lifeTime = _appSetting.DataLifetime.Changelog;
 
-                await _context.RecievedKafkaMessages
-                    .Where(x => DateTime.UtcNow.AddDays(-lifeTime) > x.TimeIn)
+                var date = DateTime.UtcNow.AddDays(-lifeTime);
+
+                await _context.ReceivedMessageBroker
+                    .Where(x => date > x.TimeIn)
                     .DeleteAsync(cancellationToken);
 
                 status = true;
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Failed to delete received message: {message}", e.Message);
+                _logger.LogError(e, "Failed to delete received message: {Message}", e.Message);
             }
 
             _logger.LogDebug("Delete received message done");
