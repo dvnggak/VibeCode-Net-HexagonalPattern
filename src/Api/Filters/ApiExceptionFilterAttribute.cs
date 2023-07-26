@@ -87,7 +87,7 @@ public class ApiExceptionFilterAttribute : ExceptionFilterAttribute
             Type = "https://tools.ietf.org/html/rfc7231#section-6.5.1"
         };
 
-        _logger.LogWarning("Client Closed Request");
+        _logger.LogWarning("Validation Exception");
 
         context.Result = new ObjectResult(details)
         {
