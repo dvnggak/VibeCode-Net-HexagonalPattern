@@ -19,7 +19,7 @@ namespace NetCa.Application.Common.Models;
 /// </summary>
 public static class Queryable
 {
-    private static readonly ILogger Logger = AppLoggingExtensions.CreateLogger("Queryable");
+    private static readonly ILogger Logger = AppLoggingExtensions.CreateLogger(nameof(Queryable));
     private static Type _type;
 
     /// <summary>
@@ -234,9 +234,9 @@ public static class Queryable
 
         if (comparison != "StartsWith" && comparison != "EndsWith" && comparison != "Contains")
         {
-            return index > 0 ?
-                $" {logic} {filter.Field} {comparison} @{index}" :
-                $"{filter.Field} {comparison} @{index}";
+            return index > 0
+                ? string.Format("{0} ({1} != null && {1}.ToLower() {2} @{3})", logic, filter.Field, comparison, index)
+                : string.Format("({0} != null && {0}.ToLower() {1} @{2})", filter.Field, comparison, index);
         }
 
         if (index > 0)
