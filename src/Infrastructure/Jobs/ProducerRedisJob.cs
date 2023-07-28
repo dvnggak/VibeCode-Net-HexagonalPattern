@@ -7,7 +7,6 @@ using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Application.Dtos;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 using Quartz;
 
 namespace NetCa.Infrastructure.Jobs;

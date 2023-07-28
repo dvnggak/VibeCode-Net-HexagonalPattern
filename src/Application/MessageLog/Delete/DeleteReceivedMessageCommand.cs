@@ -58,7 +58,7 @@ public class DeleteReceivedMessageCommand : IRequest<bool>
 
                 var lifeTime = _appSetting.DataLifetime.Changelog;
 
-                var date = DateTime.UtcNow.AddDays(-lifeTime);
+                var date = DateTime.Now.AddDays(-lifeTime);
 
                 await _context.ReceivedMessageBroker
                     .Where(x => date > x.TimeIn)

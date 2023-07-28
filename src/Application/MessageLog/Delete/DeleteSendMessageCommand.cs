@@ -58,7 +58,7 @@ public class DeleteSendMessageCommand : IRequest<bool>
 
                 var lifeTime = _appSetting.DataLifetime.Changelog;
 
-                var date = DateTime.UtcNow.AddDays(-lifeTime);
+                var date = DateTime.Now.AddDays(-lifeTime);
 
                 await _context.MessageBroker
                     .Where(x => date > x.StoredDate)

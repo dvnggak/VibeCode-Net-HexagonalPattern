@@ -16,7 +16,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using NetCa.Api;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Infrastructure.Persistence;
@@ -110,26 +109,15 @@ namespace NetCa.Application.IntegrationTests
             await context.SaveChangesAsync();
         }
 
-        /// <summary>
-        /// Find
-        /// </summary>
-        /// <param name="keyValues"></param>
-        /// <typeparam name="TEntity"></typeparam>
-        /// <returns></returns>
-        public static TEntity Find<TEntity>(params object[] keyValues)
+        public static async Task<TEntity> FindAsync<TEntity>(params object[] keyValues)
             where TEntity : class
         {
             using var scope = ScopeFactory.CreateScope();
 
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            return context.Find<TEntity>(keyValues);
+            return await context.FindAsync<TEntity>(keyValues);
         }
 
-        /// <summary>
-        /// CountAsync
-        /// </summary>
-        /// <typeparam name="TEntity"></typeparam>
-        /// <returns></returns>
         public static async Task<int> CountAsync<TEntity>()
             where TEntity : class
         {
@@ -139,6 +127,8 @@ namespace NetCa.Application.IntegrationTests
 
             return await context.Set<TEntity>().CountAsync();
         }
+
+        #region MockingData
 
         public static void MockUserId(Guid userId)
         {
@@ -194,6 +184,8 @@ namespace NetCa.Application.IntegrationTests
                 .ReturnsAsync(dict);
         }
 
+        #endregion
+
         public DbConnection GetConnection()
         {
             return _connection;
@@ -201,9 +193,7 @@ namespace NetCa.Application.IntegrationTests
 
         public async Task ResetAsync()
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
-            await conn.OpenAsync();
-            await _respawner.ResetAsync(conn);
+            await _respawner.ResetAsync(_connection);
         }
 
         public async Task DisposeAsync()
@@ -211,7 +201,7 @@ namespace NetCa.Application.IntegrationTests
             await _connection.DisposeAsync();
         }
 
-        public static async Task ResetState()
+        public static async Task ResetData()
         {
             try
             {
@@ -226,7 +216,7 @@ namespace NetCa.Application.IntegrationTests
         [OneTimeTearDown]
         public static async Task RunAfterAnyTests()
         {
-            await ResetState();
+            await ResetData();
             await _database.DisposeAsync();
             await _factory.DisposeAsync();
         }

@@ -32,7 +32,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     {
         builder.ConfigureServices((_, services) =>
         {
-            services.AddSingleton(Mock.Of<IWebHostEnvironment>(x =>
+            services.RemoveAll<IWebHostEnvironment>().AddSingleton(Mock.Of<IWebHostEnvironment>(x =>
                 x.EnvironmentName == Constants.EnvironmentNameTest && x.ApplicationName == Constants.ApplicationName));
 
             services.AddLogging();
@@ -65,19 +65,11 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 return RedisMock.Object;
             });
 
-            services.AddScoped<AuditableEntitySaveChangesInterceptor>();
-
-            services.AddEntityFrameworkNpgsql()
-            .AddDbContext<ApplicationDbContext>((provider, options) =>
-            {
-                options.UseInternalServiceProvider(provider);
-                options.UseInMemoryDatabase("testDb");
-            });
-
-            services.AddEntityFrameworkNpgsql()
+            services.RemoveAll<ApplicationDbContext>().AddEntityFrameworkNpgsql()
                 .AddDbContext<ApplicationDbContext>(
                     (provider, options) =>
                         options
+                            .AddInterceptors(provider.GetRequiredService<AuditableEntitySaveChangesInterceptor>())
                             .UseInternalServiceProvider(provider)
                             .UseNpgsql(
                                 _appSetting.ConnectionStrings.DefaultConnection,
@@ -89,7 +81,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                                         _appSetting.DatabaseSettings.MaxRetryCount,
                                         TimeSpan.FromSeconds(_appSetting.DatabaseSettings.MaxRetryDelay),
                                         null);
-                                }), ServiceLifetime.Transient);
+                                }));
         });
     }
 }

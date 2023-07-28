@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------------------
 
 using System;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Azure.Messaging.EventHubs;
@@ -20,7 +19,6 @@ using NetCa.Application.Dtos;
 using NetCa.Application.MessageLog.Create;
 using NetCa.Domain.Entities;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 
 namespace NetCa.Infrastructure.Services.Messages;
 

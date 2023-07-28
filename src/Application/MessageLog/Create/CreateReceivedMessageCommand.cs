@@ -30,7 +30,8 @@ public class CreateReceivedMessageCommand : IRequest<Unit>
         /// </summary>
         /// <param name="context">Set context to perform CRUD into Database</param>
         /// <param name="logger">Set logger to perform logging</param>
-        public CreateReceivedMessageCommandHandler(IApplicationDbContext context,
+        public CreateReceivedMessageCommandHandler(
+            IApplicationDbContext context,
             ILogger<CreateReceivedMessageCommandHandler> logger)
         {
             _context = context;
