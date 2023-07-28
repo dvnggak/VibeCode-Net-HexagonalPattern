@@ -26,10 +26,10 @@ public class CreateSendMessageCommandTest : BaseTestFixture
 
         var query = new CreateSendMessageCommand
         {
-            MessageBroker = new MessageBroker { Id = id, Message = "Test"}
+            MessageBroker = new MessageBroker { Id = id, Message = "Test" }
         };
 
-        query.MessageBroker.Message = "query.MessageBroker.Message"; 
+        query.MessageBroker.Message = "query.MessageBroker.Message";
 
         await SendAsync(query);
 

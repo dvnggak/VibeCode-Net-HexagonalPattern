@@ -60,8 +60,7 @@ public static class ConfigureServices
                                     options.EnableSensitiveDataLogging();
                                     options.EnableDetailedErrors();
                                 }
-                            }),
-                ServiceLifetime.Scoped);
+                            }), ServiceLifetime.Transient);
 
         services.AddTransient<IApplicationDbContext>(provider => provider.GetService<ApplicationDbContext>());
         services.AddScoped<ApplicationDbContextInitializer>();

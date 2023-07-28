@@ -220,7 +220,7 @@ namespace NetCa.Application.IntegrationTests
         {
             try
             {
-                 await _database.ResetAsync();
+                await _database.ResetAsync();
             }
             catch (Exception)
             {
