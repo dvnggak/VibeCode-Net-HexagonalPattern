@@ -211,11 +211,6 @@ namespace NetCa.Application.IntegrationTests
             await _connection.DisposeAsync();
         }
 
-        private static async Task ResetData()
-        {
-            await Task.Delay(0);
-        }
-
         public static async Task ResetState()
         {
             try
@@ -231,7 +226,7 @@ namespace NetCa.Application.IntegrationTests
         [OneTimeTearDown]
         public static async Task RunAfterAnyTests()
         {
-            await ResetData();
+            await ResetState();
             await _database.DisposeAsync();
             await _factory.DisposeAsync();
         }

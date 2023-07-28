@@ -30,7 +30,8 @@ public class CreateReceivedMessageCommand : IRequest<Unit>
         /// </summary>
         /// <param name="context">Set context to perform CRUD into Database</param>
         /// <param name="logger">Set logger to perform logging</param>
-        public CreateReceivedMessageCommandHandler(IApplicationDbContext context, ILogger<CreateReceivedMessageCommandHandler> logger)
+        public CreateReceivedMessageCommandHandler(IApplicationDbContext context,
+            ILogger<CreateReceivedMessageCommandHandler> logger)
         {
             _context = context;
             _logger = logger;
@@ -49,8 +50,11 @@ public class CreateReceivedMessageCommand : IRequest<Unit>
         public async Task<Unit> Handle(CreateReceivedMessageCommand request, CancellationToken cancellationToken)
         {
             _context.ReceivedMessageBroker.Add(request.Message);
+
             await _context.SaveChangesAsync(cancellationToken);
+
             _logger.LogDebug("Save received message success");
+
             return Unit.Value;
         }
     }
