@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
-using NetCa.Api;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Infrastructure.Persistence;
@@ -65,11 +64,13 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 return RedisMock.Object;
             });
 
+            services.RemoveAll<AuditableEntitySaveChangesInterceptor>()
+                .AddScoped<AuditableEntitySaveChangesInterceptor>();
+
             services.RemoveAll<ApplicationDbContext>().AddEntityFrameworkNpgsql()
                 .AddDbContext<ApplicationDbContext>(
                     (provider, options) =>
                         options
-                            .AddInterceptors(provider.GetRequiredService<AuditableEntitySaveChangesInterceptor>())
                             .UseInternalServiceProvider(provider)
                             .UseNpgsql(
                                 _appSetting.ConnectionStrings.DefaultConnection,

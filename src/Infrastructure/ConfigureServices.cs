@@ -122,11 +122,13 @@ public static class ConfigureServices
                             cfg.CheckinInterval =
                                 TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.CheckInInterval);
                             cfg.CheckinMisfireThreshold =
-                                TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.CheckInMisfireThreshold);
+                                TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore
+                                    .CheckInMisfireThreshold);
                         });
                     }
                 });
-                q.MisfireThreshold = TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.MisfireThreshold);
+                q.MisfireThreshold =
+                    TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.MisfireThreshold);
                 q.UseDefaultThreadPool(tp =>
                 {
                     tp.MaxConcurrency = appSetting.BackgroundJob.PersistentStore.MaxConcurrency;
