@@ -4,7 +4,7 @@
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
-namespace MsCbm.Application.Dtos;
+namespace NetCa.Application.Dtos;
 
 /// <summary>
 /// RedisDto

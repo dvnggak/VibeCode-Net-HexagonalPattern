@@ -6,7 +6,7 @@
 
 using MediatR;
 
-namespace MsCbm.Domain.Common;
+namespace NetCa.Domain.Common;
 
 /// <summary>
 /// BaseEvent

@@ -11,7 +11,7 @@ using System.Security.Cryptography;
 using System.Text;
 using MediatR;
 
-namespace MsCbm.Application.Common.Interfaces;
+namespace NetCa.Application.Common.Interfaces;
 
 /// <summary>
 /// Interface of cache policy implementation.

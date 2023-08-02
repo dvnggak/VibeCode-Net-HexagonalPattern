@@ -6,7 +6,7 @@
 
 using System.Collections.Generic;
 
-namespace MsCbm.Application.Common.Models;
+namespace NetCa.Application.Common.Models;
 
 /// <summary>
 /// Constants
@@ -234,7 +234,7 @@ public readonly record struct Constants
     /// <summary>
     /// ServiceName
     /// </summary>
-    public const string ServiceName = "MsCbm";
+    public const string ServiceName = "NetCa";
 
     /// <summary>
     /// CustomerSite
@@ -248,12 +248,12 @@ public readonly record struct Constants
     /// <summary>
     /// MsTeamsServiceName
     /// </summary>
-    public const string MsTeamsServiceName = "MsCbm";
+    public const string MsTeamsServiceName = "NetCa";
 
     /// <summary>
     /// MsTeamsServiceDomain
     /// </summary>
-    public const string MsTeamsServiceDomain = "mscbm.dev-aks.unitedtractors.com";
+    public const string MsTeamsServiceDomain = "netca.dev-aks.unitedtractors.com";
 
     /// <summary>
     /// MsTeamsImageWarning
@@ -494,7 +494,7 @@ public readonly record struct Constants
     /// <summary>
     /// EventHubNameFileProcessing
     /// </summary>
-    public const string EventHubNameFileProcessing = "cbm_mscbm_fileprocessing";
+    public const string EventHubNameFileProcessing = "cbm_netca_fileprocessing";
 
     /// <summary>
     /// ConsumerList

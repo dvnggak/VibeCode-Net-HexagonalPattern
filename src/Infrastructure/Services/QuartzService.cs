@@ -6,10 +6,10 @@
 
 using System;
 using System.Linq;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Models;
 using Quartz;
 
-namespace MsCbm.Infrastructure.Services;
+namespace NetCa.Infrastructure.Services;
 
 /// <summary>
 /// QuartzService
@@ -25,7 +25,7 @@ public static class QuartzService
     /// <exception cref="Exception">Exception</exception>
     public static void AddJobAndTrigger(this IServiceCollectionQuartzConfigurator quartz, string jobName, AppSetting appSetting)
     {
-        var job = appSetting.BackgroundJob.Jobs.FirstOrDefault(x => x.Name.Equals(jobName));
+        var job = appSetting.BackgroundJob.Jobs.Find(x => x.Name.Equals(jobName));
         var type = Type.GetType($"{appSetting.App.Namespace}.Infrastructure.Jobs.{jobName}");
 
         if (job == null || type == null)

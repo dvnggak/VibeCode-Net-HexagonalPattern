@@ -5,9 +5,9 @@
 // -----------------------------------------------------------------------------------
 
 using Microsoft.AspNetCore.Builder;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Models;
 
-namespace MsCbm.Api.Handlers;
+namespace NetCa.Api.Handlers;
 
 /// <summary>
 /// CorsOriginHandler

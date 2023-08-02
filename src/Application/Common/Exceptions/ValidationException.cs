@@ -10,7 +10,7 @@ using System.Linq;
 using System.Runtime.Serialization;
 using FluentValidation.Results;
 
-namespace MsCbm.Application.Common.Exceptions;
+namespace NetCa.Application.Common.Exceptions;
 
 /// <summary>
 /// ValidationException

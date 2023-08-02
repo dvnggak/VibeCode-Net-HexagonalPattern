@@ -17,10 +17,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using MsCbm.Application.Common.Models;
-using MsCbm.Infrastructure.Services;
+using NetCa.Application.Common.Models;
+using NetCa.Infrastructure.Services;
 
-namespace MsCbm.Api.Middlewares;
+namespace NetCa.Api.Middlewares;
 
 /// <summary>
 /// AuthHandlerMiddleware

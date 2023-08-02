@@ -6,7 +6,7 @@
 
 using Microsoft.Extensions.Logging;
 
-namespace MsCbm.Application.Common.Extensions;
+namespace NetCa.Application.Common.Extensions;
 
 /// <summary>
 /// Shared logger

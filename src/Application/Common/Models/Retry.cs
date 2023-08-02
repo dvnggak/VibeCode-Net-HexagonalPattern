@@ -8,7 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
-namespace MsCbm.Application.Common.Models;
+namespace NetCa.Application.Common.Models;
 
 /// <summary>
 /// Retry

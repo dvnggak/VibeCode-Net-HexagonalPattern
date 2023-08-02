@@ -6,7 +6,7 @@
 
 using System.Collections.Generic;
 
-namespace MsCbm.Application.Common.Models;
+namespace NetCa.Application.Common.Models;
 
 /// <summary>
 /// AppSetting
@@ -119,7 +119,7 @@ public record App
     /// Gets or sets title
     /// </summary>
     /// <value></value>
-    public string Title { get; set; } = "MsCbm API";
+    public string Title { get; set; } = "NetCa API";
 
     /// <summary>
     /// Gets or sets description
@@ -149,7 +149,7 @@ public record App
     /// Gets or sets namespace
     /// </summary>
     /// <value></value>
-    public string Namespace { get; set; } = "MsCbm";
+    public string Namespace { get; set; } = "NetCa";
 }
 
 /// <summary>
@@ -371,7 +371,7 @@ public record ConnectionStrings
     /// Gets or sets defaultConnection
     /// </summary>
     /// <value></value>
-    public string DefaultConnection { get; set; } = "MsCbm.db";
+    public string DefaultConnection { get; set; } = "NetCa.db";
 }
 
 /// <summary>
@@ -718,7 +718,7 @@ public record AuthorizationServer
     /// Gets or sets service
     /// </summary>
     /// <value></value>
-    public string Service { get; set; } = "mscbm";
+    public string Service { get; set; } = "netca";
 
     /// <summary>
     /// Gets or sets policy
@@ -920,13 +920,13 @@ public record Bot
     /// Gets or sets serviceName
     /// </summary>
     /// <value></value>
-    public string ServiceName { get; set; } = "CBM - MsCbm";
+    public string ServiceName { get; set; } = "CBM - NetCa";
 
     /// <summary>
     /// Gets or sets serviceDomain
     /// </summary>
     /// <value></value>
-    public string ServiceDomain { get; set; } = "mscbm.dev-aks.unitedtractors.com";
+    public string ServiceDomain { get; set; } = "netca.dev-aks.unitedtractors.com";
 
     /// <summary>
     /// Gets or sets address

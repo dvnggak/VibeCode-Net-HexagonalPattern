@@ -13,16 +13,16 @@ using Azure.Messaging.EventHubs.Producer;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Extensions;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Application.Dtos;
-using MsCbm.Application.MessageLog.Create;
-using MsCbm.Domain.Entities;
+using NetCa.Application.Common.Extensions;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Application.Dtos;
+using NetCa.Application.MessageLog.Create;
+using NetCa.Domain.Entities;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
-namespace MsCbm.Infrastructure.Services.Messages;
+namespace NetCa.Infrastructure.Services.Messages;
 
 /// <summary>
 /// ProducerService
@@ -81,25 +81,25 @@ public class ProducerService : IProducerService
         if (string.IsNullOrEmpty(topic))
         {
             _logger.LogError("Failed to produce message with topic empty");
-            return result;
+            return false;
         }
 
         if (string.IsNullOrEmpty(message))
         {
             _logger.LogError("Failed to produce message with message empty");
-            return result;
+            return false;
         }
 
         try
         {
             var connectionString = _appSetting.Messaging.AzureEventHubs
-                .FirstOrDefault(x => x.Topics.Any(y => y.Value.NullSafeToLower() == topic.NullSafeToLower()))?
+                .Find(x => x.Topics.Exists(y => y.Value.NullSafeToLower() == topic.NullSafeToLower()))?
                 .ConnectionString;
 
             if (string.IsNullOrEmpty(connectionString))
             {
-                _logger.LogError("Failed to produce message with connection string empty or not found '{topic}': {message}", topic);
-                return result;
+                _logger.LogError("Failed to produce message with connection string empty or not found '{Topic}': ", topic);
+                return false;
             }
 
             await using var producerClient = new EventHubProducerClient(connectionString, topic, _options);
@@ -111,7 +111,7 @@ public class ProducerService : IProducerService
 
             result = true;
 
-            _logger.LogDebug("Sent to topic: {topic}, partition: {partition}, offset: {offset}, message: \n {message}", topic, data.PartitionKey, data.Offset, message);
+            _logger.LogDebug("Sent to topic: {Topic}, partition: {Partition}, offset: {Offset}, message: \n {Message}", topic, data.PartitionKey, data.Offset, message);
 
             try
             {
@@ -120,12 +120,12 @@ public class ProducerService : IProducerService
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Failed to save produce message with topic '{topic}': {message}", topic, e.Message);
+                _logger.LogError(e, "Failed to save produce message with topic '{Topic}': {Message}", topic, e.Message);
             }
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to produce message with topic '{topic}': {message}", topic, e.Message);
+            _logger.LogError(e, "Failed to produce message with topic '{Topic}': {Message}", topic, e.Message);
 
             try
             {
@@ -140,7 +140,7 @@ public class ProducerService : IProducerService
             }
             catch (Exception ex1)
             {
-                _logger.LogError(ex1, "Failed to save message with topic '{topic}' to Redis: {message}", topic, ex1.Message);
+                _logger.LogError(ex1, "Failed to save message with topic '{Topic}' to Redis: {Message}", topic, ex1.Message);
 
                 try
                 {
@@ -148,7 +148,7 @@ public class ProducerService : IProducerService
                 }
                 catch (Exception ex2)
                 {
-                    _logger.LogError(ex2, "Failed to save message with topic '{topic}' to database: {message}", topic, ex2.Message);
+                    _logger.LogError(ex2, "Failed to save message with topic '{Topic}' to database: {Message}", topic, ex2.Message);
                 }
             }
         }

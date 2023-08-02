@@ -6,9 +6,9 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MsCbm.Domain.Common;
+using NetCa.Domain.Common;
 
-namespace MsCbm.Infrastructure.Persistence.Configurations;
+namespace NetCa.Infrastructure.Persistence.Configurations;
 
 /// <summary>
 /// AuditTableConfiguration

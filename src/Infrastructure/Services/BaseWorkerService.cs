@@ -9,7 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
 
-namespace MsCbm.Infrastructure.Services;
+namespace NetCa.Infrastructure.Services;
 
 /// <summary>
 /// BaseWorkerService

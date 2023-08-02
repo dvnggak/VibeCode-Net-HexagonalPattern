@@ -8,11 +8,11 @@ using System;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Models;
 using Newtonsoft.Json;
 using Serilog;
 
-namespace MsCbm.Infrastructure.Apis;
+namespace NetCa.Infrastructure.Apis;
 
 /// <summary>
 /// SendToMsTeams

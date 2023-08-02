@@ -11,7 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace MsCbm.Application.Common.Extensions;
+namespace NetCa.Application.Common.Extensions;
 
 /// <summary>
 /// StringExtensions
@@ -25,7 +25,7 @@ public static class StringExtensions
     /// <returns></returns>
     public static string AsRelativeResource(this string resourcePath)
     {
-        return resourcePath.StartsWith("/") ? resourcePath[1..] : resourcePath;
+        return resourcePath.StartsWith('/') ? resourcePath[1..] : resourcePath;
     }
 
     /// <summary>

@@ -13,11 +13,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
 using Newtonsoft.Json.Linq;
 
-namespace MsCbm.Api.Middlewares;
+namespace NetCa.Api.Middlewares;
 
 /// <summary>
 /// OverrideResponseHandlerMiddleware

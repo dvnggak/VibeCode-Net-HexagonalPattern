@@ -1,8 +1,8 @@
 using FluentAssertions;
-using MsCbm.Application.Common.Exceptions;
+using NetCa.Application.Common.Exceptions;
 using NUnit.Framework;
 
-namespace MsCbm.Application.UnitTests.Common.Exceptions
+namespace NetCa.Application.UnitTests.Common.Exceptions
 {
     public class ThrowExceptionTests
     {

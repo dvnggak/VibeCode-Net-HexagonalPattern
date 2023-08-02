@@ -6,7 +6,7 @@
 
 using System;
 
-namespace MsCbm.Application.Common.Interfaces;
+namespace NetCa.Application.Common.Interfaces;
 
 /// <summary>
 /// IDateTime

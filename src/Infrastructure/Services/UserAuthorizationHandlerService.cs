@@ -12,9 +12,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Models;
 
-namespace MsCbm.Infrastructure.Services;
+namespace NetCa.Infrastructure.Services;
 
 /// <summary>
 /// UserAuthorizationHandlerService

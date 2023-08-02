@@ -1,8 +1,8 @@
 version: '3.4'
 
 services:
-  mscbm:
-    image: mscbm:#{Build.BuildNumber}#
+  netca:
+    image: netca:#{Build.BuildNumber}#
     ports:
       - "8080:8080"
     environment:

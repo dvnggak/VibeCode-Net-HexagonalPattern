@@ -9,11 +9,11 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using MsCbm.Application.Common.Models;
-using MsCbm.Infrastructure.Persistence;
+using NetCa.Application.Common.Models;
+using NetCa.Infrastructure.Persistence;
 using Serilog;
 
-namespace MsCbm.Api.Handlers;
+namespace NetCa.Api.Handlers;
 
 /// <summary>
 /// MigrationsHandler

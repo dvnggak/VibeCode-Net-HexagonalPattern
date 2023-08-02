@@ -9,10 +9,10 @@ using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using MsCbm.Application.Common.Models;
-using MsCbm.Application.Dtos;
+using NetCa.Application.Common.Models;
+using NetCa.Application.Dtos;
 
-namespace MsCbm.Application.Common.Interfaces;
+namespace NetCa.Application.Common.Interfaces;
 
 /// <summary>
 /// IUserAuthorizationService

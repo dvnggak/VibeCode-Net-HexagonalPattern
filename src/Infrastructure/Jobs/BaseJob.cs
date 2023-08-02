@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Quartz;
 
-namespace MsCbm.Infrastructure.Jobs;
+namespace NetCa.Infrastructure.Jobs;
 
 /// <summary>
 /// BaseJob

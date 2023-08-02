@@ -1,7 +1,7 @@
 version: '3.4'
 
 services:
-  mscbm:
+  netca:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://*:8080

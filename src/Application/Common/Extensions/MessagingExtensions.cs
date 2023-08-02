@@ -4,9 +4,9 @@
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Models;
 
-namespace MsCbm.Application.Common.Extensions;
+namespace NetCa.Application.Common.Extensions;
 
 /// <summary>
 /// MessagingExtensions

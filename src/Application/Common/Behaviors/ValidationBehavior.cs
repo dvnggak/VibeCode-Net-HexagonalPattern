@@ -10,9 +10,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentValidation;
 using MediatR;
-using ValidationException = MsCbm.Application.Common.Exceptions.ValidationException;
+using ValidationException = NetCa.Application.Common.Exceptions.ValidationException;
 
-namespace MsCbm.Application.Common.Behaviors;
+namespace NetCa.Application.Common.Behaviors;
 
 /// <summary>
 /// ValidationBehavior

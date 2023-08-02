@@ -11,16 +11,16 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Infrastructure.Persistence;
-using MsCbm.Infrastructure.Persistence.Interceptors;
-using MsCbm.Infrastructure.Services;
-using MsCbm.Infrastructure.Services.Cache;
-using MsCbm.Infrastructure.Services.Messages;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Infrastructure.Persistence;
+using NetCa.Infrastructure.Persistence.Interceptors;
+using NetCa.Infrastructure.Services;
+using NetCa.Infrastructure.Services.Cache;
+using NetCa.Infrastructure.Services.Messages;
 using Quartz;
 
-namespace MsCbm.Infrastructure;
+namespace NetCa.Infrastructure;
 
 /// <summary>
 /// DependencyInjection

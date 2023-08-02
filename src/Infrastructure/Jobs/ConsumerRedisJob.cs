@@ -3,29 +3,27 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Extensions;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
-using MsCbm.Application.MessageLog.Create;
-using MsCbm.Domain.Entities;
-using MsCbm.Domain.Enums;
+using NetCa.Application.Common.Extensions;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
+using NetCa.Application.MessageLog.Create;
+using NetCa.Domain.Entities;
+using NetCa.Domain.Enums;
 using Polly.Bulkhead;
 using Polly.CircuitBreaker;
 using Polly.RateLimit;
 using Quartz;
 
-namespace MsCbm.Infrastructure.Jobs;
+namespace NetCa.Infrastructure.Jobs;
 
 /// <summary>
 /// ConsumerRedisJob
 /// </summary>
 public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
 {
-    private readonly IMapper _mapper;
     private readonly AppSetting _appSetting;
     private readonly IRedisService _redisService;
     private readonly int _numberOfMessage;
@@ -35,19 +33,16 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
     /// Initializes a new instance of the <see cref="ConsumerRedisJob"/> class.
     /// </summary>
     /// <param name="serviceScopeFactory"></param>
-    /// <param name="mapper"></param>
     /// <param name="logger"></param>
     /// <param name="appSetting"></param>
     /// <param name="redisService"></param>
     public ConsumerRedisJob(
         IServiceScopeFactory serviceScopeFactory,
-        IMapper mapper,
         ILogger<ConsumerRedisJob> logger,
         AppSetting appSetting,
         IRedisService redisService)
         : base(logger, serviceScopeFactory)
     {
-        _mapper = mapper;
         _appSetting = appSetting;
         _redisService = redisService;
 
@@ -71,7 +66,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
         var topicData = Constants.ConsumerJobList[topicName];
         var topic = _appSetting.GetTopicValue(topicData.Item1, topicName);
 
-        Logger.LogInformation("Process consume message from Redis with topic '{topic}'", topic);
+        Logger.LogInformation("Process consume message from Redis with topic '{Topic}'", topic);
 
         try
         {
@@ -97,7 +92,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
                 }
                 catch (Exception e)
                 {
-                    Logger.LogError(e, "Error when processing message from Redis with topic '{topic}': {message}", topic, e.Message);
+                    Logger.LogError(e, "Error when processing message from Redis with topic '{Topic}': {Message}", topic, e.Message);
                     break;
                 }
 
@@ -109,10 +104,10 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
         }
         catch (Exception e)
         {
-            Logger.LogError(e, "Error when processing message from Redis with topic '{topic}': {message}", topic, e.Message);
+            Logger.LogError(e, "Error when processing message from Redis with topic '{Topic}': {Message}", topic, e.Message);
         }
 
-        Logger.LogInformation("Success Consume message from Redis with topic '{topic}'", topic);
+        Logger.LogInformation("Success Consume message from Redis with topic '{Topic}'", topic);
     }
 
     private async Task PreProcessMessage(string topicName, string topic, string message, CancellationToken cancellationToken)
@@ -121,11 +116,11 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
 
         try
         {
-            await ProcessMessage(topicName, message, cancellationToken);
+            await ProcessMessage(topicName);
         }
         catch (Exception e)
         {
-            Logger.LogError(e, "Error when processing message from Redis with topic '{topic}': {message}", topic, e.Message);
+            Logger.LogError(e, "Error when processing message from Redis with topic '{Topic}': {Message}", topic, e.Message);
 
             exception = e;
         }
@@ -134,7 +129,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
             await SaveMessageToDb(topic, message, exception, cancellationToken);
     }
 
-    private async Task ProcessMessage(string topicName, string message, CancellationToken cancellationToken)
+    private async Task ProcessMessage(string topicName)
     {
         var stopWatch = new Stopwatch();
         stopWatch.Start();
@@ -142,7 +137,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
         Logger.LogDebug("Process message from Redis");
 
         using var scope = ServiceScopeFactory.CreateScope();
-        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        scope.ServiceProvider.GetRequiredService<IMediator>();
 
         try
         {
@@ -155,14 +150,14 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
         }
         catch (Exception e)
         {
-            Logger.LogError(e, "Error when processing message from Redis: {message}", e.Message);
+            Logger.LogError(e, "Error when processing message from Redis: {Message}", e.Message);
 
             stopWatch.Stop();
 
             return;
         }
 
-        Logger.LogInformation("Process message from Redis success with topic '{topicName}' ({elapsed}ms)", topicName, stopWatch.Elapsed.TotalMilliseconds);
+        Logger.LogInformation("Process message from Redis success with topic '{TopicName}' ({Elapsed}ms)", topicName, stopWatch.Elapsed.TotalMilliseconds);
 
         stopWatch.Stop();
     }
@@ -191,8 +186,8 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
                     BrokenCircuitException or
                     BulkheadRejectedException or
                     RateLimitRejectedException => (int?)(byte)ProcessStatus.Process,
-                    null => (int?)(byte)ProcessStatus.Succeed,
-                    _ => (int?)(byte)ProcessStatus.Failed,
+                    null => (byte)ProcessStatus.Succeed,
+                    _ => (byte)ProcessStatus.Failed,
                 }
             };
 
@@ -207,7 +202,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
         }
         catch (Exception e)
         {
-            Logger.LogError(e, "Error when save message from Redis to database: {message}", e.Message);
+            Logger.LogError(e, "Error when save message from Redis to database: {Message}", e.Message);
         }
     }
 }

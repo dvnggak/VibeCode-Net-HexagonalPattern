@@ -8,10 +8,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR.Pipeline;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Interfaces;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Interfaces;
+using NetCa.Application.Common.Models;
 
-namespace MsCbm.Application.Common.Behaviors;
+namespace NetCa.Application.Common.Behaviors;
 
 /// <summary>
 /// LoggingBehavior

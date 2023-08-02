@@ -8,7 +8,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace MsCbm.Api.Controllers;
+namespace NetCa.Api.Controllers;
 
 /// <summary>
 /// Base class for object controllers.

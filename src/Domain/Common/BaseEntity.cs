@@ -8,7 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MsCbm.Domain.Common;
+namespace NetCa.Domain.Common;
 
 /// <summary>
 /// BaseEntity

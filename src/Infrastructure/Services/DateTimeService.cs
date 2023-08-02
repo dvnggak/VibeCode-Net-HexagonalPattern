@@ -5,9 +5,9 @@
 // -----------------------------------------------------------------------------------
 
 using System;
-using MsCbm.Application.Common.Interfaces;
+using NetCa.Application.Common.Interfaces;
 
-namespace MsCbm.Infrastructure.Services;
+namespace NetCa.Infrastructure.Services;
 
 /// <summary>
 /// DateTimeService

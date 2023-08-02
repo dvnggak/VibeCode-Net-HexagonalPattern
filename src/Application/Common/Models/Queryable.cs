@@ -10,9 +10,9 @@ using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Linq.Dynamic.Core.Exceptions;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Extensions;
+using NetCa.Application.Common.Extensions;
 
-namespace MsCbm.Application.Common.Models;
+namespace NetCa.Application.Common.Models;
 
 /// <summary>
 /// Queryable
@@ -128,13 +128,13 @@ public static class Queryable
             var logic = filter[i].Logic ?? "AND";
             string f;
 
-            if (logic.StartsWith("("))
+            if (logic.StartsWith('('))
             {
                 f = i == 0 ?
                     $"({Transform(logic[1..], filter[i], i)}" :
                     $"{Transform(logic[1..] + " (", filter[i], i)}";
             }
-            else if (logic.EndsWith(")"))
+            else if (logic.EndsWith(')'))
             {
                 f = $"{Transform(logic[..^1], filter[i], i)})";
             }

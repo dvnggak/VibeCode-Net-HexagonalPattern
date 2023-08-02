@@ -4,11 +4,11 @@
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
-using MsCbm.Api.Controllers;
+using NetCa.Api.Controllers;
 using NSwag.Generation.Processors;
 using NSwag.Generation.Processors.Contexts;
 
-namespace MsCbm.Api.Processors;
+namespace NetCa.Api.Processors;
 
 /// <summary>
 /// MyControllerProcessor

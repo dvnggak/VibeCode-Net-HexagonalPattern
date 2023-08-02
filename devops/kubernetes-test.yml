@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   labels:
-    app: mscbm
+    app: netca
     workstream: cbm
     version: "#{Build.BuildNumber}#"
     tier: backend
@@ -11,7 +11,7 @@ metadata:
     redis: "true"
     usermanagementservice: "true"
     equipmentmonitoringservice: "true"
-  name: mscbm
+  name: netca
   namespace: testakscbm
 spec:
   progressDeadlineSeconds: 600
@@ -19,7 +19,7 @@ spec:
   revisionHistoryLimit: 2
   selector:
     matchLabels:
-      app: mscbm
+      app: netca
   strategy:
     rollingUpdate:
       maxSurge: 25%
@@ -28,7 +28,7 @@ spec:
   template:
     metadata:
       labels:
-        app: mscbm
+        app: netca
         workstream: cbm
         version: "#{Build.BuildNumber}#"
         tier: backend
@@ -46,12 +46,12 @@ spec:
               fieldPath: metadata.name
         envFrom:
         - configMapRef:
-            name: mscbm-configmap
+            name: netca-configmap
         - secretRef:
-            name: mscbm-secrets
-        image: utseadadk8sqaacr.azurecr.io/testakscbm/mscbm:#{Build.BuildNumber}#
+            name: netca-secrets
+        image: utseadadk8sqaacr.azurecr.io/testakscbm/netca:#{Build.BuildNumber}#
         imagePullPolicy: IfNotPresent
-        name: mscbm
+        name: netca
         resources:
           requests:
             memory: "1Gi"
@@ -100,10 +100,10 @@ spec:
 kind: Service
 apiVersion: v1
 metadata:
-  name: mscbm
+  name: netca
   namespace: testakscbm
   labels:
-    app: mscbm
+    app: netca
     workstream: cbm
     version: "#{Build.BuildNumber}#"
     tier: backend
@@ -116,16 +116,16 @@ spec:
    ports:
    - port: 8080
    selector:
-     app: mscbm
+     app: netca
    type: NodePort
 ---
 apiVersion: autoscaling/v2beta2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: mscbm-autoscale
+  name: netca-autoscale
   namespace: testakscbm
   labels:
-    app: mscbm
+    app: netca
     workstream: cbm
     tier: backend
     postgre: "true"
@@ -137,7 +137,7 @@ spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: mscbm
+    name: netca
   minReplicas: 2
   maxReplicas: 3
   metrics:

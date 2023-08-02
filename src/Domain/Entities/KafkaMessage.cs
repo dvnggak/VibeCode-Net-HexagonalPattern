@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace MsCbm.Domain.Entities;
+namespace NetCa.Domain.Entities;
 #pragma warning disable
 public record KafkaMessage
 {

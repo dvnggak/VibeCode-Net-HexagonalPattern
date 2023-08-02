@@ -8,9 +8,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Exceptions;
+using NetCa.Application.Common.Exceptions;
 
-namespace MsCbm.Application.Common.Behaviors;
+namespace NetCa.Application.Common.Behaviors;
 
 /// <summary>
 /// RequestBehavior

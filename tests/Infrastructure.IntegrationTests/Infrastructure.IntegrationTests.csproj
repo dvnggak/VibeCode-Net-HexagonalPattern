@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <RootNamespace>MsCbm.Infrastructure.IntegrationTests</RootNamespace>
-    <AssemblyName>MsCbm.Infrastructure.IntegrationTests</AssemblyName>
+    <RootNamespace>NetCa.Infrastructure.IntegrationTests</RootNamespace>
+    <AssemblyName>NetCa.Infrastructure.IntegrationTests</AssemblyName>
     <IsPackable>false</IsPackable>
     <IsPublishable>false</IsPublishable>
   </PropertyGroup>

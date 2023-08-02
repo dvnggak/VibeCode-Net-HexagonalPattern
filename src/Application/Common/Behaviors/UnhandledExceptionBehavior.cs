@@ -9,10 +9,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Exceptions;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Exceptions;
+using NetCa.Application.Common.Models;
 
-namespace MsCbm.Application.Common.Behaviors;
+namespace NetCa.Application.Common.Behaviors;
 
 /// <summary>
 /// UnhandledExceptionBehavior

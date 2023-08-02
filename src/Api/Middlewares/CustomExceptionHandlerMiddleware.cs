@@ -10,16 +10,16 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
-using MsCbm.Application.Common.Exceptions;
-using MsCbm.Application.Common.Extensions;
-using MsCbm.Application.Common.Models;
+using NetCa.Application.Common.Exceptions;
+using NetCa.Application.Common.Extensions;
+using NetCa.Application.Common.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using Polly.Bulkhead;
 using Polly.CircuitBreaker;
 using Polly.RateLimit;
 
-namespace MsCbm.Api.Middlewares;
+namespace NetCa.Api.Middlewares;
 
 /// <summary>
 /// CustomExceptionHandlerMiddleware

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
-namespace MsCbm.Application.Common.Utils;
+namespace NetCa.Application.Common.Utils;
 
 /// <summary>
 /// IgnoreJsonAttributesResolver
