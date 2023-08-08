@@ -26,13 +26,9 @@ namespace NetCa.Domain.UnitTests.Common
 
         private class Point : ValueObject
         {
-            public int X { get; set; }
+            private int X { get; set; }
 
-            public int Y { get; set; }
-
-            private Point()
-            {
-            }
+            private int Y { get; set; }
 
             public Point(int x, int y)
             {
@@ -42,8 +38,8 @@ namespace NetCa.Domain.UnitTests.Common
 
             protected override IEnumerable<object> GetEqualityComponents()
             {
-                yield return X;
-                yield return Y;
+                yield return X.ToString();
+                yield return Y.ToString();
             }
         }
     }

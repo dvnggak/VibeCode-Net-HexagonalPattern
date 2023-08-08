@@ -1,13 +1,15 @@
 // ------------------------------------------------------------------------------------
-// JsonExtensions.cs  2021
+// JsonExtensions.cs 2021
 // Copyright Ahmad Ilman Fadilah. All rights reserved.
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
 using System;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
-namespace Newtonsoft.Json.Serialization;
+namespace NetCa.Application.Common.Extensions;
 
 /// <summary>
 /// JsonExtensions

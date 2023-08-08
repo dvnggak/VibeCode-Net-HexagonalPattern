@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------------------
 
 using System;
-using System.Linq;
 using NetCa.Application.Common.Models;
 using Quartz;
 

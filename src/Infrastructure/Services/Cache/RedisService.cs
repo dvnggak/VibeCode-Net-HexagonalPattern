@@ -15,7 +15,6 @@ using NetCa.Application.Common.Models;
 using NetCa.Application.Common.Utils;
 using NetCa.Application.Dtos;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 using StackExchange.Redis;
 
 namespace NetCa.Infrastructure.Services.Cache;

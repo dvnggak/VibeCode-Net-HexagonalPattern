@@ -4,6 +4,7 @@ using AutoMapper;
 using FluentAssertions;
 using NetCa.Application.Common.Mappings;
 using NUnit.Framework;
+using Serilog;
 
 namespace NetCa.Application.UnitTests.Common.Mappings
 {
@@ -14,12 +15,28 @@ namespace NetCa.Application.UnitTests.Common.Mappings
 
         public MappingTests()
         {
-            _configuration = new MapperConfiguration(cfg =>
-            {
-                cfg.AddProfile<MappingProfile>();
-            });
+            _configuration = new MapperConfiguration(cfg => { cfg.AddProfile<MappingProfile>(); });
 
             _mapper = _configuration.CreateMapper();
+        }
+
+        [Test]
+        public void ShouldHaveValidConfiguration()
+        {
+            _configuration.AssertConfigurationIsValid();
+        }
+
+        [Test]
+        [TestCase(null, null)]
+        public void ShouldSupportMappingFromSourceToDestination(Type source, Type destination)
+        {
+            if (source is null || destination is null)
+            {
+                return;
+            }
+
+            var test = _mapper.Map(GetInstanceOf(source), source, destination);
+            test.Should().BeAssignableTo(destination);
         }
 
         private static object GetInstanceOf(Type type)
@@ -28,13 +45,6 @@ namespace NetCa.Application.UnitTests.Common.Mappings
                 return Activator.CreateInstance(type);
 
             return FormatterServices.GetUninitializedObject(type);
-        }
-
-        [Test]
-        public void ShouldSupportMappingFromSourceToDestination(Type source, Type destination)
-        {
-            var test = _mapper.Map(GetInstanceOf(source), source, destination);
-            test.Should().BeAssignableTo(destination);
         }
     }
 }

@@ -1,26 +1,27 @@
 // ------------------------------------------------------------------------------------
-// Testing.cs  2021
+// Testing.cs 2021
 // Copyright Ahmad Ilman Fadilah. All rights reserved.
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.IO;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
-using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using NetCa.Api;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Infrastructure.Persistence;
+using Npgsql;
 using NUnit.Framework;
+using Respawn;
 
 namespace NetCa.Application.IntegrationTests
 {
@@ -28,65 +29,39 @@ namespace NetCa.Application.IntegrationTests
     /// Testing
     /// </summary>
     [SetUpFixture]
-    public class Testing
+    public class Testing : ITestDatabase
     {
-        private static IConfigurationRoot _configuration;
-        private static ServiceCollection _services;
-        private static Mock<IRedisService> _redisMock;
+        private static ITestDatabase _database;
 
-        public static IServiceScopeFactory ScopeFactory { get; private set; }
+        private static WebApplicationFactory<Program> _factory = null!;
 
-        public static Mock<IUserAuthorizationService> AuthMock { get; private set; }
+        private static Mock<IUserAuthorizationService> AuthMock => null;
 
-        public static Mock<IProducerService> ProduceMock { get; private set; }
+        private string _connectionString = null!;
+        private DbConnection _connection = null!;
+        private Respawner _respawner = null!;
+
+        public static IServiceScopeFactory ScopeFactory { get; set; }
 
         [OneTimeSetUp]
-        [Obsolete("Obsolete")]
-        public void RunBeforeAnyTests()
+        public async Task RunBeforeAnyTests()
         {
             try
             {
-                var builder = new ConfigurationBuilder()
+                var configuration = new ConfigurationBuilder()
                     .SetBasePath(Directory.GetCurrentDirectory())
-                    .AddJsonFile("appsettings.Test.json", false, true)
-                    .AddJsonFile("appsettings.Test.Local.json", optional: true, reloadOnChange: true)
-                    .AddEnvironmentVariables();
+                    .AddJsonFile("appsettings.Test.json", true, true)
+                    .AddJsonFile($"appsettings.Test.Local.json", optional: true, reloadOnChange: true)
+                    .AddEnvironmentVariables()
+                    .Build();
 
-                _configuration = builder.Build();
+                var appSetting = configuration.Get<AppSetting>();
 
-                var startup = new Startup(_configuration);
+                _factory = new CustomWebApplicationFactory(appSetting);
 
-                _services = new ServiceCollection();
+                ScopeFactory = _factory.Services.GetRequiredService<IServiceScopeFactory>();
 
-                _services.AddSingleton(Mock.Of<IHostingEnvironment>(x => x.EnvironmentName == "Test" && x.ApplicationName == "NetCa.Api"));
-                _services.AddSingleton(Mock.Of<IWebHostEnvironment>(x => x.EnvironmentName == "Test" && x.ApplicationName == "NetCa.Api"));
-
-                _services.AddLogging();
-
-                startup.ConfigureServices(_services);
-
-                var currentUserServiceDescriptor = _services.FirstOrDefault(d => d.ServiceType == typeof(IUserAuthorizationService));
-
-                _services.Remove(currentUserServiceDescriptor);
-
-                AuthMock = new Mock<IUserAuthorizationService>();
-                AuthMock.Setup(x => x.GetAuthorizedUser()).Returns(MockData.GetAuthorizedUser());
-                AuthMock.Setup(x => x.GetUserNameSystem()).Returns(Constants.SystemName);
-
-                _services.AddTransient(provider => AuthMock.Object);
-
-                ProduceMock = new Mock<IProducerService>();
-                ProduceMock.Setup(x => x.SendAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(true);
-                _services.AddSingleton(provider => ProduceMock.Object);
-
-                _redisMock = new Mock<IRedisService>();
-                _redisMock.Setup(x => x.SaveSetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string[]>(), false));
-                _redisMock.Setup(x => x.SaveSubAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), false)).ReturnsAsync("KEYS");
-                _services.AddSingleton(provider => _redisMock.Object);
-
-                ScopeFactory = _services.BuildServiceProvider().GetService<IServiceScopeFactory>();
-
-                EnsureDatabase();
+                _database = await TestDatabaseFactory.CreateAsync(appSetting);
             }
             catch (Exception e)
             {
@@ -94,13 +69,25 @@ namespace NetCa.Application.IntegrationTests
             }
         }
 
-        private static void EnsureDatabase()
+        public async Task InitialiseAsync(AppSetting appSetting)
         {
+            _connectionString = appSetting.ConnectionStrings.DefaultConnection;
+
+            _connection = new NpgsqlConnection(_connectionString);
+
+            await _connection.OpenAsync();
+
             using var scope = ScopeFactory.CreateScope();
 
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-            context.Database.Migrate();
+            await context.Database.MigrateAsync();
+
+            _respawner = await Respawner.CreateAsync(_connection, new RespawnerOptions
+            {
+                TablesToIgnore = new Respawn.Graph.Table[] { "__EFMigrationsHistory" },
+                DbAdapter = DbAdapter.Postgres
+            });
         }
 
         public static async Task<TResponse> SendAsync<TResponse>(IRequest<TResponse> request)
@@ -122,6 +109,27 @@ namespace NetCa.Application.IntegrationTests
             await context.SaveChangesAsync();
         }
 
+        public static async Task<TEntity> FindAsync<TEntity>(params object[] keyValues)
+            where TEntity : class
+        {
+            using var scope = ScopeFactory.CreateScope();
+
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            return await context.FindAsync<TEntity>(keyValues);
+        }
+
+        public static async Task<int> CountAsync<TEntity>()
+            where TEntity : class
+        {
+            using var scope = ScopeFactory.CreateScope();
+
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+            return await context.Set<TEntity>().CountAsync();
+        }
+
+        #region MockingData
+
         public static void MockUserId(Guid userId)
         {
             using var scope = ScopeFactory.CreateScope();
@@ -131,7 +139,6 @@ namespace NetCa.Application.IntegrationTests
             mock.UserId = userId;
 
             AuthMock.Setup(x => x.GetAuthorizedUser()).Returns(mock);
-            _services.AddTransient(provider => AuthMock.Object);
         }
 
         public static void MockEmail(string email = Constants.SystemEmail)
@@ -141,7 +148,6 @@ namespace NetCa.Application.IntegrationTests
 
             AuthMock.Setup(x => x.GetEmailByUserIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(mock);
-            _services.AddTransient(provider => AuthMock.Object);
         }
 
         public static void MockUserCustomerCode(string customerCode = "*")
@@ -153,7 +159,6 @@ namespace NetCa.Application.IntegrationTests
             mock.CustomerCode = customerCode;
 
             AuthMock.Setup(x => x.GetAuthorizedUser()).Returns(mock);
-            _services.AddTransient(provider => AuthMock.Object);
         }
 
         public static void MockAttribute(
@@ -177,20 +182,43 @@ namespace NetCa.Application.IntegrationTests
 
             AuthMock.Setup(x => x.GetUserAttributesAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(dict);
-            _services.AddTransient(provider => AuthMock.Object);
+        }
 
-            ScopeFactory = _services.BuildServiceProvider().GetService<IServiceScopeFactory>();
+        #endregion
+
+        public DbConnection GetConnection()
+        {
+            return _connection;
+        }
+
+        public async Task ResetAsync()
+        {
+            await _respawner.ResetAsync(_connection);
+        }
+
+        public async Task DisposeAsync()
+        {
+            await _connection.DisposeAsync();
         }
 
         public static async Task ResetData()
         {
-            await Task.Delay(0);
+            try
+            {
+                await _database.ResetAsync();
+            }
+            catch (Exception)
+            {
+                // ignored
+            }
         }
 
         [OneTimeTearDown]
-        public void RunAfterAnyTests()
+        public static async Task RunAfterAnyTests()
         {
-            ResetData().ConfigureAwait(false);
+            await ResetData();
+            await _database.DisposeAsync();
+            await _factory.DisposeAsync();
         }
     }
 }

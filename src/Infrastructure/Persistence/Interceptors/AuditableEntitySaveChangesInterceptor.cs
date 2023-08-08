@@ -81,21 +81,18 @@ public class AuditableEntitySaveChangesInterceptor : SaveChangesInterceptor
         {
             var entity = entry.Entity;
 
-            if (entity != null)
+            switch (entry.State)
             {
-                switch (entry.State)
-                {
-                    case EntityState.Added:
-                        entity.Id = entity.Id == Guid.Empty ? Guid.NewGuid() : entity.Id;
-                        entity.CreatedBy ??= username;
-                        entity.CreatedDate ??= _dateTime.UtcNow;
-                        entity.IsActive ??= true;
-                        break;
-                    case EntityState.Modified:
-                        entity.UpdatedBy = username;
-                        entity.UpdatedDate = _dateTime.UtcNow;
-                        break;
-                }
+                case EntityState.Added:
+                    entity.Id = entity.Id == Guid.Empty ? Guid.NewGuid() : entity.Id;
+                    entity.CreatedBy ??= username;
+                    entity.CreatedDate ??= _dateTime.UtcNow;
+                    entity.IsActive ??= true;
+                    break;
+                case EntityState.Modified:
+                    entity.UpdatedBy = username;
+                    entity.UpdatedDate = _dateTime.UtcNow;
+                    break;
             }
         }
     }

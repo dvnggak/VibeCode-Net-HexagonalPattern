@@ -28,12 +28,46 @@ public readonly record struct Constants
     /// </summary>
     public const string SyncDateFormat = "yyyyMMddHHmmss";
 
+    /// <summary>
+    /// CustomRuleAsciiAlphabet (Actual ASCII alphabet start from 65)
+    /// </summary>
+    public const int CustomRuleAsciiAlphabet = 64;
+
+    #region Regex
+
+    /// <summary>
+    /// RegexPattern
+    /// </summary>
+    public const string RegexPattern = @"^[{pattern}]+$";
+
+    /// <summary>
+    /// RegexChar
+    /// </summary>
+    public const string RegexChar = "a-zA-Z";
+
+    /// <summary>
+    /// RegexNumeric
+    /// </summary>
+    public const string RegexNumeric = "0-9";
+
+    /// <summary>
+    /// RegexSymbol
+    /// </summary>
+    public const string RegexSymbol = @"\&()@_:;/.-";
+
+    #endregion
+
     #region environment
 
     /// <summary>
-    /// EnvirontmentNameTest
+    /// EnvironmentNameTest
     /// </summary>
     public const string EnvironmentNameTest = "Test";
+
+    /// <summary>
+    /// ApplicationName
+    /// </summary>
+    public const string ApplicationName = "NetCa.Api";
 
     #endregion environment
 

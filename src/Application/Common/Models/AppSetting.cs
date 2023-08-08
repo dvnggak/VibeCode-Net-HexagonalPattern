@@ -407,12 +407,7 @@ public record DatabaseSettings
     /// Gets or sets a audit state
     /// </summary>
     /// <value></value>
-    public List<string> AuditState { get; set; } = new ()
-    {
-        "Added",
-        "Modified",
-        "Deleted"
-    };
+    public List<string> AuditState { get; set; } = new ();
 
     /// <summary>
     /// Gets or sets a value indicating whether migrations
@@ -956,6 +951,4 @@ public record Bot
 /// <summary>
 /// ServerApi
 /// </summary>
-public record ServerApi
-{
-}
+public record ServerApi;

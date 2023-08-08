@@ -46,7 +46,7 @@ public class ProducerDbJob : BaseJob<ProducerDbJob>
             using var scope = ServiceScopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
 
-            var entity = await db.KafkaMessage
+            var entity = await db.MessageBroker
                 .Where(x => !x.IsSend)
                 .OrderBy(x => x.StoredDate)
                 .Take(Constants.DefaultTotalMaxProcess)
@@ -56,7 +56,7 @@ public class ProducerDbJob : BaseJob<ProducerDbJob>
             foreach (var item in entity)
                 await _producerService.SendAsync(item.Topic, item.Message);
 
-            db.KafkaMessage.RemoveRange(entity);
+            db.MessageBroker.RemoveRange(entity);
 
             await db.SaveChangesAsync(context.CancellationToken);
 

@@ -12,9 +12,10 @@ namespace NetCa.Application.MessageLog.Create;
 /// </summary>
 public class CreateReceivedMessageCommand : IRequest<Unit>
 {
-#pragma warning disable
-    public RecievedKafkaMessages Message { get; set; }
-#pragma warning restore
+    /// <summary>
+    /// Gets or sets Message
+    /// </summary>
+    public ReceivedMessageBroker Message { get; set; }
 
     /// <summary>
     /// Handling CreateReceivedMessageCommand
@@ -29,7 +30,9 @@ public class CreateReceivedMessageCommand : IRequest<Unit>
         /// </summary>
         /// <param name="context">Set context to perform CRUD into Database</param>
         /// <param name="logger">Set logger to perform logging</param>
-        public CreateReceivedMessageCommandHandler(IApplicationDbContext context, ILogger<CreateReceivedMessageCommandHandler> logger)
+        public CreateReceivedMessageCommandHandler(
+            IApplicationDbContext context,
+            ILogger<CreateReceivedMessageCommandHandler> logger)
         {
             _context = context;
             _logger = logger;
@@ -47,9 +50,12 @@ public class CreateReceivedMessageCommand : IRequest<Unit>
         /// <returns></returns>
         public async Task<Unit> Handle(CreateReceivedMessageCommand request, CancellationToken cancellationToken)
         {
-            _context.RecievedKafkaMessages.Add(request.Message);
+            _context.ReceivedMessageBroker.Add(request.Message);
+
             await _context.SaveChangesAsync(cancellationToken);
+
             _logger.LogDebug("Save received message success");
+
             return Unit.Value;
         }
     }

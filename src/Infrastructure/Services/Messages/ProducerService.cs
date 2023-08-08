@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------------------
 
 using System;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Azure.Messaging.EventHubs;
@@ -20,7 +19,6 @@ using NetCa.Application.Dtos;
 using NetCa.Application.MessageLog.Create;
 using NetCa.Domain.Entities;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 
 namespace NetCa.Infrastructure.Services.Messages;
 
@@ -129,7 +127,7 @@ public class ProducerService : IProducerService
 
             try
             {
-                var redisMessage = new MessageDto
+                var redisMessage = new MessageBrokerDto
                 {
                     Name = topic,
                     Value = message
@@ -158,7 +156,7 @@ public class ProducerService : IProducerService
 
     private async Task SaveMessageToDb(string topic, string message, bool isSend = false)
     {
-        var record = new KafkaMessage
+        var record = new MessageBroker
         {
             Id = Guid.NewGuid(),
             StoredDate = DateTime.UtcNow,
@@ -167,6 +165,6 @@ public class ProducerService : IProducerService
             IsSend = isSend
         };
 
-        await _mediator.Send(new CreateSendMessageCommand { Message = record });
+        await _mediator.Send(new CreateSendMessageCommand { MessageBroker = record });
     }
 }

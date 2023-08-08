@@ -14,7 +14,6 @@ using NetCa.Application.Common.Exceptions;
 using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Models;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 using Polly.Bulkhead;
 using Polly.CircuitBreaker;
 using Polly.RateLimit;

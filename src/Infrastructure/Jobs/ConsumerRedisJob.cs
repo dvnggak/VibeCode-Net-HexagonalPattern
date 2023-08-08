@@ -170,7 +170,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
             using var scope = ServiceScopeFactory.CreateScope();
             var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 
-            var record = new RecievedKafkaMessages
+            var record = new ReceivedMessageBroker
             {
                 Id = Guid.NewGuid(),
                 Message = message,

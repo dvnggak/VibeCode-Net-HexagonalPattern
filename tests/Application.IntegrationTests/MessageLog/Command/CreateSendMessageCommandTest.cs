@@ -14,7 +14,7 @@ namespace NetCa.Application.IntegrationTests.MessageLog.Command;
 /// <summary>
 /// CreateSendMessageCommandTest
 /// </summary>
-public class CreateSendMessageCommandTest
+public class CreateSendMessageCommandTest : BaseTestFixture
 {
     [Test]
     public async Task ShouldCreateSendMessage()
@@ -26,12 +26,12 @@ public class CreateSendMessageCommandTest
 
         var query = new CreateSendMessageCommand
         {
-            Message = new KafkaMessage { Id = id }
+            MessageBroker = new MessageBroker { Id = id }
         };
 
-        (await SendAsync(query)).Should();
+        await SendAsync(query);
 
-        var test = await context.KafkaMessage
+        var test = await context.MessageBroker
             .FirstOrDefaultAsync(x => x.Id.Equals(id));
 
         test.Should().NotBeNull();

@@ -5,20 +5,19 @@ using NetCa.Domain.Entities;
 namespace NetCa.Infrastructure.Persistence.Configurations;
 
 /// <summary>
-/// KafkaMessageConfiguration
+/// MessageBrokerConfiguration
 /// </summary>
-public class KafkaMessageConfiguration : IEntityTypeConfiguration<KafkaMessage>
+public class MessageBrokerConfiguration : IEntityTypeConfiguration<MessageBroker>
 {
     /// <summary>
     /// Configure KafkaMessage
     /// </summary>
     /// <param name="builder"></param>
-    public void Configure(EntityTypeBuilder<KafkaMessage> builder)
+    public void Configure(EntityTypeBuilder<MessageBroker> builder)
     {
         builder.HasKey(e => e.Id);
 
         builder.Property(e => e.Id)
-            .HasColumnName("MessageId")
             .HasColumnType("uuid")
             .ValueGeneratedOnAdd();
 

@@ -71,12 +71,12 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <summary>
     /// Gets or sets KafkaMessage
     /// </summary>
-    public DbSet<KafkaMessage> KafkaMessage { get; set; }
+    public DbSet<MessageBroker> MessageBroker { get; set; }
 
     /// <summary>
-    /// Gets or sets RecievedKafkaMessages
+    /// Gets or sets ReceivedMessageBroker
     /// </summary>
-    public DbSet<RecievedKafkaMessages> RecievedKafkaMessages { get; set; }
+    public DbSet<ReceivedMessageBroker> ReceivedMessageBroker { get; set; }
 
     /// <summary>
     /// AsNoTracking
@@ -183,8 +183,8 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         var ignoreTable = new List<string>
         {
             nameof(Changelog),
-            nameof(KafkaMessage),
-            nameof(RecievedKafkaMessages)
+            nameof(MessageBroker),
+            nameof(ReceivedMessageBroker)
         };
 
         ChangeTracker.DetectChanges();

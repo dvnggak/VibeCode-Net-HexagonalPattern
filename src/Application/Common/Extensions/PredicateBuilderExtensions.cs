@@ -4,9 +4,12 @@
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
 
-namespace System.Linq.Expressions;
+namespace NetCa.Application.Common.Extensions;
 
 /// <summary>
 /// Enables the efficient, dynamic composition of query predicates.

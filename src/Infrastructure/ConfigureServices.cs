@@ -19,6 +19,7 @@ using NetCa.Infrastructure.Services;
 using NetCa.Infrastructure.Services.Cache;
 using NetCa.Infrastructure.Services.Messages;
 using Quartz;
+using Quartz.AspNetCore;
 
 namespace NetCa.Infrastructure;
 
@@ -59,10 +60,10 @@ public static class ConfigureServices
                                     options.EnableSensitiveDataLogging();
                                     options.EnableDetailedErrors();
                                 }
-                            }),
-                ServiceLifetime.Transient);
+                            }), ServiceLifetime.Transient);
 
         services.AddTransient<IApplicationDbContext>(provider => provider.GetService<ApplicationDbContext>());
+        services.AddScoped<ApplicationDbContextInitializer>();
         services.AddTransient<IDateTime, DateTimeService>();
 
         services.AddScoped<IUserAuthorizationService, UserAuthorizationService>();
@@ -93,6 +94,7 @@ public static class ConfigureServices
             {
                 options.DefaultMaxRunTime = TimeSpan.FromMinutes(appSetting.BackgroundJob.DefaultMaxRunTime);
             });
+
             q.InterruptJobsOnShutdown = false;
             q.InterruptJobsOnShutdownWithWait = true;
 
@@ -120,11 +122,13 @@ public static class ConfigureServices
                             cfg.CheckinInterval =
                                 TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.CheckInInterval);
                             cfg.CheckinMisfireThreshold =
-                                TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.CheckInMisfireThreshold);
+                                TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore
+                                    .CheckInMisfireThreshold);
                         });
                     }
                 });
-                q.MisfireThreshold = TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.MisfireThreshold);
+                q.MisfireThreshold =
+                    TimeSpan.FromMilliseconds(appSetting.BackgroundJob.PersistentStore.MisfireThreshold);
                 q.UseDefaultThreadPool(tp =>
                 {
                     tp.MaxConcurrency = appSetting.BackgroundJob.PersistentStore.MaxConcurrency;

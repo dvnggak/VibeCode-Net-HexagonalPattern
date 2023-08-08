@@ -57,15 +57,17 @@ public class DeleteChangelogCommand : IRequest<bool>
             {
                 int lifeTime = _appSetting.DataLifetime.Changelog;
 
+                var date = DateTime.Now.AddDays(-lifeTime);
+
                 await _context.Changelogs
-                    .Where(x => DateTime.UtcNow.AddDays(-lifeTime) > x.ChangeDate)
+                    .Where(x => date > x.ChangeDate)
                     .DeleteAsync(cancellationToken);
 
                 status = true;
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Failed to delete changelog: {message}", e.Message);
+                _logger.LogError(e, "Failed to delete changelog: {Message}", e.Message);
             }
 
             return status;

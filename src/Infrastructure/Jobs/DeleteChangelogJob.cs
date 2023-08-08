@@ -10,7 +10,7 @@ using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Changelogs.Commands.DeleteChangelog;
-using NetCa.Application.KafkaLog.Delete;
+using NetCa.Application.MessageLog.Delete;
 using Quartz;
 
 namespace NetCa.Infrastructure.Jobs;

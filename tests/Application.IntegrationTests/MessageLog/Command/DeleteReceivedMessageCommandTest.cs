@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using NetCa.Application.KafkaLog.Delete;
+using NetCa.Application.MessageLog.Delete;
 using NetCa.Domain.Entities;
 using NetCa.Infrastructure.Persistence;
 using NUnit.Framework;
@@ -14,7 +14,7 @@ namespace NetCa.Application.IntegrationTests.MessageLog.Command;
 /// <summary>
 /// DeleteReceivedMessageCommandTest
 /// </summary>
-public class DeleteReceivedMessageCommandTest
+public class DeleteReceivedMessageCommandTest : BaseTestFixture
 {
     [Test]
     [TestCase("2000-01-01", true)]
@@ -28,7 +28,7 @@ public class DeleteReceivedMessageCommandTest
 
         var id = Guid.NewGuid();
 
-        context.RecievedKafkaMessages.Add(new RecievedKafkaMessages
+        context.ReceivedMessageBroker.Add(new ReceivedMessageBroker
         {
             Id = id,
             TimeIn = changeDate
@@ -36,7 +36,7 @@ public class DeleteReceivedMessageCommandTest
 
         await context.SaveChangesAsync();
 
-        var test = await context.RecievedKafkaMessages
+        var test = await context.ReceivedMessageBroker
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id.Equals(id));
 
@@ -44,7 +44,7 @@ public class DeleteReceivedMessageCommandTest
 
         (await SendAsync(query)).Should().BeTrue();
 
-        test = await context.RecievedKafkaMessages
+        test = await context.ReceivedMessageBroker
             .FirstOrDefaultAsync(x => x.Id.Equals(id));
 
         if (shouldDelete)

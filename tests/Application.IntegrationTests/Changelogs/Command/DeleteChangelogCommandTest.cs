@@ -14,7 +14,7 @@ namespace NetCa.Application.IntegrationTests.Changelogs.Command;
 /// <summary>
 /// DeleteChangelogCommandTest
 /// </summary>
-public class DeleteChangelogCommandTest
+public class DeleteChangelogCommandTest : BaseTestFixture
 {
     [Test]
     [TestCase("2000-01-01", true)]

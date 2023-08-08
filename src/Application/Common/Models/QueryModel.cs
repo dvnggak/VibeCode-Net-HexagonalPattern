@@ -104,7 +104,7 @@ public class QueryModel
                 Logic = logic
             });
 
-            Logger.LogDebug("Filter = {filter1} {filter2} {filter3}", subFilters[i], filterSplit[0], filterSplit[1]);
+            Logger.LogDebug("Filter = {Filter1} {Filter2} {Filter3}", subFilters[i], filterSplit[0], filterSplit[1]);
         }
     }
 
