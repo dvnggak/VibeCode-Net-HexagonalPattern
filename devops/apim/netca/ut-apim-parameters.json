@@ -8,6 +8,12 @@
     "BackEndUrl": {
       "value": ""
     },
+    "UmsClientId": {
+      "value": ""
+    },
+    "UmsClientSecret": {
+      "value": ""
+    },
     "LinkedTemplatesBaseUrl": {
       "value": ""
     },

@@ -8,6 +8,12 @@
     "BackEndUrl": {
       "type": "string"
     },
+    "UmsClientId": {
+      "type": "string"
+    },
+    "UmsClientSecret": {
+      "type": "string"
+    },
     "LinkedTemplatesBaseUrl": {
       "type": "string"
     },
@@ -25,6 +31,32 @@
     }
   },
   "resources": [
+    {
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/dad-ums.namedValues.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "ApimServiceName": {
+            "value": "[parameters('ApimServiceName')]"
+          },
+          "UmsClientId": {
+            "value": "[parameters('UmsClientId')]"
+          },
+          "UmsClientSecret": {
+            "value": "[parameters('UmsClientSecret')]"
+          }
+        }
+      },
+      "name": "dadUmsNamedValuesTemplate",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2018-05-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'backendsTemplate')]"
+      ]
+    },
     {
       "properties": {
         "mode": "Incremental",
@@ -90,6 +122,32 @@
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2018-05-01",
       "dependsOn": []
+    },
+    {
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/dad-ums.api.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "ApimServiceName": {
+            "value": "[parameters('ApimServiceName')]"
+          },
+          "LinkedTemplatesUrlQueryString": {
+            "value": "[parameters('LinkedTemplatesUrlQueryString')]"
+          },
+          "PolicyXMLBaseUrl": {
+            "value": "[parameters('PolicyXMLBaseUrl')]"
+          }
+        }
+      },
+      "name": "dadUmsApiTemplate",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2018-05-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'productsTemplate')]"
+      ]
     },
     {
       "properties": {

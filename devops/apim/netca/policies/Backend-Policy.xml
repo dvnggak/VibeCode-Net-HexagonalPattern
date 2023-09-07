@@ -25,7 +25,7 @@
         <header>*</header>
       </allowed-headers>
     </cors>
-		<choose>
+    <choose>
       <when condition="@(context.Request.OriginalUrl.Host == "apigateway.unitedtractors.com")">
         <set-variable name="dad-netca-calls" value="{{dad-netca-calls}}" />
         <set-variable name="dad-netca-new-period" value="{{dad-netca-new-period}}" />
