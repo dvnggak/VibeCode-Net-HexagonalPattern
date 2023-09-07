@@ -23,7 +23,7 @@ public static class DepedencyInjection
     /// <param name="services"></param>
     public static void AddApplicationServices(this IServiceCollection services)
     {
-        var assembly = typeof(ConfigureServices).Assembly;
+        var assembly = typeof(DepedencyInjection).Assembly;
 
         services.AddAutoMapper(assembly);
         services.AddValidatorsFromAssembly(assembly);

@@ -133,7 +133,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <param name="modelBuilder"></param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ConfigureServices).Assembly);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(DepedencyInjection).Assembly);
 
         base.OnModelCreating(modelBuilder);
     }

@@ -24,7 +24,7 @@ public class JsonFileReader<T>
 
     private readonly string _ext = ".json";
     private readonly string _fileName;
-    private readonly string _currentDirectory = Path.Combine(Path.GetDirectoryName(typeof(ConfigureServices).Assembly.Location));
+    private readonly string _currentDirectory = Path.Combine(Path.GetDirectoryName(typeof(DepedencyInjection).Assembly.Location));
 
     /// <summary>
     /// Initializes a new instance of the <see cref="JsonFileReader{T}"/> class.
