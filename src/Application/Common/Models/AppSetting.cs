@@ -119,13 +119,13 @@ public record App
     /// Gets or sets title
     /// </summary>
     /// <value></value>
-    public string Title { get; set; } = "NetCa API";
+    public string Title { get; set; } = "NetCa";
 
     /// <summary>
     /// Gets or sets description
     /// </summary>
     /// <value></value>
-    public string Description { get; set; } = "CBM (Condition Based Maintenance)";
+    public string Description { get; set; } = "DAD .NET Clean Architecture Web Api Solution Template";
 
     /// <summary>
     /// Gets or sets version
@@ -137,7 +137,7 @@ public record App
     /// Gets or sets urlWeb
     /// </summary>
     /// <value></value>
-    public string UrlWeb { get; set; } = "https://app-dev.unitedtractors.com/portalsvc/cbm";
+    public string UrlWeb { get; set; } = "https://app-dev.unitedtractors.com";
 
     /// <summary>
     /// Gets or sets appContact
@@ -915,7 +915,7 @@ public record Bot
     /// Gets or sets serviceName
     /// </summary>
     /// <value></value>
-    public string ServiceName { get; set; } = "CBM - NetCa";
+    public string ServiceName { get; set; } = "DAD - NetCa";
 
     /// <summary>
     /// Gets or sets serviceDomain
