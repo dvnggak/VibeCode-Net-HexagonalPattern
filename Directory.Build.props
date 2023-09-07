@@ -6,14 +6,12 @@
 
   <ItemGroup>
     <PackageReference 
-      Include="StyleCop.Analyzers" 
-      Version="1.1.118"
+      Include="StyleCop.Analyzers"
       PrivateAssets="all" 
       Condition="$(MSBuildProjectExtension) == '.csproj'" 
     />
     <PackageReference
       Include="SonarAnalyzer.CSharp"
-      Version="9.6.0.74858"
       PrivateAssets="all"
       Condition="$(MSBuildProjectExtension) == '.csproj'"
     />
