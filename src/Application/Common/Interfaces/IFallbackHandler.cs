@@ -6,7 +6,6 @@
 
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
 
 namespace NetCa.Application.Common.Interfaces;
 

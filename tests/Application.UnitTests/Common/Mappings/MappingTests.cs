@@ -4,7 +4,6 @@ using AutoMapper;
 using FluentAssertions;
 using NetCa.Application.Common.Mappings;
 using NUnit.Framework;
-using Serilog;
 
 namespace NetCa.Application.UnitTests.Common.Mappings
 {

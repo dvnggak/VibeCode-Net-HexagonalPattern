@@ -8,8 +8,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentValidation;
-using MediatR;
 using ValidationException = NetCa.Application.Common.Exceptions.ValidationException;
 
 namespace NetCa.Application.Common.Behaviors;

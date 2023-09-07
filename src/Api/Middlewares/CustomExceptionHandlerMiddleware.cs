@@ -17,6 +17,7 @@ using Newtonsoft.Json;
 using Polly.Bulkhead;
 using Polly.CircuitBreaker;
 using Polly.RateLimit;
+using NotFoundException = NetCa.Application.Common.Exceptions.NotFoundException;
 
 namespace NetCa.Api.Middlewares;
 

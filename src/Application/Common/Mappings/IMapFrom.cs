@@ -4,8 +4,6 @@
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
 
-using AutoMapper;
-
 namespace NetCa.Application.Common.Mappings;
 
 /// <summary>

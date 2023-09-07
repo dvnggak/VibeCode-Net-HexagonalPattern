@@ -7,10 +7,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using JsonApiSerializer.JsonApi;
-using Microsoft.EntityFrameworkCore;
 using NetCa.Application.Common.Extensions;
 
 namespace NetCa.Application.Common.Mappings;

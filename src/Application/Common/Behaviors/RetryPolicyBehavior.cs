@@ -8,13 +8,14 @@ using System;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Exceptions;
 using NetCa.Application.Common.Models;
 using Polly;
 using Polly.Contrib.WaitAndRetry;
+using NotFoundException = NetCa.Application.Common.Exceptions.NotFoundException;
+using ValidationException = NetCa.Application.Common.Exceptions.ValidationException;
 
 namespace NetCa.Application.Common.Behaviors;
 

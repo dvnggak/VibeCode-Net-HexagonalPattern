@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Exceptions;
+using NotFoundException = NetCa.Application.Common.Exceptions.NotFoundException;
+using ValidationException = NetCa.Application.Common.Exceptions.ValidationException;
 
 namespace NetCa.Api.Filters;
 

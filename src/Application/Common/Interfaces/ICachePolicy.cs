@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using MediatR;
 
 namespace NetCa.Application.Common.Interfaces;
 
