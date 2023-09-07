@@ -1,5 +1,5 @@
 ﻿// ------------------------------------------------------------------------------------
-// ConfigureServices.cs  2022
+// DepedencyInjection.cs  2022
 // Copyright Ahmad Ilman Fadilah. All rights reserved.
 // ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
 // -----------------------------------------------------------------------------------
@@ -13,9 +13,9 @@ using Scrutor;
 namespace NetCa.Application;
 
 /// <summary>
-/// ConfigureServices
+/// DepedencyInjection
 /// </summary>
-public static class ConfigureServices
+public static class DepedencyInjection
 {
     /// <summary>
     /// AddApplicationServices
