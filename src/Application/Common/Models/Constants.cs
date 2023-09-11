@@ -1,7 +1,7 @@
-// ------------------------------------------------------------------------------------
-// Constants.cs  2021
-// Copyright Ahmad Ilman Fadilah. All rights reserved.
-// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+// Constants.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -189,7 +189,7 @@ public readonly record struct Constants
     /// <summary>
     /// SystemClientId
     /// </summary>
-    public const string SystemClientId = "cbmapps1";
+    public const string SystemClientId = "netca";
 
     #endregion system
 
@@ -384,19 +384,9 @@ public readonly record struct Constants
     public const string DefaultHealthCheckEventHub = "EventHub";
 
     /// <summary>
-    /// DefaultHealthCheckEventHubCBMName
+    /// DefaultHealthCheckEventHubName
     /// </summary>
-    public const string DefaultHealthCheckEventHubCBMName = "EventHubCBM";
-
-    /// <summary>
-    /// DefaultHealthCheckEventHubCBM1Name
-    /// </summary>
-    public const string DefaultHealthCheckEventHubCBM1Name = "EventHubCBM1";
-
-    /// <summary>
-    /// DefaultHealthCheckEventHubUCPName
-    /// </summary>
-    public const string DefaultHealthCheckEventHubUCPName = "EventHubUCP";
+    public const string DefaultHealthCheckEventHubName = "EventHub";
 
     /// <summary>
     /// DefaultHealthCheckRedisName
@@ -475,7 +465,7 @@ public readonly record struct Constants
     /// <summary>
     /// ExcelFileName
     /// </summary>
-    public const string ExcelFileName = "CBM";
+    public const string ExcelFileName = "DAD";
 
     /// <summary>
     /// ExcelFileNameSecond
@@ -521,14 +511,14 @@ public readonly record struct Constants
     #region  eventhubs
 
     /// <summary>
-    /// EventHubCBM
+    /// EventHub
     /// </summary>
-    public const string EventHubCBM = "cbm";
+    public const string EventHub = "dad";
 
     /// <summary>
     /// EventHubNameFileProcessing
     /// </summary>
-    public const string EventHubNameFileProcessing = "cbm_netca_fileprocessing";
+    public const string EventHubName = "dad_netca";
 
     /// <summary>
     /// ConsumerList
@@ -546,28 +536,6 @@ public readonly record struct Constants
     /// </summary>
     public const byte DateNotUpdateInDays = 14;
 
-    /// <summary>
-    /// ComponentHD
-    /// </summary>
-    public static readonly IReadOnlyList<(string, string)> ComponentHD = new List<(string, string)>
-    {
-        ("Engine Assy", "Engine Assy"),
-        ("Transmission", "Transmission"),
-        ("Final Drive", "Final Drive LH/RH"),
-        ("Differential", "Differential")
-    };
-
-    /// <summary>
-    /// ComponentPC
-    /// </summary>
-    public static readonly IReadOnlyList<(string, string)> ComponentPC = new List<(string, string)>
-    {
-        ("Engine Assy", "Engine Assy"),
-        ("Swing Motor", "Swing Motor Front/Rear"),
-        ("Final Drive", "Final Drive Left/Right"),
-        ("Power Take Off", "PTO (Power Take Off)"),
-        ("Hydraulic Pump", "Hydraulic Pump No1/2"),
-    };
     #endregion
 
     /// <summary>

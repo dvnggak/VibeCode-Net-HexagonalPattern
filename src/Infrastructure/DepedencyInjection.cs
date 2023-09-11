@@ -1,7 +1,7 @@
-﻿// ------------------------------------------------------------------------------------
-// ConfigureServices.cs  2021
-// Copyright Ahmad Ilman Fadilah. All rights reserved.
-// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+﻿// -----------------------------------------------------------------------------------
+// DepedencyInjection.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System;
@@ -26,7 +26,7 @@ namespace NetCa.Infrastructure;
 /// <summary>
 /// DependencyInjection
 /// </summary>
-public static class ConfigureServices
+public static class DepedencyInjection
 {
     /// <summary>
     /// AddInfrastructureServices

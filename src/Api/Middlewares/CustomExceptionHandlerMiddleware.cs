@@ -1,7 +1,7 @@
-// ------------------------------------------------------------------------------------
-// CustomExceptionHandlerMiddleware.cs  2021
-// Copyright Ahmad Ilman Fadilah. All rights reserved.
-// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+// CustomExceptionHandlerMiddleware.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System;
@@ -17,6 +17,7 @@ using Newtonsoft.Json;
 using Polly.Bulkhead;
 using Polly.CircuitBreaker;
 using Polly.RateLimit;
+using NotFoundException = NetCa.Application.Common.Exceptions.NotFoundException;
 
 namespace NetCa.Api.Middlewares;
 

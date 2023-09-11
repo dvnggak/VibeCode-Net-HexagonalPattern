@@ -30,9 +30,9 @@ using Serilog;
 namespace NetCa.Api;
 
 /// <summary>
-/// ConfigureServices
+/// DepedencyInjection
 /// </summary>
-public static class ConfigureServices
+public static class DepedencyInjection
 {
     /// <summary>
     /// AddApiServices

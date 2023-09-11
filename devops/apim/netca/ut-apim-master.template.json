@@ -8,7 +8,10 @@
     "BackEndUrl": {
       "type": "string"
     },
-    "PmmUrl": {
+    "UmsClientId": {
+      "type": "string"
+    },
+    "UmsClientSecret": {
       "type": "string"
     },
     "LinkedTemplatesBaseUrl": {
@@ -32,7 +35,33 @@
       "properties": {
         "mode": "Incremental",
         "templateLink": {
-          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/mscbm-namedValues.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
+          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/dad-ums.namedValues.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "ApimServiceName": {
+            "value": "[parameters('ApimServiceName')]"
+          },
+          "UmsClientId": {
+            "value": "[parameters('UmsClientId')]"
+          },
+          "UmsClientSecret": {
+            "value": "[parameters('UmsClientSecret')]"
+          }
+        }
+      },
+      "name": "dadUmsNamedValuesTemplate",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2018-05-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'backendsTemplate')]"
+      ]
+    },
+    {
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/netca.namedValues.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
           "contentVersion": "1.0.0.0"
         },
         "parameters": {
@@ -47,18 +76,16 @@
           }
         }
       },
-      "name": "mscbm-namedValues.template",
+      "name": "namedValuesTemplate",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2018-05-01",
-      "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'backendsTemplate')]"
-      ]
+      "dependsOn": []
     },
     {
       "properties": {
         "mode": "Incremental",
         "templateLink": {
-          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/ut-apim-products.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
+          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/netca.products.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
           "contentVersion": "1.0.0.0"
         },
         "parameters": {
@@ -76,28 +103,7 @@
       "properties": {
         "mode": "Incremental",
         "templateLink": {
-          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/ut-apim-productAPIs.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
-          "contentVersion": "1.0.0.0"
-        },
-        "parameters": {
-          "ApimServiceName": {
-            "value": "[parameters('ApimServiceName')]"
-          }
-        }
-      },
-      "name": "productAPIsTemplate",
-      "type": "Microsoft.Resources/deployments",
-      "apiVersion": "2018-05-01",
-      "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'productsTemplate')]",
-        "[resourceId('Microsoft.Resources/deployments', 'mscbm-APITemplate')]"
-      ]
-    },
-    {
-      "properties": {
-        "mode": "Incremental",
-        "templateLink": {
-          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/ut-apim-backends.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
+          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/netca.backends.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
           "contentVersion": "1.0.0.0"
         },
         "parameters": {
@@ -121,7 +127,33 @@
       "properties": {
         "mode": "Incremental",
         "templateLink": {
-          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/mscbm.api.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
+          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/dad-ums.api.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "ApimServiceName": {
+            "value": "[parameters('ApimServiceName')]"
+          },
+          "LinkedTemplatesUrlQueryString": {
+            "value": "[parameters('LinkedTemplatesUrlQueryString')]"
+          },
+          "PolicyXMLBaseUrl": {
+            "value": "[parameters('PolicyXMLBaseUrl')]"
+          }
+        }
+      },
+      "name": "dadUmsApiTemplate",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2018-05-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'productsTemplate')]"
+      ]
+    },
+    {
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/netca.api.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
           "contentVersion": "1.0.0.0"
         },
         "parameters": {
@@ -139,7 +171,7 @@
           }
         }
       },
-      "name": "mscbm-APITemplate",
+      "name": "netcaApiTemplate",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2018-05-01",
       "dependsOn": [
@@ -151,27 +183,20 @@
       "properties": {
         "mode": "Incremental",
         "templateLink": {
-          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/cbm-pmm.api.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
+          "uri": "[concat(parameters('LinkedTemplatesBaseUrl'), '/netca.productAPIs.template.json', parameters('LinkedTemplatesUrlQueryString'))]",
           "contentVersion": "1.0.0.0"
         },
         "parameters": {
           "ApimServiceName": {
             "value": "[parameters('ApimServiceName')]"
-          },
-          "LinkedTemplatesUrlQueryString": {
-            "value": "[parameters('LinkedTemplatesUrlQueryString')]"
-          },
-          "PolicyXMLBaseUrl": {
-            "value": "[parameters('PolicyXMLBaseUrl')]"
           }
         }
       },
-      "name": "cbm-pmm-APITemplate",
+      "name": "productAPIsTemplate",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2018-05-01",
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'productsTemplate')]",
-        "[resourceId('Microsoft.Resources/deployments', 'backendsTemplate')]"
+        "[resourceId('Microsoft.Resources/deployments', 'productsTemplate')]"
       ]
     }
   ]

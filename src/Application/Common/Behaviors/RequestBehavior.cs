@@ -1,12 +1,11 @@
-// ------------------------------------------------------------------------------------
-// RequestBehavior.cs  2021
-// Copyright Ahmad Ilman Fadilah. All rights reserved.
-// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+// RequestBehavior.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Exceptions;
 

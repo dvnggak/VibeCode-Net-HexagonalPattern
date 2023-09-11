@@ -13,7 +13,7 @@
 <policies>
   <inbound>
     <base />
-    <set-backend-service backend-id="CBM-MSCBM" />
+    <set-backend-service backend-id="DAD-NETCA" />
     <cors>
       <allowed-origins>
         <origin>*</origin>
@@ -25,11 +25,11 @@
         <header>*</header>
       </allowed-headers>
     </cors>
-		<choose>
+    <choose>
       <when condition="@(context.Request.OriginalUrl.Host == "apigateway.unitedtractors.com")">
-        <set-variable name="cbm-mscbm-calls" value="{{cbm-mscbm-calls}}" />
-        <set-variable name="cbm-mscbm-new-period" value="{{cbm-mscbm-new-period}}" />
-        <rate-limit-by-key calls="@(int.Parse(context.Variables.GetValueOrDefault<string>("cbm-mscbm-calls")))" renewal-period="@(int.Parse(context.Variables.GetValueOrDefault<string>("cbm-mscbm-new-period")))" counter-key="@(context.Request.IpAddress)" />
+        <set-variable name="dad-netca-calls" value="{{dad-netca-calls}}" />
+        <set-variable name="dad-netca-new-period" value="{{dad-netca-new-period}}" />
+        <rate-limit-by-key calls="@(int.Parse(context.Variables.GetValueOrDefault<string>("dad-netca-calls")))" renewal-period="@(int.Parse(context.Variables.GetValueOrDefault<string>("dad-netca-new-period")))" counter-key="@(context.Request.IpAddress)" />
       </when>
     </choose>
   </inbound>

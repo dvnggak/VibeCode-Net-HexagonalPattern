@@ -1,7 +1,7 @@
-// ------------------------------------------------------------------------------------
-// JsonFileReader.cs  2021
-// Copyright Ahmad Ilman Fadilah. All rights reserved.
-// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+// JsonFileReader.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System;
@@ -24,7 +24,7 @@ public class JsonFileReader<T>
 
     private readonly string _ext = ".json";
     private readonly string _fileName;
-    private readonly string _currentDirectory = Path.Combine(Path.GetDirectoryName(typeof(ConfigureServices).Assembly.Location));
+    private readonly string _currentDirectory = Path.Combine(Path.GetDirectoryName(typeof(DepedencyInjection).Assembly.Location));
 
     /// <summary>
     /// Initializes a new instance of the <see cref="JsonFileReader{T}"/> class.

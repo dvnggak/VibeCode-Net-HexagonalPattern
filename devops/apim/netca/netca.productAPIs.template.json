@@ -8,19 +8,13 @@
   },
   "resources": [
     {
-      "name": "[concat(parameters('ApimServiceName'), '/CBM/bot-msteam-dad')]",
+      "name": "[concat(parameters('ApimServiceName'), '/DAD/bot-msteam-dad')]",
       "type": "Microsoft.ApiManagement/service/products/apis",
       "apiVersion": "2021-01-01-preview",
       "dependsOn": []
     },
     {
-      "name": "[concat(parameters('ApimServiceName'), '/CBM/cbm-pmm')]",
-      "type": "Microsoft.ApiManagement/service/products/apis",
-      "apiVersion": "2021-01-01-preview",
-      "dependsOn": []
-    },
-    {
-      "name": "[concat(parameters('ApimServiceName'), '/CBM/ucp-usermanagementservice')]",
+      "name": "[concat(parameters('ApimServiceName'), '/DAD/ucp-usermanagementservice')]",
       "type": "Microsoft.ApiManagement/service/products/apis",
       "apiVersion": "2021-01-01-preview",
       "dependsOn": []

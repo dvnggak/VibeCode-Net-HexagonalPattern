@@ -1,7 +1,7 @@
-// ------------------------------------------------------------------------------------
-// ApplicationDbContext.cs  2021
-// Copyright Ahmad Ilman Fadilah. All rights reserved.
-// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+// ApplicationDbContext.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System;
@@ -133,7 +133,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <param name="modelBuilder"></param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ConfigureServices).Assembly);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(DepedencyInjection).Assembly);
 
         base.OnModelCreating(modelBuilder);
     }

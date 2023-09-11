@@ -2,32 +2,32 @@ version: 0.0.1
 apimServiceName: ut-apim
 apis:
   - name: netca
-    openApiSpec: https://dev-aks.unitedtractors.com:32262/swagger/v1/swagger.json
-    policy: D:\Development\CBM\Postgre Migration\Backend\MsCBM\DevOps\APIM\netca\policies\Backend-Policy.xml
-    suffix: cbm/netca
+    openApiSpec: https://localhost/swagger/v1/swagger.json
+    policy: D:\Development\DAD\Backend\NetCa\devops\APIM\netca\policies\Backend-Policy.xml
+    suffix: dca/netca
     subscriptionRequired: true
     isCurrent: true
     protocols: https
     revision: 1
-    revisionDescription: MSCBM first revision
-    products: CBM
+    revisionDescription: NETCA first revision
+    products: DAD
 backends:
-    - title: CBM-MSCBM
-      description: CBM-MSCBM
-      url: https://dev-aks.unitedtractors.com:32262
-      protocol: http
-      tls:
-        validateCertificateChain: false
-        validateCertificateName: false
+  - title: DAD-NETCA
+    description: DAD-NETCA
+    url: https://localhost
+    protocol: http
+    tls:
+      validateCertificateChain: false
+      validateCertificateName: false
 products:
-    - name: CBM
-      displayName: CBM
-      description: Condition-Based Maintenance
-      terms: some terms
-      subscriptionRequired: true
-      approvalRequired: false
-      state: published
-outputLocation:  D:\Development\APIM\result
+  - name: DAD
+    displayName: DAD
+    description: Condition-Based Maintenance
+    terms: some terms
+    subscriptionRequired: true
+    approvalRequired: false
+    state: published
+outputLocation: D:\Development\APIM\result
 linked: true
-linkedTemplatesBaseUrl : https://utseacstapinpsta.blob.core.windows.net/cbm/netca
-linkedTemplatesUrlQueryString : query
+linkedTemplatesBaseUrl: https://xxx.blob.core.windows.net/dad/netca
+linkedTemplatesUrlQueryString: query

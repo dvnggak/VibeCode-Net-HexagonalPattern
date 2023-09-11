@@ -20,15 +20,15 @@
       "properties": {
         "isCurrent": true,
         "subscriptionRequired": true,
-        "displayName": "CBM-MSCBM",
-        "path": "cbm/mscbm",
+        "displayName": "DAD-NETCA",
+        "path": "dad/netca",
         "protocols": [
           "https"
         ],
         "value": "[concat(parameters('BackEndUrl'), '/swagger/v1/swagger.json')]",
         "format": "openapi-link"
       },
-      "name": "[concat(parameters('ApimServiceName'), '/mscbm')]",
+      "name": "[concat(parameters('ApimServiceName'), '/netca')]",
       "type": "Microsoft.ApiManagement/service/apis",
       "apiVersion": "2021-01-01-preview",
       "dependsOn": []
@@ -38,19 +38,19 @@
         "value": "[concat(parameters('PolicyXMLBaseUrl'), '/Backend-Policy.xml', parameters('LinkedTemplatesUrlQueryString'))]",
         "format": "rawxml-link"
       },
-      "name": "[concat(parameters('ApimServiceName'), '/mscbm/policy')]",
+      "name": "[concat(parameters('ApimServiceName'), '/netca/policy')]",
       "type": "Microsoft.ApiManagement/service/apis/policies",
       "apiVersion": "2021-01-01-preview",
       "dependsOn": [
-        "[resourceId('Microsoft.ApiManagement/service/apis', parameters('ApimServiceName'), 'mscbm')]"
+        "[resourceId('Microsoft.ApiManagement/service/apis', parameters('ApimServiceName'), 'netca')]"
       ]
     },
     {
-      "name": "[concat(parameters('ApimServiceName'), '/CBM/mscbm')]",
+      "name": "[concat(parameters('ApimServiceName'), '/DAD/netca')]",
       "type": "Microsoft.ApiManagement/service/products/apis",
       "apiVersion": "2021-01-01-preview",
       "dependsOn": [
-        "[resourceId('Microsoft.ApiManagement/service/apis', parameters('ApimServiceName'), 'mscbm')]"
+        "[resourceId('Microsoft.ApiManagement/service/apis', parameters('ApimServiceName'), 'netca')]"
       ]
     }
   ]

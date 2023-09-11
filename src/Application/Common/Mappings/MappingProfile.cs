@@ -1,13 +1,12 @@
-// ------------------------------------------------------------------------------------
-// MappingProfile.cs  2021
-// Copyright Ahmad Ilman Fadilah. All rights reserved.
-// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+// MappingProfile.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System;
 using System.Linq;
 using System.Reflection;
-using AutoMapper;
 
 namespace NetCa.Application.Common.Mappings;
 
@@ -21,7 +20,7 @@ public class MappingProfile : Profile
     /// </summary>
     public MappingProfile()
     {
-        ApplyMappingsFromAssembly(typeof(ConfigureServices).Assembly);
+        ApplyMappingsFromAssembly(typeof(DepedencyInjection).Assembly);
     }
 
     /// <summary>

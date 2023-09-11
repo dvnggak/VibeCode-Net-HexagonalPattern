@@ -13,7 +13,7 @@
 <policies>
   <inbound>
     <base />
-    <set-backend-service backend-id="CBM-PMM" />
+    <set-backend-service backend-id="UserManagement-UCP" />
     <cors>
       <allowed-origins>
         <origin>*</origin>
@@ -25,6 +25,19 @@
         <header>*</header>
       </allowed-headers>
     </cors>
+    <choose>
+      <when condition="@(context.Request.OriginalUrl.Host == "apigateway.unitedtractors.com")">
+        <set-variable name="dad-netca-calls" value="{{dad-netca-calls}}" />
+        <set-variable name="dad-netca-new-period" value="{{dad-netca-new-period}}" />
+        <rate-limit-by-key calls="@(int.Parse(context.Variables.GetValueOrDefault<string>("dad-netca-calls")))" renewal-period="@(int.Parse(context.Variables.GetValueOrDefault<string>("dad-netca-new-period")))" counter-key="@(context.Request.IpAddress)" />
+      </when>
+    </choose>
+    <set-header name="Client-Id" exists-action="override">
+      <value>{{dad-ums-client-id}}</value>
+    </set-header>
+    <set-header name="Client-Secret" exists-action="override">
+      <value>{{dad-ums-client-secret}}</value>
+    </set-header>
   </inbound>
   <backend>
     <base />

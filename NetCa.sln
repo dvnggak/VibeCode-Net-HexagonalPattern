@@ -19,9 +19,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Application.UnitTests", "te
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "devops", "devops", "{1A399940-740A-4BDC-B5D5-373169A3BEBA}"
 	ProjectSection(SolutionItems) = preProject
-		devops\kubernetes-dev.yml = devops\kubernetes-dev.yml
-		devops\kubernetes-prod.yml = devops\kubernetes-prod.yml
-		devops\kubernetes-test.yml = devops\kubernetes-test.yml
+		devops\configmap-example.yml = devops\configmap-example.yml
+		devops\kubernetes-example.yml = devops\kubernetes-example.yml
+		devops\secret-example.yml = devops\secret-example.yml
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{110CD74E-3BE9-4299-9523-1E68953F306D}"
@@ -54,10 +54,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "solutionitems", "solutionit
 		.gitignore = .gitignore
 		coverity.conf = coverity.conf
 		Directory.Build.props = Directory.Build.props
+		Directory.Packages.props = Directory.Packages.props
 		global.json = global.json
-		StyleCop.ruleset = StyleCop.ruleset
 		LICENSE = LICENSE
 		README.md = README.md
+		StyleCop.ruleset = StyleCop.ruleset
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{F9E0E5D8-EEF4-48F0-9B2B-B3F0238998FF}"

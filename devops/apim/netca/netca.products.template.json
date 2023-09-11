@@ -9,14 +9,14 @@
   "resources": [
     {
       "properties": {
-        "description": "Condition-Based Maintenance",
-        "terms": "some terms",
+        "description": "DAD .NET Clean Architecture Web Api Solution Template",
+        "terms": "",
         "subscriptionRequired": true,
         "approvalRequired": false,
         "state": "published",
-        "displayName": "CBM"
+        "displayName": "DAD"
       },
-      "name": "[concat(parameters('ApimServiceName'), '/CBM')]",
+      "name": "[concat(parameters('ApimServiceName'), '/DAD')]",
       "type": "Microsoft.ApiManagement/service/products",
       "apiVersion": "2021-01-01-preview",
       "dependsOn": []

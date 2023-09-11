@@ -1,10 +1,9 @@
-﻿// ------------------------------------------------------------------------------------
-// ConfigureServices.cs  2022
-// Copyright Ahmad Ilman Fadilah. All rights reserved.
-// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+﻿// -----------------------------------------------------------------------------------
+// DepedencyInjection.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
-using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using NetCa.Application.Common.Behaviors;
 using NetCa.Application.Common.Interfaces;
@@ -13,9 +12,9 @@ using Scrutor;
 namespace NetCa.Application;
 
 /// <summary>
-/// ConfigureServices
+/// DepedencyInjection
 /// </summary>
-public static class ConfigureServices
+public static class DepedencyInjection
 {
     /// <summary>
     /// AddApplicationServices
@@ -23,7 +22,7 @@ public static class ConfigureServices
     /// <param name="services"></param>
     public static void AddApplicationServices(this IServiceCollection services)
     {
-        var assembly = typeof(ConfigureServices).Assembly;
+        var assembly = typeof(DepedencyInjection).Assembly;
 
         services.AddAutoMapper(assembly);
         services.AddValidatorsFromAssembly(assembly);

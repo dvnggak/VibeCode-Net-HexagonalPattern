@@ -1,7 +1,7 @@
-// ------------------------------------------------------------------------------------
-// ApiExceptionFilterAttribute.cs  2021
-// Copyright Ahmad Ilman Fadilah. All rights reserved.
-// ahmadilmanfadilah@gmail.com,ahmadilmanfadilah@outlook.com
+// -----------------------------------------------------------------------------------
+// ApiExceptionFilterAttribute.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System;
@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Exceptions;
+using NotFoundException = NetCa.Application.Common.Exceptions.NotFoundException;
+using ValidationException = NetCa.Application.Common.Exceptions.ValidationException;
 
 namespace NetCa.Api.Filters;
 

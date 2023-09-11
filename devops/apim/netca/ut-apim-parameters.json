@@ -8,7 +8,10 @@
     "BackEndUrl": {
       "value": ""
     },
-    "PmmUrl": {
+    "UmsClientId": {
+      "value": ""
+    },
+    "UmsClientSecret": {
       "value": ""
     },
     "LinkedTemplatesBaseUrl": {
