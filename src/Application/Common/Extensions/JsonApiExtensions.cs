@@ -54,8 +54,8 @@ public static class JsonApiExtensions
     public static async Task<DocumentRootJson<List<T>>> ToJsonApiProjectTo<T>(
         IQueryable<T> data, Meta meta, int pageNumber = 1, int pageSize = 1)
     {
-        var totalItems = await data.CountAsync();
-        var items = await data.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+        var totalItems = await data.CountAsync().ConfigureAwait(false);
+        var items = await data.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync().ConfigureAwait(false);
         var totalPages = totalItems > 0 ? (int)Math.Ceiling(totalItems / (double)pageSize) : 0;
         var hasPreviousPage = pageNumber > 1;
         var hasNextPage = pageNumber < totalPages;
@@ -65,7 +65,7 @@ public static class JsonApiExtensions
         meta.Add("totalItems", totalItems);
         meta.Add("pageNumber", pageNumber);
         meta.Add("pageSize", pageSize);
-        meta.Add("totalPages", totalItems);
+        meta.Add("totalPages", totalPages);
         meta.Add("hasPreviousPage", hasPreviousPage);
         meta.Add("hasNextPage", hasNextPage);
         meta.Add("nextPageNumber", nextPageNumber);
@@ -105,7 +105,7 @@ public static class JsonApiExtensions
         meta.Add("totalItems", totalItems);
         meta.Add("pageNumber", pageNumber);
         meta.Add("pageSize", pageSize);
-        meta.Add("totalPages", totalItems);
+        meta.Add("totalPages", totalPages);
         meta.Add("hasPreviousPage", hasPreviousPage);
         meta.Add("hasNextPage", hasNextPage);
         meta.Add("nextPageNumber", nextPageNumber);
