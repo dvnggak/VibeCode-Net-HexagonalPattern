@@ -28,18 +28,18 @@ public class DeleteSendMessageCommandTest : BaseTestFixture
             StoredDate = changeDate
         });
 
-        await context.SaveChangesAsync().ConfigureAwait(false);
+        await context.SaveChangesAsync();
 
         var test = await context.MessageBroker
             .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
+            .FirstOrDefaultAsync(x => x.Id.Equals(id));
 
         test.Should().NotBeNull();
 
-        (await SendAsync(query).ConfigureAwait(false)).Should().BeTrue();
+        (await SendAsync(query)).Should().BeTrue();
 
         test = await context.MessageBroker
-            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
+            .FirstOrDefaultAsync(x => x.Id.Equals(id));
 
         if (shouldDelete)
             test.Should().BeNull();

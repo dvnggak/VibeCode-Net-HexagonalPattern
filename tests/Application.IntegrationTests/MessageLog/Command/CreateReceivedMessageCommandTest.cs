@@ -26,10 +26,10 @@ public class CreateReceivedMessageCommandTest : BaseTestFixture
             Message = new ReceivedMessageBroker { Id = id }
         };
 
-        await SendAsync(query).ConfigureAwait(false);
+        await SendAsync(query);
 
         var test = await context.ReceivedMessageBroker
-            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
+            .FirstOrDefaultAsync(x => x.Id.Equals(id));
 
         test.Should().NotBeNull();
     }

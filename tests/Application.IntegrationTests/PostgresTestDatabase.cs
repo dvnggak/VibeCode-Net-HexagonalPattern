@@ -24,15 +24,15 @@ public class PostgresTestDatabase : ITestDatabase
 
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-            await context.Database.MigrateAsync().ConfigureAwait(false);
+            await context.Database.MigrateAsync();
 
-            await _connection.OpenAsync().ConfigureAwait(false);
+            await _connection.OpenAsync();
 
             _respawner = await Respawner.CreateAsync(_connection, new RespawnerOptions
             {
                 TablesToIgnore = new Respawn.Graph.Table[] { "__EFMigrationsHistory" },
                 DbAdapter = DbAdapter.Postgres
-            }).ConfigureAwait(false);
+            });
         }
         catch (Exception e)
         {
@@ -48,11 +48,11 @@ public class PostgresTestDatabase : ITestDatabase
 
     public async Task ResetAsync()
     {
-        await _respawner.ResetAsync(_connection).ConfigureAwait(false);
+        await _respawner.ResetAsync(_connection);
     }
 
     public async Task DisposeAsync()
     {
-        await _connection.DisposeAsync().ConfigureAwait(false);
+        await _connection.DisposeAsync();
     }
 }

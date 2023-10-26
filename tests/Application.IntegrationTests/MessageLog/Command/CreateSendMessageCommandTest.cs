@@ -23,10 +23,10 @@ public class CreateSendMessageCommandTest : BaseTestFixture
             MessageBroker = new MessageBroker { Id = id }
         };
 
-        await SendAsync(query).ConfigureAwait(false);
+        await SendAsync(query);
 
         var test = await context.MessageBroker
-            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
+            .FirstOrDefaultAsync(x => x.Id.Equals(id));
 
         test.Should().NotBeNull();
     }

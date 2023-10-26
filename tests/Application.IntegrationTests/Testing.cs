@@ -158,7 +158,7 @@ public class Testing
     {
         try
         {
-            await _database.ResetAsync().ConfigureAwait(false);
+            await _database.ResetAsync();
         }
         catch (Exception)
         {
@@ -169,8 +169,8 @@ public class Testing
     [OneTimeTearDown]
     public static async Task RunAfterAnyTests()
     {
-        await ResetData().ConfigureAwait(false);
-        await _database.DisposeAsync().ConfigureAwait(false);
-        await _factory.DisposeAsync().ConfigureAwait(false);
+        await ResetData();
+        await _database.DisposeAsync();
+        await _factory.DisposeAsync();
     }
 }

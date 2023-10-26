@@ -157,10 +157,10 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         var strategy = this.Database.CreateExecutionStrategy();
         await strategy.ExecuteAsync(async () =>
         {
-            await using var transaction = await this.Database.BeginTransactionAsync().ConfigureAwait(false);
-            await action().ConfigureAwait(false);
-            await transaction.CommitAsync().ConfigureAwait(false);
-        }).ConfigureAwait(false);
+            await using var transaction = await this.Database.BeginTransactionAsync();
+            await action();
+            await transaction.CommitAsync();
+        });
     }
 
     /// <summary>
@@ -171,10 +171,10 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <exception cref="ArgumentOutOfRangeException">Exception</exception>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        await _mediator.DispatchDomainEvents(this).ConfigureAwait(false);
+        await _mediator.DispatchDomainEvents(this);
         var changelogEntries = OnBeforeSaveChanges();
-        var result = await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        await OnAfterSaveChanges(changelogEntries, cancellationToken).ConfigureAwait(false);
+        var result = await base.SaveChangesAsync(cancellationToken);
+        await OnAfterSaveChanges(changelogEntries, cancellationToken);
         return result;
     }
 

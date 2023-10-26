@@ -8,7 +8,7 @@ public static class TestDatabaseFactory
     {
         var database = new PostgresTestDatabase();
 
-        await database.InitialiseAsync().ConfigureAwait(false);
+        await database.InitialiseAsync();
 
         return database;
     }
