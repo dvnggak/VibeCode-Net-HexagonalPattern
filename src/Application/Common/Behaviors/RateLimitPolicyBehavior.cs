@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using Polly.RateLimit;
 
 namespace NetCa.Application.Common.Behaviors;
@@ -115,7 +116,7 @@ public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TR
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.EnvironmentNameTest))
             return await next();
 
         var rateLimitAttr = typeof(TRequest).GetCustomAttribute<RateLimitPolicyAttribute>();

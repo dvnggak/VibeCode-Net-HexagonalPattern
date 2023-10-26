@@ -6,6 +6,7 @@ using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Application.Dtos;
+using NetCa.Domain.Constants;
 using Newtonsoft.Json;
 using Quartz;
 
@@ -48,11 +49,11 @@ public class ProducerRedisJob : BaseJob<ProducerRedisJob>
         {
             Logger.LogDebug("Process produce message from Redis");
 
-            for (var i = 0; i < Constants.DefaultTotalMaxProcess; i++)
+            for (var i = 0; i < ConstantsProcess.DefaultTotalMaxProcess; i++)
             {
                 try
                 {
-                    var value = await _redisService.ListLeftPopAsync(Constants.RedisSubKeyProduceMessage);
+                    var value = await _redisService.ListLeftPopAsync(ConstantsRedis.RedisSubKeyProduceMessage);
 
                     if (value == null)
                         break;

@@ -6,11 +6,11 @@
 
 using Microsoft.Extensions.Caching.Memory;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using NetCa.Infrastructure.Apis;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
-using Constants = NetCa.Application.Common.Models.Constants;
 
 namespace NetCa.Api.Handlers;
 
@@ -72,7 +72,7 @@ public class LogEventSinkHandler : ILogEventSink
             ActivityTitle = app,
             ActivitySubtitle = "Internal Server Error",
             Facts = facts,
-            ActivityImage = Constants.MsTeamsImageError
+            ActivityImage = ConstantsMsTeam.MsTeamsImageError
         });
 
         facts.Add(new Fact
@@ -84,7 +84,7 @@ public class LogEventSinkHandler : ILogEventSink
         var tmpl = new MsTeamTemplate
         {
             Sections = sections,
-            Summary = $"{Constants.MsTeamsSummaryError} with {app}"
+            Summary = $"{ConstantsMsTeam.MsTeamsSummaryError} with {app}"
         };
 
         Logger.Debug("Sending message to MsTeam with color {ThemeColor}", tmpl.ThemeColor);

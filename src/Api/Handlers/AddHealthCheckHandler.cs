@@ -19,6 +19,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 
 namespace NetCa.Api.Handlers;
 
@@ -27,7 +28,7 @@ namespace NetCa.Api.Handlers;
 /// </summary>
 public static class AddHealthCheckHandler
 {
-    private const string _healthQuery = Constants.DefaultHealthCheckQuery;
+    private const string _healthQuery = ConstantsHealthCheck.HealthCheckQuery;
 
     /// <summary>
     /// AddHealthCheck
@@ -36,17 +37,17 @@ public static class AddHealthCheckHandler
     /// <param name="appSetting"></param>
     public static void AddHealthCheck(this IServiceCollection services, AppSetting appSetting)
     {
-        services.AddHealthChecks().AddCheck<SystemCpuHealthCheck>(Constants.DefaultHealthCheckCpuUsage);
-        services.AddHealthChecks().AddCheck<SystemMemoryHealthCheck>(Constants.DefaultHealthCheckMemoryUsage);
-        services.AddHealthChecks().AddCheck<UmsHealthCheck>(Constants.DefaultHealthCheckUmsName);
+        services.AddHealthChecks().AddCheck<SystemCpuHealthCheck>(ConstantsHealthCheck.HealthCheckCpuUsage);
+        services.AddHealthChecks().AddCheck<SystemMemoryHealthCheck>(ConstantsHealthCheck.HealthCheckMemoryUsage);
+        services.AddHealthChecks().AddCheck<UmsHealthCheck>(ConstantsHealthCheck.HealthCheckUmsName);
 
         services.AddHealthChecks()
             .AddNpgSql(
                 appSetting.ConnectionStrings.DefaultConnection,
-                name: Constants.DefaultHealthCheckDatabaseName,
+                name: ConstantsHealthCheck.HealthCheckDatabaseName,
                 healthQuery: _healthQuery,
                 failureStatus: HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.HealthCheckTimeoutInSeconds));
 
         foreach (var eventHub in appSetting.Messaging.AzureEventHubs)
         {
@@ -56,27 +57,27 @@ public static class AddHealthCheckHandler
                     eventHub.ConnectionString,
                     topic.Value,
                     null,
-                    $"{Constants.DefaultHealthCheckEventHub}_{eventHub.Name}_{topic.Name}",
+                    $"{ConstantsHealthCheck.HealthCheckEventHub}_{eventHub.Name}_{topic.Name}",
                     HealthStatus.Degraded,
-                    timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
+                    timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.HealthCheckTimeoutInSeconds));
             }
         }
 
         services.AddHealthChecks()
             .AddRedis(
                 appSetting.Redis.Server,
-                Constants.DefaultHealthCheckRedisName,
+                ConstantsHealthCheck.HealthCheckRedisName,
                 HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.HealthCheckTimeoutInSeconds));
 
         var gateWay = new Uri(appSetting.AuthorizationServer.Gateway);
         void GateWaySetup(TcpHealthCheckOptions x) => x.AddHost(gateWay.Host, 443);
         services.AddHealthChecks()
             .AddTcpHealthCheck(
                 GateWaySetup,
-                Constants.DefaultHealthCheckGateWayName,
+                ConstantsHealthCheck.HealthCheckGateWayName,
                 HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.HealthCheckTimeoutInSeconds));
     }
 
     /// <summary>
@@ -144,7 +145,7 @@ public class SystemMemoryHealthCheck : IHealthCheck
         var percentUsed = 100 * metrics.Used / metrics.Total;
 
         var status = HealthStatus.Healthy;
-        if (percentUsed > Constants.DefaultHealthCheckPercentageUsedDegraded)
+        if (percentUsed > ConstantsHealthCheck.HealthCheckPercentageUsedDegraded)
             status = HealthStatus.Degraded;
 
         var data = new Dictionary<string, object>
@@ -464,7 +465,7 @@ public static class UiResponseWriter
     {
         if (report != null)
         {
-            httpContext.Response.ContentType = Constants.HeaderJson;
+            httpContext.Response.ContentType = ConstantsHeader.HeaderJson;
 
             var uiReport = UiHealthReport
                 .CreateFrom(report);

@@ -17,6 +17,7 @@ using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Application.Dtos;
 using NetCa.Application.MessageLog.Create;
+using NetCa.Domain.Constants;
 using NetCa.Domain.Entities;
 using Newtonsoft.Json;
 
@@ -134,7 +135,7 @@ public class ProducerService : IProducerService
                 };
 
                 var value = JsonConvert.SerializeObject(redisMessage, JsonExtensions.SerializerSettings());
-                await _redisService.ListRightPushAsync(Constants.RedisSubKeyProduceMessage, value);
+                await _redisService.ListRightPushAsync(ConstantsRedis.RedisSubKeyProduceMessage, value);
             }
             catch (Exception ex1)
             {

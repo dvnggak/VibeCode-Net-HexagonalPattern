@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using Polly.Bulkhead;
 
 namespace NetCa.Application.Common.Behaviors;
@@ -112,7 +113,7 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.EnvironmentNameTest))
             return await next();
 
         var bulkHeadAttr = typeof(TRequest).GetCustomAttribute<BulkheadPolicyAttribute>();

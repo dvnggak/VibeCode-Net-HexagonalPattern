@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Models;
 
@@ -47,14 +48,14 @@ public static class CustomValidator
         return !arg.Equals(default(DateTime));
     }
 
-    internal static bool MaximumLengthBase64(string arg, int maxLength = Constants.MaximumLengthBase64)
+    internal static bool MaximumLengthBase64(string arg, int maxLength = ConstantsValidation.MaximumLengthBase64)
     {
         var length = Encoding.UTF8.GetByteCount(arg);
 
         return length <= maxLength;
     }
 
-    internal static bool MaximumFileSize(long size, int maxLength = Constants.MaximumFileSize)
+    internal static bool MaximumFileSize(long size, int maxLength = ConstantsValidation.MaximumFileSize)
     {
         return size <= maxLength;
     }

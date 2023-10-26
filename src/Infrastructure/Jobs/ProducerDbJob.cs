@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using Quartz;
 
 namespace NetCa.Infrastructure.Jobs;
@@ -49,7 +50,7 @@ public class ProducerDbJob : BaseJob<ProducerDbJob>
             var entity = await db.MessageBroker
                 .Where(x => !x.IsSend)
                 .OrderBy(x => x.StoredDate)
-                .Take(Constants.DefaultTotalMaxProcess)
+                .Take(ConstantsProcess.DefaultTotalMaxProcess)
                 .AsNoTracking()
                 .ToListAsync(context.CancellationToken);
 

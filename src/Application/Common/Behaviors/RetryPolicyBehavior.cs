@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Exceptions;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using Polly;
 using Polly.Contrib.WaitAndRetry;
 using NotFoundException = NetCa.Application.Common.Exceptions.NotFoundException;
@@ -113,7 +114,7 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.EnvironmentNameTest))
             return await next();
 
         var retryAttr = typeof(TRequest).GetCustomAttribute<RetryPolicyAttribute>();

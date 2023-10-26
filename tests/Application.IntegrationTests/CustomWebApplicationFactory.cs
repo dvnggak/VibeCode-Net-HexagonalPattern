@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using NetCa.Infrastructure.Persistence;
 using NetCa.Infrastructure.Persistence.Interceptors;
 
@@ -32,7 +33,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             AppSetting = configuration.Get<AppSetting>();
 
             services.RemoveAll<IWebHostEnvironment>().AddSingleton(Mock.Of<IWebHostEnvironment>(x =>
-                x.EnvironmentName == Constants.EnvironmentNameTest && x.ApplicationName == Constants.ApplicationName));
+                x.EnvironmentName == ConstantsEnvironment.EnvironmentNameTest && x.ApplicationName == ConstantsEnvironment.ApplicationName));
 
             services.AddLogging();
 
@@ -41,7 +42,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<IUserAuthorizationService>().AddTransient(_ =>
             {
                 AuthMock.Setup(x => x.GetAuthorizedUser()).Returns(MockData.GetAuthorizedUser());
-                AuthMock.Setup(x => x.GetUserNameSystem()).Returns(Constants.SystemName);
+                AuthMock.Setup(x => x.GetUserNameSystem()).Returns(ConstantsSystem.SystemName);
 
                 return AuthMock.Object;
             });

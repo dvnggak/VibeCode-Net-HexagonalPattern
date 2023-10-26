@@ -10,6 +10,7 @@ using NetCa.Api.Handlers;
 using NetCa.Api.Middlewares;
 using NetCa.Application;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using NSwag;
 using Serilog;
 
@@ -73,7 +74,7 @@ if (appSetting.IsEnableAuth)
 {
     Log.Information("Activate auth middleware");
 
-    if (builder.Environment.EnvironmentName == Constants.EnvironmentNameTest)
+    if (builder.Environment.EnvironmentName == ConstantsEnvironment.EnvironmentNameTest)
     {
         app.UseLocalAuthHandler();
     }
