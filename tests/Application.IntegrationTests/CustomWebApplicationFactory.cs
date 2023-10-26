@@ -1,10 +1,6 @@
-﻿using System;
-using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Moq;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Infrastructure.Persistence;
@@ -12,11 +8,11 @@ using NetCa.Infrastructure.Persistence.Interceptors;
 
 namespace NetCa.Application.IntegrationTests;
 
+using static Testing;
+
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
     private readonly AppSetting _appSetting;
-
-    private static Mock<IUserAuthorizationService> AuthMock { get; set; }
 
     private static Mock<IProducerService> ProduceMock { get; set; }
 
@@ -67,13 +63,12 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<AuditableEntitySaveChangesInterceptor>()
                 .AddScoped<AuditableEntitySaveChangesInterceptor>();
 
-            services.RemoveAll<ApplicationDbContext>().AddEntityFrameworkNpgsql()
+            services.RemoveAll<DbContextOptions<ApplicationDbContext>>().AddEntityFrameworkNpgsql()
                 .AddDbContext<ApplicationDbContext>(
                     (provider, options) =>
                         options
                             .UseInternalServiceProvider(provider)
-                            .UseNpgsql(
-                                _appSetting.ConnectionStrings.DefaultConnection,
+                            .UseNpgsql(_appSetting.ConnectionStrings.DefaultConnection,
                                 x =>
                                 {
                                     x.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
@@ -82,7 +77,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                                         _appSetting.DatabaseSettings.MaxRetryCount,
                                         TimeSpan.FromSeconds(_appSetting.DatabaseSettings.MaxRetryDelay),
                                         null);
-                                }));
+                                }), ServiceLifetime.Transient);
         });
     }
 }

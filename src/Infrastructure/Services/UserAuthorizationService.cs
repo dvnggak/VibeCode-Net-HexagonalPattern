@@ -65,7 +65,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         _user = httpContextAccessor?.HttpContext?.User;
         _environment = environment;
         _permissionName = (string)httpContextAccessor?.HttpContext?.Items["CurrentPolicyName"];
-        _authorization = httpContextAccessor?.HttpContext?.Request?.Headers?["Authorization"];
+        _authorization = httpContextAccessor?.HttpContext?.Request.Headers["Authorization"];
         _isAuthenticated = httpContextAccessor?.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier) != null;
 
         _httpClient.BaseAddress ??= new Uri(appSetting.AuthorizationServer.Address);

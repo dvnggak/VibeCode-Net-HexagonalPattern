@@ -1,12 +1,6 @@
-using System;
-using System.Threading.Tasks;
-using FluentAssertions;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using NetCa.Application.MessageLog.Delete;
 using NetCa.Domain.Entities;
 using NetCa.Infrastructure.Persistence;
-using NUnit.Framework;
 using static NetCa.Application.IntegrationTests.Testing;
 
 namespace NetCa.Application.IntegrationTests.MessageLog.Command;
@@ -34,18 +28,18 @@ public class DeleteReceivedMessageCommandTest : BaseTestFixture
             TimeIn = changeDate
         });
 
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync().ConfigureAwait(false);
 
         var test = await context.ReceivedMessageBroker
             .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id.Equals(id));
+            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
         test.Should().NotBeNull();
 
-        (await SendAsync(query)).Should().BeTrue();
+        (await SendAsync(query).ConfigureAwait(false)).Should().BeTrue();
 
         test = await context.ReceivedMessageBroker
-            .FirstOrDefaultAsync(x => x.Id.Equals(id));
+            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
         if (shouldDelete)
             test.Should().BeNull();

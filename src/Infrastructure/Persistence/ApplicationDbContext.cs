@@ -157,10 +157,10 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         var strategy = this.Database.CreateExecutionStrategy();
         await strategy.ExecuteAsync(async () =>
         {
-            await using var transaction = await this.Database.BeginTransactionAsync();
-            await action();
-            await transaction.CommitAsync();
-        });
+            await using var transaction = await this.Database.BeginTransactionAsync().ConfigureAwait(false);
+            await action().ConfigureAwait(false);
+            await transaction.CommitAsync().ConfigureAwait(false);
+        }).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -171,10 +171,10 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <exception cref="ArgumentOutOfRangeException">Exception</exception>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        await _mediator.DispatchDomainEvents(this);
+        await _mediator.DispatchDomainEvents(this).ConfigureAwait(false);
         var changelogEntries = OnBeforeSaveChanges();
-        var result = await base.SaveChangesAsync(cancellationToken);
-        await OnAfterSaveChanges(changelogEntries, cancellationToken);
+        var result = await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await OnAfterSaveChanges(changelogEntries, cancellationToken).ConfigureAwait(false);
         return result;
     }
 
@@ -201,28 +201,31 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                 !ignoreTable.Contains(tableName) &&
                 _auditState.Contains(entry.State);
 
-            if (enableAuditChangelog)
+            foreach (var property in entry.Properties)
+                ReplaceUnicodePostgres(property);
+
+            if (!enableAuditChangelog)
+                continue;
+
+            var username = _userAuthorizationService.GetUserNameSystem();
+
+            var changelogEntry = new ChangelogEntry
             {
-                var username = _userAuthorizationService.GetUserNameSystem();
+                ChangeBy = username,
+                ChangeDate = _dateTime.UtcNow,
+                TableName = tableName
+            };
 
-                var changelogEntry = new ChangelogEntry
-                {
-                    ChangeBy = username,
-                    ChangeDate = _dateTime.UtcNow,
-                    TableName = tableName
-                };
+            changelogEntries.Add(changelogEntry);
 
-                changelogEntries.Add(changelogEntry);
-
-                ChangelogEntryEvent(changelogEntry, entry);
-            }
+            ChangelogEntryEvent(changelogEntry, entry);
         }
 
-        foreach (var changelogEntry in changelogEntries.Where(_ => !_.HasTemporaryProperties))
+        foreach (var changelogEntry in changelogEntries.Where(e => !e.HasTemporaryProperties))
             Changelogs.Add(changelogEntry.ToAudit());
 
         return changelogEntries
-            .Where(_ => _.HasTemporaryProperties)
+            .Where(e => e.HasTemporaryProperties)
             .ToList();
     }
 
@@ -267,7 +270,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         }
     }
 
-    private void ChangelogEntryEvent(ChangelogEntry changelogEntry, EntityEntry entry)
+    private static void ChangelogEntryEvent(ChangelogEntry changelogEntry, EntityEntry entry)
     {
         foreach (var property in entry.Properties)
         {
@@ -284,8 +287,6 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                 changelogEntry.KeyValues[propertyName] = property.CurrentValue;
                 continue;
             }
-
-            ReplaceUnicodePostgres(property);
 
             switch (entry.State)
             {

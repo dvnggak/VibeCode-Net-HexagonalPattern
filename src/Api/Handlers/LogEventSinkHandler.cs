@@ -4,8 +4,6 @@
 // DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
-using System;
-using System.Collections.Generic;
 using Microsoft.Extensions.Caching.Memory;
 using NetCa.Application.Common.Models;
 using NetCa.Infrastructure.Apis;

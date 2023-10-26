@@ -4,13 +4,10 @@
 // DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
-using System;
-using System.Collections.Generic;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Logging;
-using NetCa.Application.Common.Exceptions;
 using NotFoundException = NetCa.Application.Common.Exceptions.NotFoundException;
 using ValidationException = NetCa.Application.Common.Exceptions.ValidationException;
 

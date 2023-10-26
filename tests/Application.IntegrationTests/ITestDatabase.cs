@@ -1,14 +1,12 @@
-﻿using System.Data.Common;
-using System.Threading.Tasks;
-using NetCa.Application.Common.Models;
+﻿using Npgsql;
 
 namespace NetCa.Application.IntegrationTests;
 
 public interface ITestDatabase
 {
-    Task InitialiseAsync(AppSetting appSetting);
+    Task InitialiseAsync();
 
-    DbConnection GetConnection();
+    NpgsqlConnection GetConnection();
 
     Task ResetAsync();
 

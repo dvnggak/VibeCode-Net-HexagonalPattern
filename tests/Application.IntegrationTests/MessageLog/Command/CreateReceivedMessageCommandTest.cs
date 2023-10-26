@@ -1,12 +1,6 @@
-using System;
-using System.Threading.Tasks;
-using FluentAssertions;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using NetCa.Application.MessageLog.Create;
 using NetCa.Domain.Entities;
 using NetCa.Infrastructure.Persistence;
-using NUnit.Framework;
 using static NetCa.Application.IntegrationTests.Testing;
 
 namespace NetCa.Application.IntegrationTests.MessageLog.Command;
@@ -22,6 +16,9 @@ public class CreateReceivedMessageCommandTest : BaseTestFixture
         using var scope = ScopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
+        MockEmail();
+        MockUserCustomerCode();
+
         var id = Guid.NewGuid();
 
         var query = new CreateReceivedMessageCommand
@@ -29,10 +26,10 @@ public class CreateReceivedMessageCommandTest : BaseTestFixture
             Message = new ReceivedMessageBroker { Id = id }
         };
 
-        await SendAsync(query);
+        await SendAsync(query).ConfigureAwait(false);
 
         var test = await context.ReceivedMessageBroker
-            .FirstOrDefaultAsync(x => x.Id.Equals(id));
+            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
         test.Should().NotBeNull();
     }

@@ -1,5 +1,4 @@
-﻿using System.Text;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Rewrite;
@@ -11,15 +10,14 @@ using NetCa.Api.Handlers;
 using NetCa.Api.Middlewares;
 using NetCa.Application;
 using NetCa.Application.Common.Models;
-using NetCa.Infrastructure;
 using NSwag;
 using Serilog;
 
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog((hostingContext, loggerConfiguration) =>
 {
-    loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration).WriteTo
-        .Console();
+    loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration);
 });
 
 builder.Configuration.AddJsonFile("appsettings.json", optional: true, true);
@@ -68,7 +66,7 @@ if (!appSetting.IsEnableDetailError)
 }
 else
 {
-    Log.Warning("enable detail error response");
+    Log.Warning("Enable detail error response");
 }
 
 if (appSetting.IsEnableAuth)

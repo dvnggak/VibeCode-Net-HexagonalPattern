@@ -1,12 +1,6 @@
-using System;
-using System.Threading.Tasks;
-using FluentAssertions;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using NetCa.Application.Changelogs.Commands.DeleteChangelog;
 using NetCa.Domain.Entities;
 using NetCa.Infrastructure.Persistence;
-using NUnit.Framework;
 using static NetCa.Application.IntegrationTests.Testing;
 
 namespace NetCa.Application.IntegrationTests.Changelogs.Command;
@@ -34,18 +28,18 @@ public class DeleteChangelogCommandTest : BaseTestFixture
             ChangeDate = changeDate
         });
 
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync().ConfigureAwait(false);
 
         var test = await context.Changelogs
             .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id.Equals(id));
+            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
         test.Should().NotBeNull();
 
-        (await SendAsync(query)).Should().BeTrue();
+        (await SendAsync(query).ConfigureAwait(false)).Should().BeTrue();
 
         test = await context.Changelogs
-            .FirstOrDefaultAsync(x => x.Id.Equals(id));
+            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
         if (shouldDelete)
             test.Should().BeNull();
