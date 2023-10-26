@@ -16,9 +16,6 @@ public class CreateReceivedMessageCommandTest : BaseTestFixture
         using var scope = ScopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-        MockEmail();
-        MockUserCustomerCode();
-
         var id = Guid.NewGuid();
 
         var query = new CreateReceivedMessageCommand
