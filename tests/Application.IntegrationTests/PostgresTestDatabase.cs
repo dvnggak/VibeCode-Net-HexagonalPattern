@@ -1,6 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+using System.Data.Common;
 using NetCa.Infrastructure.Persistence;
 using Npgsql;
 using Respawn;
@@ -11,7 +12,7 @@ using static Testing;
 
 public class PostgresTestDatabase : ITestDatabase
 {
-    private NpgsqlConnection _connection = null!;
+    private DbConnection _connection = null!;
     private Respawner _respawner = null!;
 
     public async Task InitialiseAsync()
@@ -23,6 +24,8 @@ public class PostgresTestDatabase : ITestDatabase
             using var scope = ScopeFactory.CreateScope();
 
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+            context.AppSetting = AppSetting;
 
             await context.Database.MigrateAsync();
 
@@ -41,7 +44,7 @@ public class PostgresTestDatabase : ITestDatabase
         }
     }
 
-    public NpgsqlConnection GetConnection()
+    public DbConnection GetConnection()
     {
         return _connection;
     }

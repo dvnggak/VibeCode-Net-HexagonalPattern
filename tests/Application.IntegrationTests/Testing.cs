@@ -30,23 +30,14 @@ public class Testing
 
     public static IServiceScopeFactory ScopeFactory { get; private set; }
 
-    public static AppSetting AppSetting { get; private set; }
+    public static AppSetting AppSetting { get; set; }
 
     [OneTimeSetUp]
     public async Task RunBeforeAnyTests()
     {
         try
         {
-            var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.Test.json", true, true)
-                .AddJsonFile($"appsettings.Test.Local.json", optional: true, reloadOnChange: true)
-                .AddEnvironmentVariables()
-                .Build();
-
-            AppSetting = configuration.Get<AppSetting>();
-
-            _factory = new CustomWebApplicationFactory(AppSetting);
+            _factory = new CustomWebApplicationFactory();
 
             ScopeFactory = _factory.Services.GetRequiredService<IServiceScopeFactory>();
 

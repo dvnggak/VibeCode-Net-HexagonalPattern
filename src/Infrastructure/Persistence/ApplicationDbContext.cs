@@ -32,8 +32,12 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     private readonly IMediator _mediator;
     private readonly AuditableEntitySaveChangesInterceptor _auditableEntitySaveChangesInterceptor;
     private readonly IDateTime _dateTime;
-    private readonly AppSetting _appSetting;
     private readonly List<EntityState> _auditState = new ();
+
+    /// <summary>
+    /// Gets or sets AppSetting
+    /// </summary>
+    public AppSetting AppSetting { get; set; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApplicationDbContext"/> class.
@@ -57,9 +61,9 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         _mediator = mediator;
         _auditableEntitySaveChangesInterceptor = auditableEntitySaveChangesInterceptor;
         _dateTime = dateTime;
-        _appSetting = appSetting;
+        AppSetting = appSetting;
 
-        foreach (var state in _appSetting.DatabaseSettings.AuditState)
+        foreach (var state in AppSetting.DatabaseSettings.AuditState)
             _auditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
     }
 
@@ -197,9 +201,9 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
             var tableName = entry.Metadata.GetTableName();
 
-            var enableAuditChangelog = _appSetting.DatabaseSettings.EnableAuditChangelog &&
-                !ignoreTable.Contains(tableName) &&
-                _auditState.Contains(entry.State);
+            var enableAuditChangelog = AppSetting.DatabaseSettings.EnableAuditChangelog &&
+                                       !ignoreTable.Contains(tableName) &&
+                                       _auditState.Contains(entry.State);
 
             foreach (var property in entry.Properties)
                 ReplaceUnicodePostgres(property);

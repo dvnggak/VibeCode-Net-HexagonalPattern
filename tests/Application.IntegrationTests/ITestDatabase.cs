@@ -1,4 +1,4 @@
-﻿using Npgsql;
+﻿using System.Data.Common;
 
 namespace NetCa.Application.IntegrationTests;
 
@@ -6,7 +6,7 @@ public interface ITestDatabase
 {
     Task InitialiseAsync();
 
-    NpgsqlConnection GetConnection();
+    DbConnection GetConnection();
 
     Task ResetAsync();
 
