@@ -27,6 +27,9 @@ public class PostgresTestDatabase : ITestDatabase
 
             context.AppSetting = AppSetting;
 
+            foreach (var state in AppSetting.DatabaseSettings.AuditState)
+                context.AuditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
+
             await context.Database.MigrateAsync();
 
             await _connection.OpenAsync();

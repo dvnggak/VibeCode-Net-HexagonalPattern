@@ -5,11 +5,9 @@
 // -----------------------------------------------------------------------------------
 
 using System.Collections.Generic;
-using System.IO;
 using System.Threading;
 using MediatR;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Infrastructure.Persistence;

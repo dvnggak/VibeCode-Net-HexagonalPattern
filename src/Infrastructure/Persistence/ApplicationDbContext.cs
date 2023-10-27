@@ -32,7 +32,11 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     private readonly IMediator _mediator;
     private readonly AuditableEntitySaveChangesInterceptor _auditableEntitySaveChangesInterceptor;
     private readonly IDateTime _dateTime;
-    private readonly List<EntityState> _auditState = new ();
+
+    /// <summary>
+    /// Gets or sets AuditState
+    /// </summary>
+    public List<EntityState> AuditState { get; set; } = new ();
 
     /// <summary>
     /// Gets or sets AppSetting
@@ -64,7 +68,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         AppSetting = appSetting;
 
         foreach (var state in AppSetting.DatabaseSettings.AuditState)
-            _auditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
+            AuditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
     }
 
     /// <summary>
@@ -203,7 +207,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
             var enableAuditChangelog = AppSetting.DatabaseSettings.EnableAuditChangelog &&
                                        !ignoreTable.Contains(tableName) &&
-                                       _auditState.Contains(entry.State);
+                                       AuditState.Distinct().Contains(entry.State);
 
             foreach (var property in entry.Properties)
                 ReplaceUnicodePostgres(property);

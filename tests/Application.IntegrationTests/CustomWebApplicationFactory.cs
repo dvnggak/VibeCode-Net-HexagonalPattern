@@ -67,10 +67,11 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<AuditableEntitySaveChangesInterceptor>()
                 .AddScoped<AuditableEntitySaveChangesInterceptor>();
 
-            services.RemoveAll<DbContextOptions<ApplicationDbContext>>().AddEntityFrameworkNpgsql()
+            services.RemoveAll<ApplicationDbContext>()
+                .AddEntityFrameworkNpgsql()
                 .AddDbContext<ApplicationDbContext>(
-                    (provider, options) =>
-                        options
+                    (provider, optionsBuilder) =>
+                        optionsBuilder
                             .UseInternalServiceProvider(provider)
                             .UseNpgsql(AppSetting.ConnectionStrings.DefaultConnection,
                                 x =>
