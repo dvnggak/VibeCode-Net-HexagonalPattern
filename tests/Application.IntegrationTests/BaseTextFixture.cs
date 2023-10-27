@@ -1,7 +1,4 @@
-﻿using System.Threading.Tasks;
-using NUnit.Framework;
-
-namespace NetCa.Application.IntegrationTests;
+﻿namespace NetCa.Application.IntegrationTests;
 
 using static Testing;
 

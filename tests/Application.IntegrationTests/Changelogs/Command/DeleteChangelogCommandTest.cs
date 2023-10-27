@@ -1,12 +1,6 @@
-using System;
-using System.Threading.Tasks;
-using FluentAssertions;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using NetCa.Application.Changelogs.Commands.DeleteChangelog;
 using NetCa.Domain.Entities;
 using NetCa.Infrastructure.Persistence;
-using NUnit.Framework;
 using static NetCa.Application.IntegrationTests.Testing;
 
 namespace NetCa.Application.IntegrationTests.Changelogs.Command;

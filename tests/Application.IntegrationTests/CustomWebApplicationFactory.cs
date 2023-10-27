@@ -1,10 +1,8 @@
-﻿using System;
+﻿using System.IO;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Moq;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Infrastructure.Persistence;
@@ -12,25 +10,27 @@ using NetCa.Infrastructure.Persistence.Interceptors;
 
 namespace NetCa.Application.IntegrationTests;
 
+using static Testing;
+
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
-    private readonly AppSetting _appSetting;
-
-    private static Mock<IUserAuthorizationService> AuthMock { get; set; }
-
     private static Mock<IProducerService> ProduceMock { get; set; }
 
     private static Mock<IRedisService> RedisMock { get; set; }
-
-    public CustomWebApplicationFactory(AppSetting appSetting)
-    {
-        _appSetting = appSetting;
-    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureServices((_, services) =>
         {
+            var configuration = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.Test.json", true, true)
+                .AddJsonFile($"appsettings.Test.Local.json", optional: true, reloadOnChange: true)
+                .AddEnvironmentVariables()
+                .Build();
+
+            AppSetting = configuration.Get<AppSetting>();
+
             services.RemoveAll<IWebHostEnvironment>().AddSingleton(Mock.Of<IWebHostEnvironment>(x =>
                 x.EnvironmentName == Constants.EnvironmentNameTest && x.ApplicationName == Constants.ApplicationName));
 
@@ -67,22 +67,22 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<AuditableEntitySaveChangesInterceptor>()
                 .AddScoped<AuditableEntitySaveChangesInterceptor>();
 
-            services.RemoveAll<ApplicationDbContext>().AddEntityFrameworkNpgsql()
+            services.RemoveAll<ApplicationDbContext>()
+                .AddEntityFrameworkNpgsql()
                 .AddDbContext<ApplicationDbContext>(
-                    (provider, options) =>
-                        options
+                    (provider, optionsBuilder) =>
+                        optionsBuilder
                             .UseInternalServiceProvider(provider)
-                            .UseNpgsql(
-                                _appSetting.ConnectionStrings.DefaultConnection,
+                            .UseNpgsql(AppSetting.ConnectionStrings.DefaultConnection,
                                 x =>
                                 {
                                     x.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
-                                    x.CommandTimeout(_appSetting.DatabaseSettings.CommandTimeout);
+                                    x.CommandTimeout(AppSetting.DatabaseSettings.CommandTimeout);
                                     x.EnableRetryOnFailure(
-                                        _appSetting.DatabaseSettings.MaxRetryCount,
-                                        TimeSpan.FromSeconds(_appSetting.DatabaseSettings.MaxRetryDelay),
+                                        AppSetting.DatabaseSettings.MaxRetryCount,
+                                        TimeSpan.FromSeconds(AppSetting.DatabaseSettings.MaxRetryDelay),
                                         null);
-                                }));
+                                }), ServiceLifetime.Transient);
         });
     }
 }

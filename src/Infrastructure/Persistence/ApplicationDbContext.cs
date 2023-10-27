@@ -32,8 +32,16 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     private readonly IMediator _mediator;
     private readonly AuditableEntitySaveChangesInterceptor _auditableEntitySaveChangesInterceptor;
     private readonly IDateTime _dateTime;
-    private readonly AppSetting _appSetting;
-    private readonly List<EntityState> _auditState = new ();
+
+    /// <summary>
+    /// Gets or sets AuditState
+    /// </summary>
+    public List<EntityState> AuditState { get; set; } = new ();
+
+    /// <summary>
+    /// Gets or sets AppSetting
+    /// </summary>
+    public AppSetting AppSetting { get; set; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApplicationDbContext"/> class.
@@ -57,10 +65,10 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         _mediator = mediator;
         _auditableEntitySaveChangesInterceptor = auditableEntitySaveChangesInterceptor;
         _dateTime = dateTime;
-        _appSetting = appSetting;
+        AppSetting = appSetting;
 
-        foreach (var state in _appSetting.DatabaseSettings.AuditState)
-            _auditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
+        foreach (var state in AppSetting.DatabaseSettings.AuditState)
+            AuditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
     }
 
     /// <summary>
@@ -197,32 +205,35 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
             var tableName = entry.Metadata.GetTableName();
 
-            var enableAuditChangelog = _appSetting.DatabaseSettings.EnableAuditChangelog &&
-                !ignoreTable.Contains(tableName) &&
-                _auditState.Contains(entry.State);
+            var enableAuditChangelog = AppSetting.DatabaseSettings.EnableAuditChangelog &&
+                                       !ignoreTable.Contains(tableName) &&
+                                       AuditState.Distinct().Contains(entry.State);
 
-            if (enableAuditChangelog)
+            foreach (var property in entry.Properties)
+                ReplaceUnicodePostgres(property);
+
+            if (!enableAuditChangelog)
+                continue;
+
+            var username = _userAuthorizationService.GetUserNameSystem();
+
+            var changelogEntry = new ChangelogEntry
             {
-                var username = _userAuthorizationService.GetUserNameSystem();
+                ChangeBy = username,
+                ChangeDate = _dateTime.UtcNow,
+                TableName = tableName
+            };
 
-                var changelogEntry = new ChangelogEntry
-                {
-                    ChangeBy = username,
-                    ChangeDate = _dateTime.UtcNow,
-                    TableName = tableName
-                };
+            changelogEntries.Add(changelogEntry);
 
-                changelogEntries.Add(changelogEntry);
-
-                ChangelogEntryEvent(changelogEntry, entry);
-            }
+            ChangelogEntryEvent(changelogEntry, entry);
         }
 
-        foreach (var changelogEntry in changelogEntries.Where(_ => !_.HasTemporaryProperties))
+        foreach (var changelogEntry in changelogEntries.Where(e => !e.HasTemporaryProperties))
             Changelogs.Add(changelogEntry.ToAudit());
 
         return changelogEntries
-            .Where(_ => _.HasTemporaryProperties)
+            .Where(e => e.HasTemporaryProperties)
             .ToList();
     }
 
@@ -267,7 +278,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         }
     }
 
-    private void ChangelogEntryEvent(ChangelogEntry changelogEntry, EntityEntry entry)
+    private static void ChangelogEntryEvent(ChangelogEntry changelogEntry, EntityEntry entry)
     {
         foreach (var property in entry.Properties)
         {
@@ -284,8 +295,6 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                 changelogEntry.KeyValues[propertyName] = property.CurrentValue;
                 continue;
             }
-
-            ReplaceUnicodePostgres(property);
 
             switch (entry.State)
             {

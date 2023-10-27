@@ -4,8 +4,6 @@
 // DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
-using System;
-
 namespace NetCa.Api.Filters;
 
 /// <summary>
