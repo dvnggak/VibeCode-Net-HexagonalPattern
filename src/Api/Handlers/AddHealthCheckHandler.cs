@@ -55,6 +55,7 @@ public static class AddHealthCheckHandler
                 services.AddHealthChecks().AddAzureEventHub(
                     eventHub.ConnectionString,
                     topic.Value,
+                    null,
                     $"{Constants.DefaultHealthCheckEventHub}_{eventHub.Name}_{topic.Name}",
                     HealthStatus.Degraded,
                     timeout: TimeSpan.FromSeconds(Constants.DefaultHealthCheckTimeoutInSeconds));

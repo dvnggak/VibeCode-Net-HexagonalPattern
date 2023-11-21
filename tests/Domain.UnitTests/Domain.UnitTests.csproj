@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
     <RootNamespace>NetCa.Domain.UnitTests</RootNamespace>
     <AssemblyName>NetCa.Domain.UnitTests</AssemblyName>
     <IsPackable>false</IsPackable>

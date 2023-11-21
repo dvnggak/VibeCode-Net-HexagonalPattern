@@ -161,9 +161,6 @@ public static class DepedencyInjection
             configure.Description = appSetting.App.Description;
             configure.Version = appSetting.App.Version;
             configure.AllowNullableBodyParameters = false;
-            configure.AllowReferencesWithProperties = true;
-            configure.IgnoreObsoleteProperties = true;
-            configure.DefaultReferenceTypeNullHandling = ReferenceTypeNullHandling.NotNull;
             configure.AddSecurity("JWT", Enumerable.Empty<string>(), new OpenApiSecurityScheme
             {
                 Type = OpenApiSecuritySchemeType.ApiKey,

@@ -1,5 +1,5 @@
 #Part 1
-FROM mcr.microsoft.com/dotnet/sdk:6.0-jammy AS base
+FROM mcr.microsoft.com/dotnet/sdk:8.0-jammy AS base
 
 # Build app from sdk image
 WORKDIR /src
@@ -7,7 +7,7 @@ COPY . .
 RUN dotnet publish "NetCa.sln" -c Release -o /app /p:VersionPrefix=#{major-minor}#.#{patch}# /p:VersionSuffix=#{suffix-version}#
 
 #Part 2
-FROM mcr.microsoft.com/dotnet/aspnet:6.0-jammy AS final
+FROM mcr.microsoft.com/dotnet/aspnet:8.0-jammy AS final
 
 # Add library
 RUN apt-get update && apt-get install -y curl
