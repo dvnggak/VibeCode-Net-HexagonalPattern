@@ -81,7 +81,7 @@ spec:
             failureThreshold: 3
           startupProbe:
             httpGet:
-              path: /
+              path: /swagger
               port: 8080
             initialDelaySeconds: 62
             periodSeconds: 10
