@@ -43,11 +43,6 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
     app.UseMigrationsEndPoint();
     RegisteredServicesPage(app, builder.Services);
-
-    var option = new RewriteOptions();
-
-    option.AddRedirect("^$", "swagger");
-    app.UseRewriter(option);
 }
 else
 {
@@ -58,6 +53,11 @@ app.UseHealthCheck();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseResponseCompression();
+
+var option = new RewriteOptions();
+
+option.AddRedirect("^$", "swagger");
+app.UseRewriter(option);
 
 if (!appSetting.IsEnableDetailError)
 {
