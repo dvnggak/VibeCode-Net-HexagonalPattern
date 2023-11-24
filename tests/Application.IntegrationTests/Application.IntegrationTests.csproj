@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
     <RootNamespace>NetCa.Application.IntegrationTests</RootNamespace>
     <AssemblyName>NetCa.Application.IntegrationTests</AssemblyName>
     <IsPackable>false</IsPackable>

@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Models;
 
@@ -17,12 +18,12 @@ public record MsTeamTemplate
     /// <summary>
     /// Gets or sets summary
     /// </summary>
-    public string Summary { get; set; } = Constants.MsTeamsSummaryError;
+    public string Summary { get; set; } = ConstantsMsTeam.SummaryError;
 
     /// <summary>
     /// Gets or sets themeColor
     /// </summary>
-    public string ThemeColor { get; set; } = Constants.MsTeamsThemeColorError;
+    public string ThemeColor { get; set; } = ConstantsMsTeam.ThemeColorError;
 
     /// <summary>
     /// Gets or sets sections

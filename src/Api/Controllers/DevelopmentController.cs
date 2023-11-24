@@ -14,6 +14,7 @@ using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Models;
 using NetCa.Application.Development.Commands;
 using NetCa.Application.Dtos;
+using NetCa.Domain.Constants;
 using NSwag.Annotations;
 
 namespace NetCa.Api.Controllers;
@@ -34,12 +35,12 @@ public class DevelopmentController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("permissions/{applicationId}")]
-    [Produces(Constants.HeaderJson)]
+    [Produces(ConstantsHeader.Json)]
     [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Permissions UMS")]
-    [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
-    [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
-    [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
-    [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
+    [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.BadRequest)]
+    [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Unauthorized)]
+    [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Forbidden)]
+    [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.InternalServerError)]
     public async Task<DocumentRootJson<ResponsePermissionUmsVm>> CreatePermissionsUms(
         [BindRequired] Guid applicationId, [FromQuery][BindRequired] Guid serviceId, CancellationToken cancellationToken)
     {
@@ -63,12 +64,12 @@ public class DevelopmentController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("groups/{applicationId}")]
-    [Produces(Constants.HeaderJson)]
+    [Produces(ConstantsHeader.Json)]
     [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Groups UMS")]
-    [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
-    [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
-    [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
-    [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
+    [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.BadRequest)]
+    [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Unauthorized)]
+    [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Forbidden)]
+    [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.InternalServerError)]
     public async Task<DocumentRootJson<ResponseGroupRoleUmsVm>> CreateGroupsUms(
         [BindRequired] Guid applicationId, [FromQuery][BindRequired] Guid serviceId, CancellationToken cancellationToken)
     {
@@ -91,12 +92,12 @@ public class DevelopmentController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("roles/{applicationId}")]
-    [Produces(Constants.HeaderJson)]
+    [Produces(ConstantsHeader.Json)]
     [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Roles UMS")]
-    [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = Constants.ApiErrorDescription.BadRequest)]
-    [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = Constants.ApiErrorDescription.Unauthorized)]
-    [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = Constants.ApiErrorDescription.Forbidden)]
-    [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = Constants.ApiErrorDescription.InternalServerError)]
+    [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.BadRequest)]
+    [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Unauthorized)]
+    [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Forbidden)]
+    [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.InternalServerError)]
     public async Task<DocumentRootJson<ResponseGroupRoleUmsVm>> CreateRolesUms(
         [BindRequired] Guid applicationId, CancellationToken cancellationToken)
     {

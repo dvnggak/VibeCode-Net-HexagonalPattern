@@ -14,6 +14,7 @@ using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Application.Common.Utils;
 using NetCa.Application.Dtos;
+using NetCa.Domain.Constants;
 using Newtonsoft.Json;
 using StackExchange.Redis;
 
@@ -329,10 +330,10 @@ public class RedisService : BaseService, IRedisService
         {
             var expiry = TimeSpan.FromDays(_appSetting.Redis.DefaultExpiryInDays);
 
-            if (sub.ToLower().Equals(Constants.RedisSubKeyHttpRequest.ToLower()))
+            if (sub.ToLower().Equals(ConstantsRedis.SubKeyHttpRequest.ToLower()))
                 expiry = TimeSpan.FromMinutes(_appSetting.Redis.RequestExpiryInMinutes);
 
-            if (sub.ToLower().Equals(Constants.RedisSubKeyConsumeMessage.ToLower()))
+            if (sub.ToLower().Equals(ConstantsRedis.SubKeyConsumeMessage.ToLower()))
                 expiry = TimeSpan.FromDays(_appSetting.Redis.MessageExpiryInDays);
 
             resultKey = GenerateKeyWithTimestamp(key, sub, isPublic);

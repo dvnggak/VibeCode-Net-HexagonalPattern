@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using Polly.Timeout;
 using Timeout = NetCa.Application.Common.Models.Timeout;
 
@@ -93,7 +94,7 @@ public class TimeoutPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReq
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
             return await next();
 
         var timeoutAttr = typeof(TRequest).GetCustomAttribute<TimeoutPolicyAttribute>();

@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Exceptions;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using Polly;
 using Polly.Bulkhead;
 using Polly.CircuitBreaker;
@@ -120,7 +121,7 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
             return await next();
 
         var circuitBreakerAttr = typeof(TRequest).GetCustomAttribute<CircuitBreakerPolicyAttribute>();

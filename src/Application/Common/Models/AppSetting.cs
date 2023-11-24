@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------------------
 
 using System.Collections.Generic;
+using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Models;
 
@@ -539,7 +540,7 @@ public record Configuration
     /// Gets or sets max data
     /// </summary>
     /// <value></value>
-    public int MaxData { get; set; } = Constants.MaxData;
+    public int MaxData { get; set; } = ConstantsEngineSystem.MaxData;
 
     /// <summary>
     /// Gets or sets message To Process

@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 
 namespace NetCa.Api.Middlewares;
 
@@ -50,7 +51,7 @@ public class OverrideRequestHandlerMiddleware
 
         if (context.Request.Path.StartsWithSegments("/api"))
         {
-            var requestIfNoneMatch = context.Request.Headers[Constants.HeaderIfNoneMatch].ToString() ?? "";
+            var requestIfNoneMatch = context.Request.Headers[ConstantsHeader.IfNoneMatch].ToString() ?? "";
 
             if (!string.IsNullOrEmpty(requestIfNoneMatch))
             {

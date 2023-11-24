@@ -13,6 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using NetCa.Infrastructure.Apis;
 using Quartz;
 using Quartz.Impl.Matchers;
@@ -31,7 +32,7 @@ public class LifetimeEventsHostedService : IHostedService
     private readonly string _appName;
     private readonly bool _isEnable;
 
-    private const string ImgWarning = Constants.MsTeamsImageWarning;
+    private const string ImgWarning = ConstantsMsTeam.ImageWarning;
     private MsTeamTemplate _tmpl = null!;
 
     /// <summary>
@@ -143,7 +144,7 @@ public class LifetimeEventsHostedService : IHostedService
 
     private void OnStarted()
     {
-        const string message = Constants.MsTeamsactivitySubtitleStart;
+        const string message = ConstantsMsTeam.ActivitySubtitleStart;
 
         _logger.LogDebug(message);
 
@@ -167,7 +168,7 @@ public class LifetimeEventsHostedService : IHostedService
         _tmpl = _tmpl with
         {
             Summary = $"{_appName} has started",
-            ThemeColor = Constants.MsTeamsThemeColorWarning,
+            ThemeColor = ConstantsMsTeam.ThemeColorWarning,
             Sections = sections
         };
 
@@ -176,7 +177,7 @@ public class LifetimeEventsHostedService : IHostedService
 
     private void OnStopping()
     {
-        const string message = Constants.MsTeamsactivitySubtitleStop;
+        const string message = ConstantsMsTeam.ActivitySubtitleStop;
 
         _logger.LogDebug("Try to stopping Application");
 
@@ -200,7 +201,7 @@ public class LifetimeEventsHostedService : IHostedService
         _tmpl = _tmpl with
         {
             Summary = $"{_appName} has stopping",
-            ThemeColor = Constants.MsTeamsThemeColorWarning,
+            ThemeColor = ConstantsMsTeam.ThemeColorWarning,
             Sections = sections
         };
 

@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Behaviors;
 
@@ -66,7 +67,7 @@ public class PerformanceBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
 
         var requestName = typeof(TRequest).Name;
         var user = _userAuthorizationService.GetAuthorizedUser();
-        var userName = user.UserName ?? Constants.SystemName;
+        var userName = user.UserName ?? ConstantsSystem.Name;
 
         _logger.LogWarning(
             "{Namespace} Long Running Request: {Name} ({ElapsedMilliseconds} milliseconds) {@UserName} {@Request}",

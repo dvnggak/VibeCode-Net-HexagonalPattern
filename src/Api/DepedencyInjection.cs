@@ -18,6 +18,7 @@ using NetCa.Api.Processors;
 using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using NJsonSchema.Generation;
@@ -70,7 +71,7 @@ public static class DepedencyInjection
         services.AddScoped<ApiAuthenticationFilterAttribute>();
         services.AddScoped<ApiAuthorizeFilterAttribute>();
 
-        if (environment.EnvironmentName == Constants.EnvironmentNameTest)
+        if (environment.EnvironmentName == ConstantsEnvironment.NameTest)
             services.AddLocalPermissions(appSetting);
         else
             services.AddPermissions(appSetting);
@@ -161,9 +162,6 @@ public static class DepedencyInjection
             configure.Description = appSetting.App.Description;
             configure.Version = appSetting.App.Version;
             configure.AllowNullableBodyParameters = false;
-            configure.AllowReferencesWithProperties = true;
-            configure.IgnoreObsoleteProperties = true;
-            configure.DefaultReferenceTypeNullHandling = ReferenceTypeNullHandling.NotNull;
             configure.AddSecurity("JWT", Enumerable.Empty<string>(), new OpenApiSecurityScheme
             {
                 Type = OpenApiSecuritySchemeType.ApiKey,

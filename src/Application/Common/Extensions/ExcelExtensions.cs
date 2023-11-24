@@ -14,6 +14,7 @@ using ClosedXML.Excel;
 using Microsoft.AspNetCore.Http;
 using NetCa.Application.Common.Exceptions;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Extensions;
 
@@ -62,11 +63,11 @@ public static class ExcelExtensions
 
                 for (var j = 1; j <= dataTable.Columns.Count; j++)
                 {
-                    var activeCell = $"{(char)(Constants.CustomRuleAsciiAlphabet + j)}{dataTable.Rows.Count + 1}";
+                    var activeCell = $"{(char)(ConstantsPagination.CustomRuleAsciiAlphabet + j)}{dataTable.Rows.Count + 1}";
 
-                    var combinePattern = Constants.RegexPattern.Replace(
+                    var combinePattern = ConstantsRegex.Pattern.Replace(
                         "{pattern}",
-                        Constants.RegexChar + Constants.RegexNumeric + " " + Constants.RegexSymbol);
+                        ConstantsRegex.Char + ConstantsRegex.Numeric + " " + ConstantsRegex.Symbol);
                     var pattern = new Regex(combinePattern);
 
                     if (!string.IsNullOrWhiteSpace(row.Cells(activeCell).Select(x => x).FirstOrDefault()?.Value.ToString()))
@@ -75,7 +76,7 @@ public static class ExcelExtensions
                             row.Cells(activeCell).Select(x => x).FirstOrDefault()?.Value.ToString() ?? string.Empty);
 
                         if (!isMatch)
-                            throw new BadRequestException($"Only character [{Constants.RegexChar}], numeric [{Constants.RegexNumeric}], and symbol [{Constants.RegexSymbol}] can be accepted in cell {activeCell}");
+                            throw new BadRequestException($"Only character [{ConstantsRegex.Char}], numeric [{ConstantsRegex.Numeric}], and symbol [{ConstantsRegex.Symbol}] can be accepted in cell {activeCell}");
                     }
 
                     dataTable.Rows[^1][i] = row.Cells(activeCell).Select(x => x).FirstOrDefault()?.Value.ToString() ?? string.Empty;

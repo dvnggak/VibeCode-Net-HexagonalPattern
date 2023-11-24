@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using Polly;
 
 namespace NetCa.Application.Common.Behaviors;
@@ -56,7 +57,7 @@ public class FallbackBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest,
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        if (_environment.EnvironmentName.Equals(Constants.EnvironmentNameTest))
+        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
             return await next();
 
         var fallbackHandler = _fallbackHandlers.FirstOrDefault();

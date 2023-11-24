@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.DependencyInjection;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 
 namespace NetCa.Api.Handlers;
 
@@ -27,16 +28,16 @@ public static class CompressionHandler
         {
             var mimeTypes = new[]
             {
-                Constants.HeaderJsonVndApi,
-                Constants.HeaderPdf,
-                Constants.HeaderTextPlain,
-                Constants.HeaderImageJpg,
-                Constants.HeaderJson,
-                Constants.HeaderOctetStream,
-                Constants.HeaderProblemJson,
-                Constants.HeaderTextCsv,
-                Constants.HeaderExcelXls,
-                Constants.HeaderExcelXlsx
+                ConstantsHeader.JsonVndApi,
+                ConstantsHeader.Pdf,
+                ConstantsHeader.TextPlain,
+                ConstantsHeader.ImageJpg,
+                ConstantsHeader.Json,
+                ConstantsHeader.OctetStream,
+                ConstantsHeader.ProblemJson,
+                ConstantsHeader.TextCsv,
+                ConstantsHeader.ExcelXls,
+                ConstantsHeader.ExcelXlsx
             };
             options.EnableForHttps = true;
             options.MimeTypes = mimeTypes;

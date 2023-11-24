@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Exceptions;
 using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using Newtonsoft.Json;
 using Polly.Bulkhead;
 using Polly.CircuitBreaker;
@@ -127,7 +128,7 @@ public class CustomExceptionHandlerMiddleware
                 break;
         }
 
-        context.Response.ContentType = Constants.HeaderJson;
+        context.Response.ContentType = ConstantsHeader.Json;
         context.Response.StatusCode = (int)code;
 
         if (!string.IsNullOrEmpty(result))

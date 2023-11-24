@@ -10,6 +10,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc.Testing;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using NetCa.Infrastructure.Persistence;
 
 namespace NetCa.Application.IntegrationTests;
@@ -98,7 +99,7 @@ public class Testing
         AuthMock.Setup(x => x.GetAuthorizedUser()).Returns(mock);
     }
 
-    public static void MockEmail(string email = Constants.SystemEmail)
+    public static void MockEmail(string email = ConstantsSystem.Email)
     {
         var mock = MockData.GetUserEmailInfo();
         mock.Email = email;
@@ -131,10 +132,10 @@ public class Testing
 
         var dict = new Dictionary<string, List<string>>
         {
-            { Constants.CustomerName, customerCode },
-            { Constants.PlantFieldName, plantCode },
-            { Constants.CustomerSiteFieldName, customerSiteCode },
-            { Constants.ABCFieldName, abc }
+            { ConstantsUserAttribute.CustomerName, customerCode },
+            { ConstantsUserAttribute.PlantFieldName, plantCode },
+            { ConstantsUserAttribute.CustomerSiteFieldName, customerSiteCode },
+            { ConstantsUserAttribute.ABCFieldName, abc }
         };
 
         AuthMock.Setup(x => x.GetUserAttributesAsync(It.IsAny<CancellationToken>()))

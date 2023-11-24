@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 using NetCa.Domain.Entities;
 using NetCa.Domain.Enums;
 using Polly.Bulkhead;
@@ -56,10 +57,10 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
         var dataMap = context.JobDetail.JobDataMap;
         var topicName = !dataMap.IsEmpty ? dataMap["parameter"] as string : string.Empty;
 
-        if (!Constants.ConsumerJobList.ContainsKey(topicName))
+        if (!ConstantsEventHub.ConsumerJobList.ContainsKey(topicName))
             return;
 
-        var topicData = Constants.ConsumerJobList[topicName];
+        var topicData = ConstantsEventHub.ConsumerJobList[topicName];
         var topic = _appSetting.GetTopicValue(topicData.Item1, topicName);
 
         Logger.LogInformation("Process consume message from database with topic '{Topic}'", topic);

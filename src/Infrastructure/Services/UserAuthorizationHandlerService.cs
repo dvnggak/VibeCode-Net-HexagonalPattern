@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Models;
+using NetCa.Domain.Constants;
 
 namespace NetCa.Infrastructure.Services;
 
@@ -69,7 +70,7 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
     {
         var user = context.User;
         var userId = user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.NameIdentifier)?.Value;
-        var clientId = user.Claims.FirstOrDefault(i => i.Type == Constants.ClientId)?.Value;
+        var clientId = user.Claims.FirstOrDefault(i => i.Type == ConstantsUserAttribute.ClientId)?.Value;
 
         var url = $"api/authorize/{userId}/{clientId}/{requirement.PermissionName}";
 

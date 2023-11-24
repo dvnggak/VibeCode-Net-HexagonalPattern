@@ -11,6 +11,7 @@ using System.Linq.Dynamic.Core;
 using System.Linq.Dynamic.Core.Exceptions;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Extensions;
+using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Models;
 
@@ -41,14 +42,14 @@ public static class Queryable
         source = Sort(source, queryModel.GetSortsParsed());
 
         if (queryModel.PageNumber < 1)
-            queryModel.PageNumber = Constants.DefaultPageNumber;
+            queryModel.PageNumber = ConstantsPagination.DefaultPageNumber;
 
         if (queryModel.PageSize > 0)
         {
             source = Limit(
                 source,
-                queryModel.PageNumber ?? Constants.DefaultPageNumber,
-                queryModel.PageSize ?? Constants.DefaultPageSize);
+                queryModel.PageNumber ?? ConstantsPagination.DefaultPageNumber,
+                queryModel.PageSize ?? ConstantsPagination.DefaultPageSize);
         }
 
         return source;
