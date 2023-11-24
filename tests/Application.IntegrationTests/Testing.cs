@@ -99,7 +99,7 @@ public class Testing
         AuthMock.Setup(x => x.GetAuthorizedUser()).Returns(mock);
     }
 
-    public static void MockEmail(string email = ConstantsSystem.SystemEmail)
+    public static void MockEmail(string email = ConstantsSystem.Email)
     {
         var mock = MockData.GetUserEmailInfo();
         mock.Email = email;

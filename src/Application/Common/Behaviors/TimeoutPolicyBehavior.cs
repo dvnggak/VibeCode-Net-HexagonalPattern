@@ -94,7 +94,7 @@ public class TimeoutPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReq
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.EnvironmentNameTest))
+        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
             return await next();
 
         var timeoutAttr = typeof(TRequest).GetCustomAttribute<TimeoutPolicyAttribute>();

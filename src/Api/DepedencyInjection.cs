@@ -71,7 +71,7 @@ public static class DepedencyInjection
         services.AddScoped<ApiAuthenticationFilterAttribute>();
         services.AddScoped<ApiAuthorizeFilterAttribute>();
 
-        if (environment.EnvironmentName == ConstantsEnvironment.EnvironmentNameTest)
+        if (environment.EnvironmentName == ConstantsEnvironment.NameTest)
             services.AddLocalPermissions(appSetting);
         else
             services.AddPermissions(appSetting);

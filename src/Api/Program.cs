@@ -74,7 +74,7 @@ if (appSetting.IsEnableAuth)
 {
     Log.Information("Activate auth middleware");
 
-    if (builder.Environment.EnvironmentName == ConstantsEnvironment.EnvironmentNameTest)
+    if (builder.Environment.EnvironmentName == ConstantsEnvironment.NameTest)
     {
         app.UseLocalAuthHandler();
     }

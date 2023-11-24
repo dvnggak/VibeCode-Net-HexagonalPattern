@@ -7,65 +7,65 @@ public abstract class ConstantsHealthCheck
     /// <summary>
     /// DefaultHealthCheckQuery
     /// </summary>
-    public const string HealthCheckQuery = "SELECT \"Id\" From \"Changelogs\" Limit 1";
+    public const string Query = "SELECT \"Id\" From \"Changelogs\" Limit 1";
 
     /// <summary>
     /// DefaultHealthCheckTimeoutInSeconds
     /// </summary>
-    public const int HealthCheckTimeoutInSeconds = 60;
+    public const int TimeoutInSeconds = 60;
 
     /// <summary>
     /// DefaultHealthCheckCpuUsage
     /// </summary>
-    public const string HealthCheckCpuUsage = "CpuUsage";
+    public const string CpuUsage = "CpuUsage";
 
     /// <summary>
     /// DefaultHealthCheckMemoryUsage
     /// </summary>
-    public const string HealthCheckMemoryUsage = "Memory";
+    public const string MemoryUsage = "Memory";
 
     /// <summary>
     /// DefaultHealthCheckDatabaseName
     /// </summary>
-    public const string HealthCheckDatabaseName = "DB";
+    public const string DatabaseName = "DB";
 
     /// <summary>
     /// DefaultHealthCheckUmsName
     /// </summary>
-    public const string HealthCheckUmsName = "UserManagementService";
+    public const string UmsName = "UserManagementService";
 
     /// <summary>
     /// DefaultHealthCheckMLName
     /// </summary>
-    public const string HealthCheckMLName = "MachineLearningService";
+    public const string MLName = "MachineLearningService";
 
     /// <summary>
     /// DefaultHealthCheckGateWayName
     /// </summary>
-    public const string HealthCheckGateWayName = "Gateway";
+    public const string GateWayName = "Gateway";
 
     /// <summary>
     /// DefaultHealthCheckKafkaName
     /// </summary>
-    public const string HealthCheckKafkaName = "Kafka";
+    public const string KafkaName = "Kafka";
 
     /// <summary>
     /// DefaultHealthCheckEventHub
     /// </summary>
-    public const string HealthCheckEventHub = "EventHub";
+    public const string EventHub = "EventHub";
 
     /// <summary>
     /// DefaultHealthCheckEventHubName
     /// </summary>
-    public const string HealthCheckEventHubName = "EventHub";
+    public const string EventHubName = "EventHub";
 
     /// <summary>
     /// DefaultHealthCheckRedisName
     /// </summary>
-    public const string HealthCheckRedisName = "Redis";
+    public const string RedisName = "Redis";
 
     /// <summary>
     /// DefaultHealthCheckPercentageUsedDegraded
     /// </summary>
-    public const byte HealthCheckPercentageUsedDegraded = 90;
+    public const byte PercentageUsedDegraded = 90;
 }

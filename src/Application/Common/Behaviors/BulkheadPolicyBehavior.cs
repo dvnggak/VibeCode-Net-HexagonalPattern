@@ -113,7 +113,7 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     public async Task<TResponse> Handle(
         TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.EnvironmentNameTest))
+        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
             return await next();
 
         var bulkHeadAttr = typeof(TRequest).GetCustomAttribute<BulkheadPolicyAttribute>();

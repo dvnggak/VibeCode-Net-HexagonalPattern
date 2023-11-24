@@ -72,7 +72,7 @@ public class LogEventSinkHandler : ILogEventSink
             ActivityTitle = app,
             ActivitySubtitle = "Internal Server Error",
             Facts = facts,
-            ActivityImage = ConstantsMsTeam.MsTeamsImageError
+            ActivityImage = ConstantsMsTeam.ImageError
         });
 
         facts.Add(new Fact
@@ -84,7 +84,7 @@ public class LogEventSinkHandler : ILogEventSink
         var tmpl = new MsTeamTemplate
         {
             Sections = sections,
-            Summary = $"{ConstantsMsTeam.MsTeamsSummaryError} with {app}"
+            Summary = $"{ConstantsMsTeam.SummaryError} with {app}"
         };
 
         Logger.Debug("Sending message to MsTeam with color {ThemeColor}", tmpl.ThemeColor);

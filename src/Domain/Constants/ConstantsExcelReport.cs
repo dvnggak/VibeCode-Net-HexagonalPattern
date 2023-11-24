@@ -7,22 +7,22 @@ public abstract class ConstantsExcelReport
     /// <summary>
     /// ExcelWorksheet
     /// </summary>
-    public const string ExcelWorksheet = "Summary Report";
+    public const string Worksheet = "Summary Report";
 
     /// <summary>
     /// ExcelFileName
     /// </summary>
-    public const string ExcelFileName = "DAD";
+    public const string FileName = "DAD";
 
     /// <summary>
     /// ExcelFileNameSecond
     /// </summary>
-    public const string ExcelFileNameSecond = "_REPORT_";
+    public const string FileNameSecond = "_REPORT_";
 
     /// <summary>
     /// ExcelExt
     /// </summary>
-    public const string ExcelExt = ".xlsx";
+    public const string Ext = ".xlsx";
 
     /// <summary>
     /// DateFormat

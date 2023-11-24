@@ -128,7 +128,7 @@ public class CustomExceptionHandlerMiddleware
                 break;
         }
 
-        context.Response.ContentType = ConstantsHeader.HeaderJson;
+        context.Response.ContentType = ConstantsHeader.Json;
         context.Response.StatusCode = (int)code;
 
         if (!string.IsNullOrEmpty(result))

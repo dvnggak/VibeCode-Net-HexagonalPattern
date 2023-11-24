@@ -81,7 +81,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
 
                 try
                 {
-                    var value = await _redisService.ListLeftPopAsync(ConstantsRedis.RedisSubKeyConsumeMessage, topic);
+                    var value = await _redisService.ListLeftPopAsync(ConstantsRedis.SubKeyConsumeMessage, topic);
 
                     if (value == null)
                         break;

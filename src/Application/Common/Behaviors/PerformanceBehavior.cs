@@ -67,7 +67,7 @@ public class PerformanceBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
 
         var requestName = typeof(TRequest).Name;
         var user = _userAuthorizationService.GetAuthorizedUser();
-        var userName = user.UserName ?? ConstantsSystem.SystemName;
+        var userName = user.UserName ?? ConstantsSystem.Name;
 
         _logger.LogWarning(
             "{Namespace} Long Running Request: {Name} ({ElapsedMilliseconds} milliseconds) {@UserName} {@Request}",

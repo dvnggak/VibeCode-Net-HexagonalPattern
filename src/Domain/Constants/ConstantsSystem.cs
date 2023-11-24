@@ -7,20 +7,20 @@ public abstract class ConstantsSystem
     /// <summary>
     /// SystemName
     /// </summary>
-    public const string SystemName = "System";
+    public const string Name = "System";
 
     /// <summary>
     /// SystemCustomerName
     /// </summary>
-    public const string SystemCustomerName = "PT. United Tractors";
+    public const string CustomerName = "PT. United Tractors";
 
     /// <summary>
     /// SystemEmail
     /// </summary>
-    public const string SystemEmail = "system@unitedtractors.com";
+    public const string Email = "system@unitedtractors.com";
 
     /// <summary>
     /// SystemClientId
     /// </summary>
-    public const string SystemClientId = "netca";
+    public const string ClientId = "netca";
 }

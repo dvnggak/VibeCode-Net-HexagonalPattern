@@ -110,7 +110,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     public string GetUserName()
     {
         if ((!IsProd() && !_isAuthenticated) || IsTest())
-            return ConstantsSystem.SystemEmail;
+            return ConstantsSystem.Email;
 
         return _user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.Name)?.Value;
     }
@@ -123,7 +123,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     {
         return _isAuthenticated ?
             _user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.Name)?.Value :
-            ConstantsSystem.SystemEmail;
+            ConstantsSystem.Email;
     }
 
     /// <summary>
@@ -133,7 +133,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     public string GetCustomerCode()
     {
         if ((!IsProd() && !_isAuthenticated) || IsTest())
-            return ConstantsSystem.SystemCustomerName;
+            return ConstantsSystem.CustomerName;
 
         return _user.Claims.FirstOrDefault(i => i.Type == ConstantsUserAttribute.CustomerCode)?.Value;
     }
@@ -145,7 +145,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     public string GetClientId()
     {
         if ((!IsProd() && !_isAuthenticated) || IsTest())
-            return ConstantsSystem.SystemClientId;
+            return ConstantsSystem.ClientId;
 
         return _user.Claims.FirstOrDefault(i => i.Type == ConstantsUserAttribute.ClientId)?.Value;
     }
@@ -263,7 +263,7 @@ public class UserAuthorizationService : IUserAuthorizationService
 
         var response = await _httpClient.PostAsync(
             new Uri(_httpClient.BaseAddress + url),
-            new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.HeaderJson),
+            new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.Json),
             cancellationToken);
 
         _logger.LogDebug("Response: \n {response}", response.ToString());
@@ -316,7 +316,7 @@ public class UserAuthorizationService : IUserAuthorizationService
 
         var response = await _httpClient.PostAsync(
             new Uri(_httpClient.BaseAddress + url),
-            new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.HeaderJson),
+            new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.Json),
             cancellationToken);
 
         _logger.LogDebug("Response: \n {response}", response.ToString());
@@ -618,7 +618,7 @@ public class UserAuthorizationService : IUserAuthorizationService
             var jsonString = JsonConvert.SerializeObject(permission);
             var response = await _httpClient.PostAsync(
                 url,
-                new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.HeaderJson),
+                new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.Json),
                 cancellationToken);
 
             _logger.LogDebug("Response: \n {response}", response.ToString());
@@ -712,7 +712,7 @@ public class UserAuthorizationService : IUserAuthorizationService
 
             var response = await _httpClient.PutAsync(
                 url,
-                new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.HeaderJson),
+                new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.Json),
                 cancellationToken);
 
             _logger.LogDebug("Response: \n {response}", response.ToString());
@@ -726,7 +726,7 @@ public class UserAuthorizationService : IUserAuthorizationService
 
             var response = await _httpClient.PostAsync(
                 url,
-                new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.HeaderJson),
+                new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.Json),
                 cancellationToken);
 
             _logger.LogDebug("Response: \n {response}", response.ToString());
@@ -821,7 +821,7 @@ public class UserAuthorizationService : IUserAuthorizationService
 
             var response = await _httpClient.PutAsync(
                 url,
-                new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.HeaderJson),
+                new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.Json),
                 cancellationToken);
 
             _logger.LogDebug("Response: \n {response}", response.ToString());
@@ -835,7 +835,7 @@ public class UserAuthorizationService : IUserAuthorizationService
 
             var response = await _httpClient.PostAsync(
                 url,
-                new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.HeaderJson),
+                new StringContent(jsonString, Encoding.UTF8, ConstantsHeader.Json),
                 cancellationToken);
 
             _logger.LogDebug("Response: \n {response}", response.ToString());

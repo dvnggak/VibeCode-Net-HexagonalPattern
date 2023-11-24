@@ -18,12 +18,12 @@ public record MsTeamTemplate
     /// <summary>
     /// Gets or sets summary
     /// </summary>
-    public string Summary { get; set; } = ConstantsMsTeam.MsTeamsSummaryError;
+    public string Summary { get; set; } = ConstantsMsTeam.SummaryError;
 
     /// <summary>
     /// Gets or sets themeColor
     /// </summary>
-    public string ThemeColor { get; set; } = ConstantsMsTeam.MsTeamsThemeColorError;
+    public string ThemeColor { get; set; } = ConstantsMsTeam.ThemeColorError;
 
     /// <summary>
     /// Gets or sets sections

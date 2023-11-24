@@ -135,7 +135,7 @@ public class ProducerService : IProducerService
                 };
 
                 var value = JsonConvert.SerializeObject(redisMessage, JsonExtensions.SerializerSettings());
-                await _redisService.ListRightPushAsync(ConstantsRedis.RedisSubKeyProduceMessage, value);
+                await _redisService.ListRightPushAsync(ConstantsRedis.SubKeyProduceMessage, value);
             }
             catch (Exception ex1)
             {

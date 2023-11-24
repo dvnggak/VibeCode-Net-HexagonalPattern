@@ -7,21 +7,21 @@ public abstract class ConstantsRegex
     /// <summary>
     /// RegexPattern
     /// </summary>
-    public const string RegexPattern = @"^[{pattern}]+$";
+    public const string Pattern = @"^[{pattern}]+$";
 
     /// <summary>
     /// RegexChar
     /// </summary>
-    public const string RegexChar = "a-zA-Z";
+    public const string Char = "a-zA-Z";
 
     /// <summary>
     /// RegexNumeric
     /// </summary>
-    public const string RegexNumeric = "0-9";
+    public const string Numeric = "0-9";
 
     /// <summary>
     /// RegexSymbol
     /// </summary>
-    public const string RegexSymbol = @"\&()@_:;/.-";
+    public const string Symbol = @"\&()@_:;/.-";
 
 }

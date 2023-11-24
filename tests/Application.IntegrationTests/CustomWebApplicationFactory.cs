@@ -33,7 +33,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             AppSetting = configuration.Get<AppSetting>();
 
             services.RemoveAll<IWebHostEnvironment>().AddSingleton(Mock.Of<IWebHostEnvironment>(x =>
-                x.EnvironmentName == ConstantsEnvironment.EnvironmentNameTest && x.ApplicationName == ConstantsEnvironment.ApplicationName));
+                x.EnvironmentName == ConstantsEnvironment.NameTest && x.ApplicationName == ConstantsEnvironment.ApplicationName));
 
             services.AddLogging();
 
@@ -42,7 +42,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<IUserAuthorizationService>().AddTransient(_ =>
             {
                 AuthMock.Setup(x => x.GetAuthorizedUser()).Returns(MockData.GetAuthorizedUser());
-                AuthMock.Setup(x => x.GetUserNameSystem()).Returns(ConstantsSystem.SystemName);
+                AuthMock.Setup(x => x.GetUserNameSystem()).Returns(ConstantsSystem.Name);
 
                 return AuthMock.Object;
             });

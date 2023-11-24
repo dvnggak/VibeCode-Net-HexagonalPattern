@@ -7,75 +7,75 @@ public abstract class ConstantsHeader
     /// <summary>
     /// OcpApimSubscriptionKey
     /// </summary>
-    public const string HeaderOcpApimSubscriptionKey = "Ocp-Apim-Subscription-Key";
+    public const string OcpApimSubscriptionKey = "Ocp-Apim-Subscription-Key";
 
     /// <summary>
     /// HeaderJson
     /// </summary>
-    public const string HeaderJson = "application/json";
+    public const string Json = "application/json";
 
     /// <summary>
     /// HeaderJsonVndApi
     /// </summary>
-    public const string HeaderJsonVndApi = "application/vnd.api+json";
+    public const string JsonVndApi = "application/vnd.api+json";
 
     /// <summary>
     /// HeaderPdf
     /// </summary>
-    public const string HeaderPdf = "application/pdf";
+    public const string Pdf = "application/pdf";
 
     /// <summary>
     /// HeaderTextPlain
     /// </summary>
-    public const string HeaderTextPlain = "text/plain";
+    public const string TextPlain = "text/plain";
 
     /// <summary>
     /// HeaderOctetStream
     /// </summary>
-    public const string HeaderOctetStream = "application/octet-stream";
+    public const string OctetStream = "application/octet-stream";
 
     /// <summary>
     /// HeaderProblemJson
     /// </summary>
-    public const string HeaderProblemJson = "application/problem+json";
+    public const string ProblemJson = "application/problem+json";
 
     /// <summary>
     /// HeaderTextCsv
     /// </summary>
-    public const string HeaderTextCsv = "text/csv";
+    public const string TextCsv = "text/csv";
 
     /// <summary>
     /// HeaderExcelXls
     /// </summary>
-    public const string HeaderExcelXls = "application/vnd.ms-excel";
+    public const string ExcelXls = "application/vnd.ms-excel";
 
     /// <summary>
     /// HeaderExcelXlsx
     /// </summary>
-    public const string HeaderExcelXlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    public const string ExcelXlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     /// <summary>
     /// HeaderImageJpg
     /// </summary>
-    public const string HeaderImageJpg = "image/jpg";
+    public const string ImageJpg = "image/jpg";
 
     /// <summary>
     /// HeaderMultipart
     /// </summary>
-    public const string HeaderMultipart = "multipart/form-data";
+    public const string Multipart = "multipart/form-data";
 
     /// <summary>
     /// HeaderZip
     /// </summary>
-    public const string HeaderZip = "application/zip";
+    public const string Zip = "application/zip";
 
     /// <summary>
     /// HeaderIfNoneMatch
     /// </summary>
-    public const string HeaderIfNoneMatch = "If-None-Match";
+    public const string IfNoneMatch = "If-None-Match";
 
     /// <summary>
     /// HeaderETag
     /// </summary>
-    public const string HeaderETag = "ETag";
+    public const string ETag = "ETag";
 }

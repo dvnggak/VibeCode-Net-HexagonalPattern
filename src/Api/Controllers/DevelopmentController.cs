@@ -35,7 +35,7 @@ public class DevelopmentController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("permissions/{applicationId}")]
-    [Produces(ConstantsHeader.HeaderJson)]
+    [Produces(ConstantsHeader.Json)]
     [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Permissions UMS")]
     [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.BadRequest)]
     [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Unauthorized)]
@@ -64,7 +64,7 @@ public class DevelopmentController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("groups/{applicationId}")]
-    [Produces(ConstantsHeader.HeaderJson)]
+    [Produces(ConstantsHeader.Json)]
     [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Groups UMS")]
     [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.BadRequest)]
     [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Unauthorized)]
@@ -92,7 +92,7 @@ public class DevelopmentController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("roles/{applicationId}")]
-    [Produces(ConstantsHeader.HeaderJson)]
+    [Produces(ConstantsHeader.Json)]
     [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Roles UMS")]
     [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.BadRequest)]
     [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Unauthorized)]

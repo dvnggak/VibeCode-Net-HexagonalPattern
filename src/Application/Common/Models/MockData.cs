@@ -128,10 +128,10 @@ public static class MockData
         return new AuthorizedUser
         {
             UserId = Guid.NewGuid(),
-            UserName = ConstantsSystem.SystemEmail,
-            UserFullName = ConstantsSystem.SystemName,
+            UserName = ConstantsSystem.Email,
+            UserFullName = ConstantsSystem.Name,
             CustomerCode = ConstantsUserAttribute.All,
-            ClientId = ConstantsSystem.SystemClientId,
+            ClientId = ConstantsSystem.ClientId,
             RoleLevel = 0
         };
     }
@@ -144,9 +144,9 @@ public static class MockData
     {
         return new UserEmailInfo
         {
-            Email = ConstantsSystem.SystemEmail,
-            FirstName = ConstantsSystem.SystemName,
-            LastName = ConstantsSystem.SystemName
+            Email = ConstantsSystem.Email,
+            FirstName = ConstantsSystem.Name,
+            LastName = ConstantsSystem.Name
         };
     }
 

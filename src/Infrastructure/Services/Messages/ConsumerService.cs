@@ -269,7 +269,7 @@ public class ConsumerService : BaseWorkerService
 
     private async Task SaveMessageToRedis(string topic, string value)
     {
-        await _redisService.ListRightPushAsync(ConstantsRedis.RedisSubKeyConsumeMessage, value, topic);
+        await _redisService.ListRightPushAsync(ConstantsRedis.SubKeyConsumeMessage, value, topic);
     }
 
     private async Task SaveMessageToDb(EventData result, string topic, string partition,

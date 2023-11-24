@@ -7,15 +7,15 @@ public abstract class ConstantsRedis
     /// <summary>
     /// RedisSubKeyConsumeMessage
     /// </summary>
-    public const string RedisSubKeyConsumeMessage = "ConsumeMessage";
+    public const string SubKeyConsumeMessage = "ConsumeMessage";
 
     /// <summary>
     /// RedisSubKeyProduceMessage
     /// </summary>
-    public const string RedisSubKeyProduceMessage = "ProduceMessage";
+    public const string SubKeyProduceMessage = "ProduceMessage";
 
     /// <summary>
     /// RedisSubKeyHttpRequest
     /// </summary>
-    public const string RedisSubKeyHttpRequest = "HttpRequest";
+    public const string SubKeyHttpRequest = "HttpRequest";
 }

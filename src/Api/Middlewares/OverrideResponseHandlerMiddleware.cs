@@ -82,7 +82,7 @@ public class OverrideResponseHandlerMiddleware
             statusCode = context.Response.StatusCode;
             memStream.Position = 0;
 
-            if (statusCode != 200 || !context.Response.ContentType.Contains(ConstantsHeader.HeaderJson))
+            if (statusCode != 200 || !context.Response.ContentType.Contains(ConstantsHeader.Json))
             {
                 await memStream.CopyToAsync(originalBody);
                 return;
@@ -140,7 +140,7 @@ public class OverrideResponseHandlerMiddleware
 
     private async Task<HttpContext> RedisCachingAsync(string policyName, HttpContext context, string responseBody)
     {
-        var requestIfNoneMatch = context.Request.Headers[ConstantsHeader.HeaderIfNoneMatch].ToString() ?? "";
+        var requestIfNoneMatch = context.Request.Headers[ConstantsHeader.IfNoneMatch].ToString() ?? "";
         if (string.IsNullOrEmpty(requestIfNoneMatch))
             return context;
 
@@ -148,8 +148,8 @@ public class OverrideResponseHandlerMiddleware
         if (policy is not { IsCache: true })
             return context;
 
-        var key = await _redisService.SaveSubAsync(ConstantsRedis.RedisSubKeyHttpRequest, policy.Name, responseBody);
-        context.Response.Headers[ConstantsHeader.HeaderETag] = key;
+        var key = await _redisService.SaveSubAsync(ConstantsRedis.SubKeyHttpRequest, policy.Name, responseBody);
+        context.Response.Headers[ConstantsHeader.ETag] = key;
         return context;
     }
 

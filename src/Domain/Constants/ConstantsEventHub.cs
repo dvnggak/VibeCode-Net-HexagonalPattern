@@ -14,7 +14,7 @@ public abstract class ConstantsEventHub
     /// <summary>
     /// EventHubNameFileProcessing
     /// </summary>
-    public const string EventHubName = "dad_netca";
+    public const string Name = "dad_netca";
 
     /// <summary>
     /// ConsumerList

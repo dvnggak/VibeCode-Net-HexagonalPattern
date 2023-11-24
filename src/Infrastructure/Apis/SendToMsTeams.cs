@@ -37,13 +37,13 @@ public static class SendToMsTeams
         var str = JsonConvert.SerializeObject(tmpl);
         var count = Encoding.UTF8.GetByteCount(str);
 
-        if (count > ConstantsMsTeam.MsTeamsMaxSizeInBytes)
+        if (count > ConstantsMsTeam.MaxSizeInBytes)
         {
             _logger.Warning($"Cancelling sending message to teams. Size message too large ({count} byte)");
         }
         else
         {
-            var content = new StringContent(str, Encoding.UTF8, ConstantsHeader.HeaderJson);
+            var content = new StringContent(str, Encoding.UTF8, ConstantsHeader.Json);
             var response = _httpClient.PostAsync(new Uri(appSetting.Bot.Address), content);
             await response;
         }

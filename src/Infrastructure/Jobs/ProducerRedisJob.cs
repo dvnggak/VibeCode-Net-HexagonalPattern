@@ -53,7 +53,7 @@ public class ProducerRedisJob : BaseJob<ProducerRedisJob>
             {
                 try
                 {
-                    var value = await _redisService.ListLeftPopAsync(ConstantsRedis.RedisSubKeyProduceMessage);
+                    var value = await _redisService.ListLeftPopAsync(ConstantsRedis.SubKeyProduceMessage);
 
                     if (value == null)
                         break;

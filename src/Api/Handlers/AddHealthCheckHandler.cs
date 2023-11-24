@@ -28,7 +28,7 @@ namespace NetCa.Api.Handlers;
 /// </summary>
 public static class AddHealthCheckHandler
 {
-    private const string _healthQuery = ConstantsHealthCheck.HealthCheckQuery;
+    private const string _healthQuery = ConstantsHealthCheck.Query;
 
     /// <summary>
     /// AddHealthCheck
@@ -37,17 +37,17 @@ public static class AddHealthCheckHandler
     /// <param name="appSetting"></param>
     public static void AddHealthCheck(this IServiceCollection services, AppSetting appSetting)
     {
-        services.AddHealthChecks().AddCheck<SystemCpuHealthCheck>(ConstantsHealthCheck.HealthCheckCpuUsage);
-        services.AddHealthChecks().AddCheck<SystemMemoryHealthCheck>(ConstantsHealthCheck.HealthCheckMemoryUsage);
-        services.AddHealthChecks().AddCheck<UmsHealthCheck>(ConstantsHealthCheck.HealthCheckUmsName);
+        services.AddHealthChecks().AddCheck<SystemCpuHealthCheck>(ConstantsHealthCheck.CpuUsage);
+        services.AddHealthChecks().AddCheck<SystemMemoryHealthCheck>(ConstantsHealthCheck.MemoryUsage);
+        services.AddHealthChecks().AddCheck<UmsHealthCheck>(ConstantsHealthCheck.UmsName);
 
         services.AddHealthChecks()
             .AddNpgSql(
                 appSetting.ConnectionStrings.DefaultConnection,
-                name: ConstantsHealthCheck.HealthCheckDatabaseName,
+                name: ConstantsHealthCheck.DatabaseName,
                 healthQuery: _healthQuery,
                 failureStatus: HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.HealthCheckTimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
 
         foreach (var eventHub in appSetting.Messaging.AzureEventHubs)
         {
@@ -57,27 +57,27 @@ public static class AddHealthCheckHandler
                     eventHub.ConnectionString,
                     topic.Value,
                     null,
-                    $"{ConstantsHealthCheck.HealthCheckEventHub}_{eventHub.Name}_{topic.Name}",
+                    $"{ConstantsHealthCheck.EventHub}_{eventHub.Name}_{topic.Name}",
                     HealthStatus.Degraded,
-                    timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.HealthCheckTimeoutInSeconds));
+                    timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
             }
         }
 
         services.AddHealthChecks()
             .AddRedis(
                 appSetting.Redis.Server,
-                ConstantsHealthCheck.HealthCheckRedisName,
+                ConstantsHealthCheck.RedisName,
                 HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.HealthCheckTimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
 
         var gateWay = new Uri(appSetting.AuthorizationServer.Gateway);
         void GateWaySetup(TcpHealthCheckOptions x) => x.AddHost(gateWay.Host, 443);
         services.AddHealthChecks()
             .AddTcpHealthCheck(
                 GateWaySetup,
-                ConstantsHealthCheck.HealthCheckGateWayName,
+                ConstantsHealthCheck.GateWayName,
                 HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.HealthCheckTimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
     }
 
     /// <summary>
@@ -145,7 +145,7 @@ public class SystemMemoryHealthCheck : IHealthCheck
         var percentUsed = 100 * metrics.Used / metrics.Total;
 
         var status = HealthStatus.Healthy;
-        if (percentUsed > ConstantsHealthCheck.HealthCheckPercentageUsedDegraded)
+        if (percentUsed > ConstantsHealthCheck.PercentageUsedDegraded)
             status = HealthStatus.Degraded;
 
         var data = new Dictionary<string, object>
@@ -465,7 +465,7 @@ public static class UiResponseWriter
     {
         if (report != null)
         {
-            httpContext.Response.ContentType = ConstantsHeader.HeaderJson;
+            httpContext.Response.ContentType = ConstantsHeader.Json;
 
             var uiReport = UiHealthReport
                 .CreateFrom(report);

@@ -7,7 +7,7 @@ public abstract class ConstantsEnvironment
     /// <summary>
     /// EnvironmentNameTest
     /// </summary>
-    public const string EnvironmentNameTest = "Test";
+    public const string NameTest = "Test";
 
     /// <summary>
     /// ApplicationName
