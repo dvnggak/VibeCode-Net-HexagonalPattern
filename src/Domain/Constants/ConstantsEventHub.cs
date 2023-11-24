@@ -7,16 +7,6 @@ namespace NetCa.Domain.Constants;
 public abstract class ConstantsEventHub
 {
     /// <summary>
-    /// EventHub
-    /// </summary>
-    public const string EventHub = "dad";
-
-    /// <summary>
-    /// EventHubNameFileProcessing
-    /// </summary>
-    public const string Name = "dad_netca";
-
-    /// <summary>
     /// ConsumerList
     /// </summary>
     public static readonly IReadOnlyDictionary<string, (string, bool)> ConsumerJobList = new Dictionary<string, (string, bool)>
