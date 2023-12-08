@@ -32,7 +32,9 @@ public static class SendToMsTeams
     public static async Task Send(AppSetting appSetting, MsTeamTemplate tmpl)
     {
         if (!_httpClient.DefaultRequestHeaders.Contains(appSetting.Bot.Header))
+        {
             _httpClient.DefaultRequestHeaders.Add(appSetting.Bot.Header, appSetting.Bot.Secret);
+        }
 
         var str = JsonConvert.SerializeObject(tmpl);
         var count = Encoding.UTF8.GetByteCount(str);
@@ -45,7 +47,7 @@ public static class SendToMsTeams
         {
             var content = new StringContent(str, Encoding.UTF8, ConstantsHeader.Json);
             var response = _httpClient.PostAsync(new Uri(appSetting.Bot.Address), content);
-            await response;
+            await response.ConfigureAwait(false);
         }
     }
 }

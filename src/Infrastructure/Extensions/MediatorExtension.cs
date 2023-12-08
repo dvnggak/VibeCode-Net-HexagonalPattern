@@ -40,6 +40,8 @@ public static class MediatorExtension
             .ForEach(e => e.ClearDomainEvents());
 
         foreach (var domainEvent in domainEvents)
-            await mediator.Publish(domainEvent);
+        {
+            await mediator.Publish(domainEvent).ConfigureAwait(false);
+        }
     }
 }

@@ -1,4 +1,10 @@
-﻿using System;
+﻿// -----------------------------------------------------------------------------------
+// Convert.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -28,9 +34,9 @@ public static class Convert
     /// <returns></returns>
     public static string ToTimeStamp(this DateTime date)
     {
-        long timestamp = date.Ticks - DateTime.UnixEpoch.Ticks;
+        var timestamp = date.Ticks - DateTime.UnixEpoch.Ticks;
         timestamp /= TimeSpan.TicksPerSecond;
-        return timestamp.ToString();
+        return timestamp.ToString(CultureInfo.InvariantCulture);
     }
 
     /// <summary>
@@ -40,7 +46,7 @@ public static class Convert
     /// <returns></returns>
     public static DateTime? ToDateTime(string stringValue)
     {
-        DateTime.TryParse(stringValue, out DateTime value);
+        DateTime.TryParse(stringValue, CultureInfo.InvariantCulture, out var value);
         return DateExtensions.IsMinDate(value) ? null : value;
     }
 
@@ -51,7 +57,7 @@ public static class Convert
     /// <returns></returns>
     public static int ToInt(string stringValue)
     {
-        int.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out int value);
+        int.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var value);
         return value;
     }
 
@@ -62,7 +68,7 @@ public static class Convert
     /// <returns></returns>
     public static float ToFloat(string stringValue)
     {
-        float.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out float value);
+        float.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var value);
         return value;
     }
 
@@ -73,7 +79,7 @@ public static class Convert
     /// <returns></returns>
     public static decimal ToDecimal(string stringValue)
     {
-        decimal.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal value);
+        decimal.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var value);
         return value;
     }
 
@@ -88,7 +94,10 @@ public static class Convert
     {
         var length = head.Length + newValue.ToString().Length;
         if (length <= lengthMin)
+        {
             length = lengthMin;
+        }
+
         var newCode = head.PadRight(length, '0');
         newCode = newCode.Remove(length - newValue.ToString().Length);
         return $"{newCode}{newValue}";

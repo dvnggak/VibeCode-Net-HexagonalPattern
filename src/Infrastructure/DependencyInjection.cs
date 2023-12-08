@@ -1,5 +1,5 @@
 ﻿// -----------------------------------------------------------------------------------
-// DepedencyInjection.cs 2023
+// DependencyInjection.cs 2023
 // Copyright DAD RnD. All rights reserved.
 // DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
@@ -26,7 +26,7 @@ namespace NetCa.Infrastructure;
 /// <summary>
 /// DependencyInjection
 /// </summary>
-public static class DepedencyInjection
+public static class DependencyInjection
 {
     /// <summary>
     /// AddInfrastructureServices
@@ -77,7 +77,9 @@ public static class DepedencyInjection
         services.AddHostedService<LifetimeEventsHostedService>();
 
         if (!appSetting.BackgroundJob.IsEnable)
+        {
             return;
+        }
 
         services.Configure<QuartzOptions>(options =>
         {
@@ -89,7 +91,6 @@ public static class DepedencyInjection
 
         services.AddQuartz(q =>
         {
-            q.UseMicrosoftDependencyInjectionJobFactory();
             q.UseJobAutoInterrupt(options =>
             {
                 options.DefaultMaxRunTime = TimeSpan.FromMinutes(appSetting.BackgroundJob.DefaultMaxRunTime);
@@ -112,7 +113,7 @@ public static class DepedencyInjection
                         options.TablePrefix = appSetting.BackgroundJob.PersistentStore.TablePrefix;
                     });
                     s.RetryInterval = TimeSpan.FromSeconds(appSetting.BackgroundJob.PersistentStore.RetryInterval);
-                    s.UseJsonSerializer();
+                    s.UseNewtonsoftJsonSerializer();
 
                     if (appSetting.BackgroundJob.PersistentStore.UseCluster)
                     {
@@ -140,7 +141,9 @@ public static class DepedencyInjection
                 .ToList();
 
             foreach (var jobName in jobs)
+            {
                 q.AddJobAndTrigger(jobName, appSetting);
+            }
         });
 
         services.AddQuartzServer(q => q.WaitForJobsToComplete = true);

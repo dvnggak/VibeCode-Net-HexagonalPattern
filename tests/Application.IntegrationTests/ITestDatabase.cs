@@ -4,7 +4,7 @@ namespace NetCa.Application.IntegrationTests;
 
 public interface ITestDatabase
 {
-    Task InitialiseAsync();
+    Task InitializeAsync();
 
     DbConnection GetConnection();
 

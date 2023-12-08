@@ -19,30 +19,19 @@ namespace NetCa.Application.Common.Behaviors;
 /// </summary>
 /// <typeparam name="TRequest"></typeparam>
 /// <typeparam name="TResponse"></typeparam>
-public class PerformanceBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+/// <remarks>
+/// Initializes a new instance of the <see cref="PerformanceBehavior{TRequest, TResponse}"/> class.
+/// </remarks>
+/// <param name="_logger"></param>
+/// <param name="_userAuthorizationService"></param>
+/// <param name="_appSetting"></param>
+public class PerformanceBehavior<TRequest, TResponse>(
+    ILogger<TRequest> _logger,
+    IUserAuthorizationService _userAuthorizationService,
+    AppSetting _appSetting) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    private readonly Stopwatch _timer;
-    private readonly ILogger<TRequest> _logger;
-    private readonly IUserAuthorizationService _userAuthorizationService;
-    private readonly AppSetting _appSetting;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="PerformanceBehavior{TRequest, TResponse}"/> class.
-    /// </summary>
-    /// <param name="logger"></param>
-    /// <param name="userAuthorizationService"></param>
-    /// <param name="appSetting"></param>
-    public PerformanceBehavior(
-        ILogger<TRequest> logger,
-        IUserAuthorizationService userAuthorizationService,
-        AppSetting appSetting)
-    {
-        _timer = new Stopwatch();
-        _logger = logger;
-        _userAuthorizationService = userAuthorizationService;
-        _appSetting = appSetting;
-    }
+    private readonly Stopwatch _timer = new Stopwatch();
 
     /// <summary>
     /// Handle
@@ -56,14 +45,16 @@ public class PerformanceBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
     {
         _timer.Start();
 
-        var response = await next();
+        var response = await next().ConfigureAwait(false);
 
         _timer.Stop();
 
         var elapsedMilliseconds = _timer.ElapsedMilliseconds;
 
         if (elapsedMilliseconds <= _appSetting.RequestPerformanceInMs)
+        {
             return response;
+        }
 
         var requestName = typeof(TRequest).Name;
         var user = _userAuthorizationService.GetAuthorizedUser();

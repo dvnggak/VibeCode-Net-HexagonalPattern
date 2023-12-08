@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using System.Globalization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Rewrite;
@@ -15,6 +16,7 @@ using NSwag;
 using Serilog;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog((hostingContext, loggerConfiguration) =>
 {
@@ -101,7 +103,7 @@ app.UseOpenApi(x =>
         };
     });
 
-app.UseSwaggerUi3(settings =>
+app.UseSwaggerUi(settings =>
 {
     settings.Path = "/swagger";
     settings.EnableTryItOut = true;
@@ -127,17 +129,18 @@ void RegisteredServicesPage(IApplicationBuilder appBuilder, IServiceCollection s
         sb.Append("<table><thead>");
         sb.Append("<tr><th>Type</th><th>Lifetime</th><th>Instance</th></tr>");
         sb.Append("</thead><tbody>");
+
         foreach (var svc in services)
         {
             sb.Append("<tr>");
-            sb.Append($"<td>{svc.ServiceType.FullName}</td>");
-            sb.Append($"<td>{svc.Lifetime}</td>");
-            sb.Append($"<td>{svc.ImplementationType?.FullName}</td>");
+            sb.Append(CultureInfo.InvariantCulture, $"<td>{svc.ServiceType.FullName}</td>");
+            sb.Append(CultureInfo.InvariantCulture, $"<td>{svc.Lifetime}</td>");
+            sb.Append(CultureInfo.InvariantCulture, $"<td>{svc.ImplementationType?.FullName}</td>");
             sb.Append("</tr>");
         }
 
         sb.Append("</tbody></table>");
-        await context.Response.WriteAsync(sb.ToString());
+        await context.Response.WriteAsync(sb.ToString()).ConfigureAwait(false);
     }));
 }
 

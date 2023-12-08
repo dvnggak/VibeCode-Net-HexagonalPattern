@@ -36,7 +36,7 @@ public class AuthHandlerMiddlewareLocal
     /// <returns></returns>
     public async Task Invoke(HttpContext context)
     {
-        await _next(context);
+        await _next(context).ConfigureAwait(false);
     }
 }
 
@@ -62,12 +62,15 @@ public static class AuthHandlerMiddlewareLocalExtensions
     /// <param name="appSetting"></param>
     public static void AddLocalPermissions(this IServiceCollection services, AppSetting appSetting)
     {
-        services.AddAuthentication(options =>
-        {
-            options.DefaultScheme = LocalAuthenticationHandler.AuthScheme;
-            options.DefaultAuthenticateScheme = LocalAuthenticationHandler.AuthScheme;
-            options.DefaultChallengeScheme = LocalAuthenticationHandler.AuthScheme;
-        }).AddScheme<AuthenticationSchemeOptions, LocalAuthenticationHandler>(
-            LocalAuthenticationHandler.AuthScheme, _ => { });
+        services
+            .AddAuthentication(options =>
+            {
+                options.DefaultScheme = LocalAuthenticationHandler.AuthScheme;
+                options.DefaultAuthenticateScheme = LocalAuthenticationHandler.AuthScheme;
+                options.DefaultChallengeScheme = LocalAuthenticationHandler.AuthScheme;
+            })
+            .AddScheme<AuthenticationSchemeOptions, LocalAuthenticationHandler>(
+                LocalAuthenticationHandler.AuthScheme,
+                _ => { });
     }
 }

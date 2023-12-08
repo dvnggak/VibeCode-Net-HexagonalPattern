@@ -2,6 +2,10 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 namespace NetCa.Domain.Constants;
+
+/// <summary>
+/// ConstantsMsTeam
+/// </summary>
 public abstract class ConstantsMsTeam
 {
     /// <summary>
@@ -17,17 +21,17 @@ public abstract class ConstantsMsTeam
     /// <summary>
     /// MsTeamsImageWarning
     /// </summary>
-    public const string ImageWarning = "https://image.flaticon.com/icons/png/512/1537/premium/1537854.png";
+    public const string ImageWarning = "https://cdn-icons-png.flaticon.com/512/1537/1537854.png";
 
     /// <summary>
     /// MsTeamsImageError
     /// </summary>
-    public const string ImageError = "https://image.flaticon.com/icons/png/512/2100/premium/2100813.png";
+    public const string ImageError = "https://cdn-icons-png.flaticon.com/512/2100/2100813.png";
 
     /// <summary>
     /// MsTeamsSummary
     /// </summary>
-    public const string SummaryError = "Someting wrong";
+    public const string SummaryError = "Something wrong";
 
     /// <summary>
     /// MsTeamsactivitySubtitleStart

@@ -4,13 +4,13 @@
 // DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
+using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Exceptions;
 using NetCa.Application.Common.Extensions;
-using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 using Newtonsoft.Json;
 using Polly.Bulkhead;
@@ -23,22 +23,15 @@ namespace NetCa.Api.Middlewares;
 /// <summary>
 /// CustomExceptionHandlerMiddleware
 /// </summary>
-public class CustomExceptionHandlerMiddleware
+/// <remarks>
+/// Initializes a new instance of the <see cref="CustomExceptionHandlerMiddleware"/> class.
+/// </remarks>
+/// <param name="_next"></param>
+/// <param name="_logger"></param>
+public class CustomExceptionHandlerMiddleware(
+    RequestDelegate _next,
+    ILogger<CustomExceptionHandlerMiddleware> _logger)
 {
-    private readonly RequestDelegate _next;
-    private readonly ILogger _logger;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="CustomExceptionHandlerMiddleware"/> class.
-    /// </summary>
-    /// <param name="next"></param>
-    /// <param name="logger"></param>
-    public CustomExceptionHandlerMiddleware(RequestDelegate next, ILogger<CustomExceptionHandlerMiddleware> logger)
-    {
-        _next = next;
-        _logger = logger;
-    }
-
     /// <summary>
     /// InvokeAsync
     /// </summary>
@@ -48,16 +41,19 @@ public class CustomExceptionHandlerMiddleware
     {
         try
         {
-            await _next(httpContext);
+            await _next(httpContext).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
             _logger.LogDebug("Something went wrong: {source} - {message}", ex.Source, ex.Message);
-            await HandleExceptionAsync(httpContext, _logger, ex);
+            await HandleExceptionAsync(httpContext, _logger, ex).ConfigureAwait(false);
         }
     }
 
-    private static Task HandleExceptionAsync(HttpContext context, ILogger logger, Exception exception)
+    private static Task HandleExceptionAsync(
+        HttpContext context,
+        ILogger logger,
+        Exception exception)
     {
         var code = HttpStatusCode.InternalServerError;
 
@@ -69,11 +65,7 @@ public class CustomExceptionHandlerMiddleware
                 result = JsonConvert.SerializeObject(
                     JsonApiExtensions.ToJsonApi(
                         new object(),
-                        new Status
-                        {
-                            Code = (int)code,
-                            Desc = validationException.Errors
-                        }),
+                        new Status { Code = (int)code, Desc = validationException.Errors }),
                     JsonExtensions.ErrorSerializerSettings());
                 break;
             case BadRequestException badRequestException:
@@ -81,11 +73,7 @@ public class CustomExceptionHandlerMiddleware
                 result = JsonConvert.SerializeObject(
                     JsonApiExtensions.ToJsonApi(
                         new object(),
-                        new Status
-                        {
-                            Code = (int)code,
-                            Desc = badRequestException.Message
-                        }),
+                        new Status { Code = (int)code, Desc = badRequestException.Message }),
                     JsonExtensions.ErrorSerializerSettings());
                 break;
             case NotFoundException:
@@ -93,11 +81,7 @@ public class CustomExceptionHandlerMiddleware
                 result = JsonConvert.SerializeObject(
                     JsonApiExtensions.ToJsonApi(
                         new object(),
-                        new Status
-                        {
-                            Code = (int)code,
-                            Desc = exception.Message
-                        }),
+                        new Status { Code = (int)code, Desc = exception.Message }),
                     JsonExtensions.ErrorSerializerSettings());
                 break;
             case BulkheadRejectedException:
@@ -106,11 +90,7 @@ public class CustomExceptionHandlerMiddleware
                 result = JsonConvert.SerializeObject(
                     JsonApiExtensions.ToJsonApi(
                         new object(),
-                        new Status
-                        {
-                            Code = (int)code,
-                            Desc = exception.Message
-                        }),
+                        new Status { Code = (int)code, Desc = exception.Message }),
                     JsonExtensions.ErrorSerializerSettings());
                 break;
             case RateLimitRejectedException rateLimitRejected:
@@ -118,13 +98,15 @@ public class CustomExceptionHandlerMiddleware
                 result = JsonConvert.SerializeObject(
                     JsonApiExtensions.ToJsonApi(
                         new object(),
-                        new Status
-                        {
-                            Code = (int)code,
-                            Desc = exception.Message
-                        }),
+                        new Status { Code = (int)code, Desc = exception.Message }),
                     JsonExtensions.ErrorSerializerSettings());
-                context.Response.Headers.Add("Retry-After", rateLimitRejected.RetryAfter.Seconds.ToString());
+
+                context
+                    .Response
+                    .Headers
+                    .Append(
+                        "Retry-After",
+                        rateLimitRejected.RetryAfter.Seconds.ToString(CultureInfo.InvariantCulture));
                 break;
         }
 
@@ -132,19 +114,21 @@ public class CustomExceptionHandlerMiddleware
         context.Response.StatusCode = (int)code;
 
         if (!string.IsNullOrEmpty(result))
+        {
             return context.Response.WriteAsync(result);
+        }
 
         result = JsonConvert.SerializeObject(
             JsonApiExtensions.ToJsonApi(
                 new object(),
-                new Status
-                {
-                    Code = (int)code,
-                    Desc = "Internal Server Error"
-                }),
+                new Status { Code = (int)code, Desc = "Internal Server Error" }),
             JsonExtensions.ErrorSerializerSettings());
 
-        logger.LogError(exception, "Internal Server Error: {source} - {message}", exception.Source, exception.Message);
+        logger.LogError(
+            exception,
+            "Internal Server Error: {source} - {message}",
+            exception.Source,
+            exception.Message);
 
         return context.Response.WriteAsync(result);
     }

@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Linq.Dynamic.Core.Exceptions;
@@ -32,17 +33,18 @@ public static class Queryable
     /// <returns></returns>
     public static IQueryable<T> Query<T>(this IQueryable<T> source, QueryModel queryModel)
     {
-        if (source == null)
-            throw new ArgumentNullException(nameof(source));
+        ArgumentNullException.ThrowIfNull(source);
 
         _type = typeof(T);
 
-        source = Filter(source, queryModel.GetFiltersParsed() ?? new List<FilterQuery>());
+        source = Filter(source, queryModel.GetFiltersParsed() ?? []);
 
         source = Sort(source, queryModel.GetSortsParsed());
 
         if (queryModel.PageNumber < 1)
+        {
             queryModel.PageNumber = ConstantsPagination.DefaultPageNumber;
+        }
 
         if (queryModel.PageSize > 0)
         {
@@ -62,14 +64,15 @@ public static class Queryable
     /// <param name="queryModel"></param>
     /// <typeparam name="T"></typeparam>
     /// <returns></returns>
-    public static IQueryable<T> QueryWithoutLimit<T>(this IQueryable<T> source, QueryModel queryModel)
+    public static IQueryable<T> QueryWithoutLimit<T>(
+        this IQueryable<T> source,
+        QueryModel queryModel)
     {
-        if (source == null)
-            throw new ArgumentNullException(nameof(source));
+        ArgumentNullException.ThrowIfNull(source);
 
         _type = typeof(T);
 
-        source = Filter(source, queryModel.GetFiltersParsed() ?? new List<FilterQuery>());
+        source = Filter(source, queryModel.GetFiltersParsed() ?? []);
 
         source = Sort(source, queryModel.GetSortsParsed());
 
@@ -85,12 +88,11 @@ public static class Queryable
     /// <returns></returns>
     public static IQueryable<T> Filter<T>(this IQueryable<T> source, QueryModel queryModel)
     {
-        if (source == null)
-            throw new ArgumentNullException(nameof(source));
+        ArgumentNullException.ThrowIfNull(source);
 
         _type = typeof(T);
 
-        source = Filter(source, queryModel.GetFiltersParsed() ?? new List<FilterQuery>());
+        source = Filter(source, queryModel.GetFiltersParsed() ?? []);
 
         return source;
     }
@@ -131,9 +133,10 @@ public static class Queryable
 
             if (logic.StartsWith('('))
             {
-                f = i == 0 ?
-                    $"({Transform(logic[1..], filter[i], i)}" :
-                    $"{Transform(logic[1..] + " (", filter[i], i)}";
+                f =
+                    i == 0
+                        ? $"({Transform(logic[1..], filter[i], i)}"
+                        : $"{Transform(logic[1..] + " (", filter[i], i)}";
             }
             else if (logic.EndsWith(')'))
             {
@@ -154,37 +157,34 @@ public static class Queryable
     {
         var skip = pageSize * (pageNumber - 1);
 
-        Logger.LogDebug("Try to skip {Skip} and take {PageSize}", skip, pageSize.ToString());
+        Logger.LogDebug("Try to skip {Skip} and take {PageSize}", skip, pageSize.ToString(CultureInfo.InvariantCulture));
 
-        return source
-            .Skip(skip)
-            .Take(pageSize);
+        return source.Skip(skip).Take(pageSize);
     }
 
-    private static readonly IDictionary<string, string>
-        Operators = new Dictionary<string, string>
-        {
-            { "eq", "=" },
-            { "neq", "!=" },
-            { "lt", "<" },
-            { "lte", "<=" },
-            { "gt", ">" },
-            { "gte", ">=" },
-            { "startswith", "StartsWith" },
-            { "endswith", "EndsWith" },
-            { "contains", "Contains" },
-            { "doesnotcontain", "Contains" },
-            { "==", "=" },
-            { "!=", "!=" },
-            { "<", "<" },
-            { "<=", "<=" },
-            { ">", ">" },
-            { ">=", ">=" },
-            { "_=", "StartsWith" },
-            { "=_", "EndsWith" },
-            { "@=", "Contains" },
-            { "!@=", "Contains" }
-        };
+    private static readonly IDictionary<string, string> Operators = new Dictionary<string, string>
+    {
+        { "eq", "=" },
+        { "neq", "!=" },
+        { "lt", "<" },
+        { "lte", "<=" },
+        { "gt", ">" },
+        { "gte", ">=" },
+        { "startswith", "StartsWith" },
+        { "endswith", "EndsWith" },
+        { "contains", "Contains" },
+        { "doesnotcontain", "Contains" },
+        { "==", "=" },
+        { "!=", "!=" },
+        { "<", "<" },
+        { "<=", "<=" },
+        { ">", ">" },
+        { ">=", ">=" },
+        { "_=", "StartsWith" },
+        { "=_", "EndsWith" },
+        { "@=", "Contains" },
+        { "!@=", "Contains" }
+    };
 
     /// <summary>
     /// Transform
@@ -195,66 +195,95 @@ public static class Queryable
     /// <returns></returns>
     private static string Transform(string logic, FilterQuery filter, int index)
     {
-        if (filter.Value == null || string.IsNullOrEmpty(filter.Field) ||
-            string.IsNullOrEmpty(filter.Value.ToString()))
+        if (
+            filter.Value == null
+            || string.IsNullOrEmpty(filter.Field)
+            || string.IsNullOrEmpty(filter.Value.ToString())
+        )
+        {
             return null;
+        }
 
         try
         {
             if (filter.Operator != null)
+            {
                 return TransformLogic(Operators[filter.Operator.ToLower()], logic, filter, index);
+            }
         }
         catch (Exception e)
         {
-            Logger.LogWarning("Operator {Operator} not part of the Dictionary: {Message}", filter.Operator, e.Message);
+            Logger.LogWarning(
+                "Operator {Operator} not part of the Dictionary: {Message}",
+                filter.Operator,
+                e.Message);
         }
 
         return null;
     }
 
-    private static string TransformLogic(string comparison, string logic, FilterQuery filter, int index)
+    private static string TransformLogic(
+        string comparison,
+        string logic,
+        FilterQuery filter,
+        int index)
     {
         if (filter.Operator == "doesnotcontain")
         {
             if (index > 0)
             {
                 return string.Format(
+                    CultureInfo.InvariantCulture,
                     "{0} ({1} != null && !{1}.ToString().{2}(@{3}))",
                     logic,
                     filter.Field,
                     comparison,
-                    index.ToString());
+                    index.ToString(CultureInfo.InvariantCulture));
             }
 
             return string.Format(
+                CultureInfo.InvariantCulture,
                 "({0} != null && !{0}.ToString().{1}(@{2}))",
                 filter.Field,
                 comparison,
-                index.ToString());
+                index.ToString(CultureInfo.InvariantCulture));
         }
 
         if (comparison != "StartsWith" && comparison != "EndsWith" && comparison != "Contains")
         {
             return index > 0
-                ? string.Format("{0} ({1} != null && {1}.ToLower() {2} @{3})", logic, filter.Field, comparison, index)
-                : string.Format("({0} != null && {0}.ToLower() {1} @{2})", filter.Field, comparison, index);
+                ? string.Format(
+                    CultureInfo.InvariantCulture,
+                    "{0} ({1} != null && {1}.ToLower() {2} @{3})",
+                    logic,
+                    filter.Field,
+                    comparison,
+                    index)
+                : string.Format(
+                    CultureInfo.InvariantCulture,
+                    "({0} != null && {0}.ToLower() {1} @{2})",
+                    filter.Field,
+                    comparison,
+                    index);
         }
 
         if (index > 0)
         {
             return string.Format(
+                CultureInfo.InvariantCulture,
                 "{0} ({1} != null && {1}.ToString().ToLower().{2}(@{3}))",
                 logic,
                 filter.Field,
                 comparison,
-                index.ToString());
+                index.ToString(CultureInfo.InvariantCulture));
         }
 
         return string.Format(
+            CultureInfo.InvariantCulture,
             "({0} != null && {0}.ToString().ToLower().{1}(@{2}))",
             filter.Field,
             comparison,
-            index.ToString());
+            index.ToString(CultureInfo.InvariantCulture));
     }
 
     /// <summary>
@@ -267,7 +296,9 @@ public static class Queryable
     private static IQueryable<T> Sort<T>(this IQueryable<T> source, IReadOnlyCollection<Sort> sort)
     {
         if (sort == null || !sort.Any())
+        {
             return source;
+        }
 
         try
         {
@@ -279,7 +310,10 @@ public static class Queryable
         }
         catch (ParseException e)
         {
-            Logger.LogWarning("sortBy include field not part of the {Type}: {Message}", _type, e.Message);
+            Logger.LogWarning(
+                "sortBy include field not part of the {Type}: {Message}",
+                _type,
+                e.Message);
         }
 
         return source;

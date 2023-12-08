@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using NetCa.Api.Extensions;
 using NetCa.Api.Filters;
 using NetCa.Application.Common.Extensions;
-using NetCa.Application.Common.Models;
 using NetCa.Application.Development.Commands;
 using NetCa.Application.Dtos;
 using NetCa.Domain.Constants;
@@ -53,7 +52,7 @@ public class DevelopmentController : ApiControllerBase
             ControllerList = controllerActionList
         };
 
-        return await Mediator.Send(command, cancellationToken);
+        return await Mediator.Send(command, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -82,7 +81,7 @@ public class DevelopmentController : ApiControllerBase
             ControllerList = controllerActionList
         };
 
-        return await Mediator.Send(command, cancellationToken);
+        return await Mediator.Send(command, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -109,6 +108,6 @@ public class DevelopmentController : ApiControllerBase
             ControllerList = controllerActionList
         };
 
-        return await Mediator.Send(command, cancellationToken);
+        return await Mediator.Send(command, cancellationToken).ConfigureAwait(false);
     }
 }

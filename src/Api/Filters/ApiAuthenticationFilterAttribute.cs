@@ -38,18 +38,18 @@ public class ApiAuthenticationFilterAttribute : ActionFilterAttribute
             var isAuth = !environment.IsDevelopment() || appSetting.IsEnableAuth;
             if (!isAuth)
             {
-                await next();
+                await next().ConfigureAwait(false);
             }
             else
             {
-                var auth = await CheckAuthAsync(context.HttpContext);
+                var auth = await CheckAuthAsync(context.HttpContext).ConfigureAwait(false);
                 if (!auth.Succeeded)
                 {
-                    await context.HttpContext.ChallengeAsync();
+                    await context.HttpContext.ChallengeAsync().ConfigureAwait(false);
                     return;
                 }
 
-                await next();
+                await next().ConfigureAwait(false);
             }
         }
         catch (Exception e)
@@ -62,6 +62,6 @@ public class ApiAuthenticationFilterAttribute : ActionFilterAttribute
     private static async Task<AuthenticateResult> CheckAuthAsync(HttpContext context)
     {
         var auth = context.RequestServices.GetRequiredService<IAuthenticationService>();
-        return await auth.AuthenticateAsync(context, scheme: JwtBearerDefaults.AuthenticationScheme);
+        return await auth.AuthenticateAsync(context, scheme: JwtBearerDefaults.AuthenticationScheme).ConfigureAwait(false);
     }
 }

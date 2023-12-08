@@ -28,7 +28,9 @@ public static class DynamicExtensions
         if (exDict.ContainsKey(propertyName))
         {
             if (replace)
+            {
                 exDict[propertyName] = propertyValue;
+            }
         }
         else
         {

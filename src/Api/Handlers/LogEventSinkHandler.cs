@@ -4,6 +4,7 @@
 // DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
+using System.Globalization;
 using Microsoft.Extensions.Caching.Memory;
 using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
@@ -41,16 +42,22 @@ public class LogEventSinkHandler : ILogEventSink
     public void Emit(LogEvent logEvent)
     {
         if (!_appSetting.Bot.IsEnable)
+        {
             return;
+        }
 
         if (!logEvent.Level.Equals(LogEventLevel.Error))
+        {
             return;
+        }
 
         var cacheMsTeam = GetCounter();
         var hours = (DateTime.UtcNow - cacheMsTeam.Date).TotalHours;
 
         if (cacheMsTeam.Counter >= _appSetting.Bot.CacheMsTeam.Counter || hours >= _appSetting.Bot.CacheMsTeam.Hours)
+        {
             return;
+        }
 
         SetCounter(cacheMsTeam);
 
@@ -78,7 +85,7 @@ public class LogEventSinkHandler : ILogEventSink
         facts.Add(new Fact
         {
             Name = "Message",
-            Value = logEvent.RenderMessage()
+            Value = logEvent.RenderMessage(CultureInfo.InvariantCulture)
         });
 
         var tmpl = new MsTeamTemplate
@@ -104,7 +111,9 @@ public class LogEventSinkHandler : ILogEventSink
         var isExist = _memoryCache.TryGetValue("CacheMsTeams", out CacheMsTeam cacheMsTeam);
 
         if (isExist)
+        {
             return cacheMsTeam;
+        }
 
         cacheMsTeam = new CacheMsTeam
         {

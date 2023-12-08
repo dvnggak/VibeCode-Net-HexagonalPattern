@@ -49,7 +49,11 @@ public class CircuitBreakerPolicyAttribute : Attribute
         set
         {
             if (value < 1)
-                throw new ArgumentException("ExceptionAllowed must be higher than 1.", nameof(value));
+            {
+                throw new ArgumentException(
+                    "ExceptionAllowed must be higher than 1.",
+                    nameof(value));
+            }
 
             _exceptionAllowed = value;
         }
@@ -65,7 +69,11 @@ public class CircuitBreakerPolicyAttribute : Attribute
         set
         {
             if (value < 1)
-                throw new ArgumentException("Duration of break must be higher than 1 second.", nameof(value));
+            {
+                throw new ArgumentException(
+                    "Duration of break must be higher than 1 second.",
+                    nameof(value));
+            }
 
             _durationOfBreak = value;
         }
@@ -83,33 +91,26 @@ public class CircuitBreakerPolicyAttribute : Attribute
 /// </summary>
 /// <typeparam name="TRequest"></typeparam>
 /// <typeparam name="TResponse"></typeparam>
-public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+/// <remarks>
+/// Initializes a new instance of the <see cref="CircuitBreakerPolicyBehavior{TRequest, TResponse}"/> class.
+/// </remarks>
+/// <param name="_logger"></param>
+/// <param name="appSetting"></param>
+/// <param name="_environment"></param>
+public class CircuitBreakerPolicyBehavior<TRequest, TResponse>(
+    ILogger<CircuitBreakerPolicyBehavior<TRequest, TResponse>> _logger,
+    AppSetting appSetting,
+    IWebHostEnvironment _environment
+) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    private readonly ILogger<CircuitBreakerPolicyBehavior<TRequest, TResponse>> _logger;
-    private readonly CircuitBreaker _circuitBreakerPolicy;
-    private readonly string _requestName;
-    private readonly IWebHostEnvironment _environment;
+    private readonly CircuitBreaker _circuitBreakerPolicy = appSetting
+        .ResiliencyPolicy
+        .CircuitBreaker;
+
+    private readonly string _requestName = typeof(TRequest).Name;
 
     private AsyncCircuitBreakerPolicy<TResponse> _circuitBreaker;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="CircuitBreakerPolicyBehavior{TRequest, TResponse}"/> class.
-    /// </summary>
-    /// <param name="logger"></param>
-    /// <param name="appSetting"></param>
-    /// <param name="environment"></param>
-    public CircuitBreakerPolicyBehavior(
-        ILogger<CircuitBreakerPolicyBehavior<TRequest,
-        TResponse>> logger,
-        AppSetting appSetting,
-        IWebHostEnvironment environment)
-    {
-        _logger = logger;
-        _circuitBreakerPolicy = appSetting.ResiliencyPolicy.CircuitBreaker;
-        _requestName = typeof(TRequest).Name;
-        _environment = environment;
-    }
 
     /// <summary>
     /// Handle
@@ -119,42 +120,55 @@ public class CircuitBreakerPolicyBehavior<TRequest, TResponse> : IPipelineBehavi
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     public async Task<TResponse> Handle(
-        TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+        TRequest request,
+        RequestHandlerDelegate<TResponse> next,
+        CancellationToken cancellationToken)
     {
         if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
-            return await next();
+        {
+            return await next().ConfigureAwait(false);
+        }
 
-        var circuitBreakerAttr = typeof(TRequest).GetCustomAttribute<CircuitBreakerPolicyAttribute>();
+        var circuitBreakerAttr =
+            typeof(TRequest).GetCustomAttribute<CircuitBreakerPolicyAttribute>();
 
-        if ((circuitBreakerAttr != null && !circuitBreakerAttr.Enabled) ||
-            (circuitBreakerAttr == null && !_circuitBreakerPolicy.Enabled))
-            return await next();
+        if (
+            (circuitBreakerAttr != null && !circuitBreakerAttr.Enabled)
+            || (circuitBreakerAttr == null && !_circuitBreakerPolicy.Enabled)
+        )
+        {
+            return await next().ConfigureAwait(false);
+        }
 
         _circuitBreaker ??= Policy<TResponse>
             .Handle<Exception>(ex =>
             {
                 if (ex.GetType() == circuitBreakerAttr?.HandleType)
+                {
                     return true;
+                }
 
                 return ex switch
                 {
-                    BulkheadRejectedException or
-                    RateLimitRejectedException or
-                    TimeoutRejectedException or
-                    OperationCanceledException or
-                    ValidationException or
-                    BadRequestException or
-                    NotFoundException => false,
+                    BulkheadRejectedException
+                    or RateLimitRejectedException
+                    or TimeoutRejectedException
+                    or OperationCanceledException
+                    or ValidationException
+                    or BadRequestException
+                    or NotFoundException
+                        => false,
                     _ => true,
                 };
             })
             .CircuitBreakerAsync(
                 circuitBreakerAttr?.ExceptionAllowed ?? _circuitBreakerPolicy.ExceptionAllowed,
-                TimeSpan.FromSeconds(circuitBreakerAttr?.DurationOfBreak ?? _circuitBreakerPolicy.DurationOfBreak),
+                TimeSpan.FromSeconds(
+                    circuitBreakerAttr?.DurationOfBreak ?? _circuitBreakerPolicy.DurationOfBreak),
                 OnBreak,
                 OnReset);
 
-        return await _circuitBreaker.ExecuteAsync(() => next());
+        return await _circuitBreaker.ExecuteAsync(() => next()).ConfigureAwait(false);
     }
 
     private void OnBreak(DelegateResult<TResponse> _, TimeSpan timeSpan)

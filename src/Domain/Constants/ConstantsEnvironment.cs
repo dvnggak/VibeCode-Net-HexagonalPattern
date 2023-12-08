@@ -2,6 +2,10 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 namespace NetCa.Domain.Constants;
+
+/// <summary>
+/// ConstantsEnvironment
+/// </summary>
 public abstract class ConstantsEnvironment
 {
     /// <summary>
@@ -13,5 +17,4 @@ public abstract class ConstantsEnvironment
     /// ApplicationName
     /// </summary>
     public const string ApplicationName = "NetCa.Api";
-
 }

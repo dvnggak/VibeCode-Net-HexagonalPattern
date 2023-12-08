@@ -21,7 +21,6 @@ using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
-using NJsonSchema.Generation;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using Serilog;
@@ -29,9 +28,9 @@ using Serilog;
 namespace NetCa.Api;
 
 /// <summary>
-/// DepedencyInjection
+/// DependencyInjection
 /// </summary>
-public static class DepedencyInjection
+public static class DependencyInjection
 {
     /// <summary>
     /// AddApiServices
@@ -46,11 +45,14 @@ public static class DepedencyInjection
         ConfigureWebHostBuilder webHost,
         AppSetting appSetting)
     {
-        AppLoggingExtensions.LoggerFactory = services.BuildServiceProvider().GetService<ILoggerFactory>();
+        AppLoggingExtensions.LoggerFactory = services
+            .BuildServiceProvider()
+            .GetService<ILoggerFactory>();
 
         webHost.UseKestrel(option =>
         {
-            option.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(appSetting.Kestrel.KeepAliveTimeoutInM);
+            option.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(
+                appSetting.Kestrel.KeepAliveTimeoutInM);
             option.Limits.MinRequestBodyDataRate = new MinDataRate(
                 appSetting.Kestrel.MinRequestBodyDataRate.BytesPerSecond,
                 TimeSpan.FromSeconds(appSetting.Kestrel.MinRequestBodyDataRate.GracePeriod));
@@ -72,9 +74,13 @@ public static class DepedencyInjection
         services.AddScoped<ApiAuthorizeFilterAttribute>();
 
         if (environment.EnvironmentName == ConstantsEnvironment.NameTest)
+        {
             services.AddLocalPermissions(appSetting);
+        }
         else
+        {
             services.AddPermissions(appSetting);
+        }
 
         services.AddMvcCore();
 
@@ -93,9 +99,11 @@ public static class DepedencyInjection
                     DateTimeZoneHandling = DateTimeZoneHandling.Utc
                 };
 
-                var jsonApiFormatter =
-                    new NewtonsoftJsonOutputFormatter(serializerSettings, ArrayPool<char>.Shared,
-                        new MvcOptions(), new MvcNewtonsoftJsonOptions());
+                var jsonApiFormatter = new NewtonsoftJsonOutputFormatter(
+                    serializerSettings,
+                    ArrayPool<char>.Shared,
+                    new MvcOptions(),
+                    new MvcNewtonsoftJsonOptions());
 
                 options.OutputFormatters.RemoveType<NewtonsoftJsonOutputFormatter>();
                 options.OutputFormatters.Insert(0, jsonApiFormatter);
@@ -103,15 +111,24 @@ public static class DepedencyInjection
                 options.EnableEndpointRouting = false;
 
                 options.Filters.Add<ApiExceptionFilterAttribute>();
-                options.Filters.Add(new ProducesResponseTypeAttribute(
-                    typeof(object),
-                    (int)System.Net.HttpStatusCode.Unauthorized));
-                options.Filters.Add(new ProducesResponseTypeAttribute(
-                    typeof(object),
-                    (int)System.Net.HttpStatusCode.Forbidden));
-                options.Filters.Add(new ProducesResponseTypeAttribute(
-                    typeof(object),
-                    (int)System.Net.HttpStatusCode.InternalServerError));
+                options
+                    .Filters
+                    .Add(
+                        new ProducesResponseTypeAttribute(
+                            typeof(object),
+                            (int)System.Net.HttpStatusCode.Unauthorized));
+                options
+                    .Filters
+                    .Add(
+                        new ProducesResponseTypeAttribute(
+                            typeof(object),
+                            (int)System.Net.HttpStatusCode.Forbidden));
+                options
+                    .Filters
+                    .Add(
+                        new ProducesResponseTypeAttribute(
+                            typeof(object),
+                            (int)System.Net.HttpStatusCode.InternalServerError));
             })
             .AddNewtonsoftJson(options =>
             {
@@ -122,7 +139,8 @@ public static class DepedencyInjection
                 };
             });
 
-        services.AddFluentValidationClientsideAdapters()
+        services
+            .AddFluentValidationClientsideAdapters()
             .AddValidatorsFromAssemblyContaining<IApplicationDbContext>()
             .AddFluentValidationClientsideAdapters();
 
@@ -134,41 +152,47 @@ public static class DepedencyInjection
 
         services.AddHealthCheck(appSetting);
 
-        services.AddApiVersioning(
-            options =>
-            {
-                options.ReportApiVersions = true;
-                options.AssumeDefaultVersionWhenUnspecified = true;
-                options.ApiVersionReader = new UrlSegmentApiVersionReader();
-            });
+        services.AddApiVersioning(options =>
+        {
+            options.ReportApiVersions = true;
+            options.AssumeDefaultVersionWhenUnspecified = true;
+            options.ApiVersionReader = new UrlSegmentApiVersionReader();
+        });
 
-        services.AddVersionedApiExplorer(
-            options =>
-            {
-                options.GroupNameFormat = "'v'VVV";
-                options.SubstituteApiVersionInUrl = true;
-                options.AssumeDefaultVersionWhenUnspecified = true;
-                options.DefaultApiVersion = new ApiVersion(1, 0);
-            });
+        services.AddVersionedApiExplorer(options =>
+        {
+            options.GroupNameFormat = "'v'VVV";
+            options.SubstituteApiVersionInUrl = true;
+            options.AssumeDefaultVersionWhenUnspecified = true;
+            options.DefaultApiVersion = new ApiVersion(1, 0);
+        });
 
-        services.Configure<ApiBehaviorOptions>(options => { options.SuppressModelStateInvalidFilter = true; });
+        services.Configure<ApiBehaviorOptions>(options =>
+        {
+            options.SuppressModelStateInvalidFilter = true;
+        });
 
         services.AddOpenApiDocument(configure =>
         {
             if (environment.IsProduction())
+            {
                 configure.OperationProcessors.Insert(0, new MyControllerProcessor());
+            }
 
             configure.Title = appSetting.App.Title;
             configure.Description = appSetting.App.Description;
             configure.Version = appSetting.App.Version;
             configure.AllowNullableBodyParameters = false;
-            configure.AddSecurity("JWT", Enumerable.Empty<string>(), new OpenApiSecurityScheme
-            {
-                Type = OpenApiSecuritySchemeType.ApiKey,
-                Name = "Authorization",
-                In = OpenApiSecurityApiKeyLocation.Header,
-                Description = "Type into the text box: Bearer {your JWT token}."
-            });
+            configure.AddSecurity(
+                "JWT",
+                Enumerable.Empty<string>(),
+                new OpenApiSecurityScheme
+                {
+                    Type = OpenApiSecuritySchemeType.ApiKey,
+                    Name = "Authorization",
+                    In = OpenApiSecurityApiKeyLocation.Header,
+                    Description = "Type into the text box: Bearer {your JWT token}."
+                });
 
             configure.OperationProcessors.Add(new AspNetCoreOperationSecurityScopeProcessor("JWT"));
             configure.PostProcess = document =>

@@ -29,7 +29,9 @@ public static class MigrationsHandler
         IApplicationBuilder app, IWebHostEnvironment environment, AppSetting appSetting)
     {
         if (!appSetting.DatabaseSettings.Migrations && !appSetting.DatabaseSettings.SeedData)
+        {
             return;
+        }
 
         using var serviceScope = app.ApplicationServices.GetService<IServiceScopeFactory>()?.CreateScope();
         var logger = Log.ForContext(typeof(MigrationsHandler));
@@ -44,14 +46,14 @@ public static class MigrationsHandler
                 {
                     logger.Information("Migration Database");
 
-                    await initializer.InitializeAsync();
+                    await initializer.InitializeAsync().ConfigureAwait(false);
                 }
 
                 if (appSetting.DatabaseSettings.SeedData)
                 {
                     logger.Information("Seeding Database");
 
-                    await initializer.SeedAsync();
+                    await initializer.SeedAsync().ConfigureAwait(false);
                 }
             }
         }

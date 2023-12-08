@@ -1,11 +1,16 @@
-﻿using System;
+﻿// -----------------------------------------------------------------------------------
+// ProducerDbJob.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Interfaces;
-using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 using Quartz;
 
@@ -52,14 +57,16 @@ public class ProducerDbJob : BaseJob<ProducerDbJob>
                 .OrderBy(x => x.StoredDate)
                 .Take(ConstantsProcess.DefaultTotalMaxProcess)
                 .AsNoTracking()
-                .ToListAsync(context.CancellationToken);
+                .ToListAsync(context.CancellationToken).ConfigureAwait(false);
 
             foreach (var item in entity)
-                await _producerService.SendAsync(item.Topic, item.Message);
+            {
+                await _producerService.SendAsync(item.Topic, item.Message).ConfigureAwait(false);
+            }
 
             db.MessageBroker.RemoveRange(entity);
 
-            await db.SaveChangesAsync(context.CancellationToken);
+            await db.SaveChangesAsync(context.CancellationToken).ConfigureAwait(false);
 
             Logger.LogDebug("Produce message from database success");
         }

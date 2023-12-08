@@ -1,5 +1,5 @@
 ﻿// -----------------------------------------------------------------------------------
-// DepedencyInjection.cs 2023
+// DependencyInjection.cs 2023
 // Copyright DAD RnD. All rights reserved.
 // DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
@@ -12,9 +12,9 @@ using Scrutor;
 namespace NetCa.Application;
 
 /// <summary>
-/// DepedencyInjection
+/// DependencyInjection
 /// </summary>
-public static class DepedencyInjection
+public static class DependencyInjection
 {
     /// <summary>
     /// AddApplicationServices
@@ -22,7 +22,7 @@ public static class DepedencyInjection
     /// <param name="services"></param>
     public static void AddApplicationServices(this IServiceCollection services)
     {
-        var assembly = typeof(DepedencyInjection).Assembly;
+        var assembly = typeof(DependencyInjection).Assembly;
 
         services.AddAutoMapper(assembly);
         services.AddValidatorsFromAssembly(assembly);

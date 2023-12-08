@@ -4,13 +4,15 @@
 using System.Collections.Generic;
 
 namespace NetCa.Domain.Constants;
+
+/// <summary>
+/// ConstantsEventHub
+/// </summary>
 public abstract class ConstantsEventHub
 {
     /// <summary>
     /// ConsumerList
     /// </summary>
-    public static readonly IReadOnlyDictionary<string, (string, bool)> ConsumerJobList = new Dictionary<string, (string, bool)>
-    {
-    };
-
+    public static readonly IReadOnlyDictionary<string, (string, bool)> ConsumerJobList =
+        new Dictionary<string, (string, bool)> { };
 }

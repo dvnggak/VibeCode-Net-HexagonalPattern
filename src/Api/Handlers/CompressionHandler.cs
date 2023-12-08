@@ -8,7 +8,6 @@ using System.IO.Compression;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.DependencyInjection;
-using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 
 namespace NetCa.Api.Handlers;

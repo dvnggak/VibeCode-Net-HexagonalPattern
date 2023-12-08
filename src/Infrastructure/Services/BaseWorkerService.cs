@@ -52,7 +52,7 @@ public abstract class BaseWorkerService : IHostedService, IDisposable
         }
         finally
         {
-            await Task.WhenAny(_executingTask, Task.Delay(Timeout.Infinite, cancellationToken));
+            await Task.WhenAny(_executingTask, Task.Delay(Timeout.Infinite, cancellationToken)).ConfigureAwait(false);
         }
     }
 
@@ -63,10 +63,14 @@ public abstract class BaseWorkerService : IHostedService, IDisposable
     protected virtual void Dispose(bool disposing)
     {
         if (_disposedValue)
+        {
             return;
+        }
 
         if (disposing)
+        {
             _stoppingCts.Cancel();
+        }
 
         _disposedValue = true;
     }

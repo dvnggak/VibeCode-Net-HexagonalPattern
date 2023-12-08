@@ -10,6 +10,10 @@ namespace NetCa.Application.IntegrationTests.MessageLog.Command;
 /// </summary>
 public class CreateReceivedMessageCommandTest : BaseTestFixture
 {
+    /// <summary>
+    /// ShouldCreateReceivedMessage
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
     [Test]
     public async Task ShouldCreateReceivedMessage()
     {
@@ -23,10 +27,10 @@ public class CreateReceivedMessageCommandTest : BaseTestFixture
             Message = new ReceivedMessageBroker { Id = id }
         };
 
-        await SendAsync(query);
+        await SendAsync(query).ConfigureAwait(false);
 
         var test = await context.ReceivedMessageBroker
-            .FirstOrDefaultAsync(x => x.Id.Equals(id));
+            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
         test.Should().NotBeNull();
     }

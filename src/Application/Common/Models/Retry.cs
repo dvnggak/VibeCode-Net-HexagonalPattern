@@ -23,7 +23,12 @@ public static class Retry
     /// <param name="tmpl"></param>
     /// <param name="retryInterval"></param>
     /// <param name="maxAttemptCount"></param>
-    public static void Do(Action<AppSetting, MsTeamTemplate> action, AppSetting appSetting, MsTeamTemplate tmpl, TimeSpan retryInterval, int maxAttemptCount = 3)
+    public static void Do(
+        Action<AppSetting, MsTeamTemplate> action,
+        AppSetting appSetting,
+        MsTeamTemplate tmpl,
+        TimeSpan retryInterval,
+        int maxAttemptCount = 3)
     {
         Do<object>(
             () =>

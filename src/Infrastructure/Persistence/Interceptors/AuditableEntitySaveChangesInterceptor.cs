@@ -44,7 +44,8 @@ public class AuditableEntitySaveChangesInterceptor : SaveChangesInterceptor
     /// <param name="result"></param>
     /// <returns></returns>
     public override InterceptionResult<int> SavingChanges(
-        DbContextEventData eventData, InterceptionResult<int> result)
+        DbContextEventData eventData,
+        InterceptionResult<int> result)
     {
         UpdateEntities(eventData.Context);
         return base.SavingChanges(eventData, result);
@@ -73,7 +74,9 @@ public class AuditableEntitySaveChangesInterceptor : SaveChangesInterceptor
     private void UpdateEntities(DbContext context)
     {
         if (context == null)
+        {
             return;
+        }
 
         var username = _currentUserService.GetUserNameSystem();
 
@@ -109,8 +112,11 @@ public static class Extensions
     /// <param name="entry"></param>
     /// <returns></returns>
     public static bool HasChangedOwnedEntities(this EntityEntry entry) =>
-        entry.References.Any(r =>
-            r.TargetEntry != null &&
-            r.TargetEntry.Metadata.IsOwned() &&
-            r.TargetEntry.State is EntityState.Added or EntityState.Modified);
+        entry
+            .References
+            .Any(
+                r =>
+                    r.TargetEntry != null
+                    && r.TargetEntry.Metadata.IsOwned()
+                    && r.TargetEntry.State is EntityState.Added or EntityState.Modified);
 }

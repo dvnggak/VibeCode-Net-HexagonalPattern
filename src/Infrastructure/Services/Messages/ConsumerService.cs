@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,7 +39,7 @@ public class ConsumerService : BaseWorkerService
     private readonly IRedisService _redisService;
     private readonly EventProcessorClientOptions _options;
 
-    private static readonly List<string> _redirectRedis = new ();
+    private static readonly List<string> _redirectRedis = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ConsumerService"/> class.
@@ -47,8 +48,11 @@ public class ConsumerService : BaseWorkerService
     /// <param name="logger"></param>
     /// <param name="redisService"></param>
     /// <param name="appSetting"></param>
-    public ConsumerService(IServiceProvider serviceProvider, ILogger<ConsumerService> logger,
-        IRedisService redisService, AppSetting appSetting)
+    public ConsumerService(
+        IServiceProvider serviceProvider,
+        ILogger<ConsumerService> logger,
+        IRedisService redisService,
+        AppSetting appSetting)
     {
         _appSetting = appSetting;
         _serviceProvider = serviceProvider;
@@ -79,7 +83,10 @@ public class ConsumerService : BaseWorkerService
     /// <param name="topicName"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    private async Task ConsumeAsync(string name, string topicName, CancellationToken cancellationToken)
+    private async Task ConsumeAsync(
+        string name,
+        string topicName,
+        CancellationToken cancellationToken)
     {
         var eventHub = _appSetting.Messaging.AzureEventHubs.Find(x => x.Name.Equals(name));
         var connection = eventHub?.ConnectionString;
@@ -90,8 +97,15 @@ public class ConsumerService : BaseWorkerService
         var topic = topicData?.Value;
         var consumerGroup = topicData?.GroupName ?? EventHubConsumerClient.DefaultConsumerGroupName;
 
-        var storageClient = new BlobContainerClient(storageAccountConnectionString, blobContainerName);
-        var processor = new EventProcessorClient(storageClient, consumerGroup, connection, topic, _options);
+        var storageClient = new BlobContainerClient(
+            storageAccountConnectionString,
+            blobContainerName);
+        var processor = new EventProcessorClient(
+            storageClient,
+            consumerGroup,
+            connection,
+            topic,
+            _options);
 
         async Task ProcessEventHandler(ProcessEventArgs eventArgs)
         {
@@ -110,17 +124,18 @@ public class ConsumerService : BaseWorkerService
 
                     if (_redirectRedis.Contains(topicName))
                     {
-                        await SaveMessageToRedis(topic, value);
+                        await SaveMessageToRedis(topic, value).ConfigureAwait(false);
                         processed = saved = true;
                     }
 
                     if (_saveToDb && !saved)
                     {
                         await SaveMessageToDb(
-                            result,
-                            topic,
-                            eventArgs.Partition.PartitionId,
-                            cancellationToken);
+                                result,
+                                topic,
+                                eventArgs.Partition.PartitionId,
+                                cancellationToken)
+                            .ConfigureAwait(false);
                     }
                 }
                 catch (Exception e)
@@ -138,15 +153,16 @@ public class ConsumerService : BaseWorkerService
                             if (_redirectRedis.Contains(topicName))
                             {
                                 await SaveMessageToDb(
-                                    result,
-                                    topic,
-                                    eventArgs.Partition.PartitionId,
-                                    cancellationToken,
-                                    e.Message);
+                                        result,
+                                        topic,
+                                        eventArgs.Partition.PartitionId,
+                                        cancellationToken,
+                                        e.Message)
+                                    .ConfigureAwait(false);
                             }
                             else
                             {
-                                await SaveMessageToRedis(topic, value);
+                                await SaveMessageToRedis(topic, value).ConfigureAwait(false);
                             }
                         }
                         catch (Exception ex)
@@ -160,27 +176,36 @@ public class ConsumerService : BaseWorkerService
                             if (!_redirectRedis.Contains(topicName))
                             {
                                 await SaveMessageToDb(
-                                    result,
-                                    topic,
-                                    eventArgs.Partition.PartitionId,
-                                    cancellationToken,
-                                    ex.Message);
+                                        result,
+                                        topic,
+                                        eventArgs.Partition.PartitionId,
+                                        cancellationToken,
+                                        ex.Message)
+                                    .ConfigureAwait(false);
                             }
                         }
                     }
                 }
 
                 if (processed)
+                {
                     _logger.LogDebug("Data processed with value: \n {Value}", value);
+                }
 
                 _logger.LogDebug("Consume message done with topic '{Topic}'", topic);
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Error when consume message with topic '{Topic}': {Message}", topic, e.Message);
+                _logger.LogError(
+                    e,
+                    "Error when consume message with topic '{Topic}': {Message}",
+                    topic,
+                    e.Message);
             }
 
-            await eventArgs.UpdateCheckpointAsync(eventArgs.CancellationToken);
+            await eventArgs
+                .UpdateCheckpointAsync(eventArgs.CancellationToken)
+                .ConfigureAwait(false);
         }
 
         Task ProcessErrorHandler(ProcessErrorEventArgs eventArgs)
@@ -200,16 +225,19 @@ public class ConsumerService : BaseWorkerService
 
             try
             {
-                await processor.StartProcessingAsync(cancellationToken);
-                await Task.Delay(Timeout.Infinite, cancellationToken);
+                await processor.StartProcessingAsync(cancellationToken).ConfigureAwait(false);
+                await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
             }
             catch (TaskCanceledException e)
             {
-                _logger.LogWarning(e, "Consume message with topic '{Topic}' has been cancelled", topic);
+                _logger.LogWarning(
+                    e,
+                    "Consume message with topic '{Topic}' has been cancelled",
+                    topic);
             }
             finally
             {
-                await processor.StopProcessingAsync(cancellationToken);
+                await processor.StopProcessingAsync(cancellationToken).ConfigureAwait(false);
             }
         }
         catch (Exception e)
@@ -217,10 +245,17 @@ public class ConsumerService : BaseWorkerService
             switch (e)
             {
                 case TaskCanceledException:
-                    _logger.LogWarning(e, "Consume message with topic '{Topic}' has been cancelled", topic);
+                    _logger.LogWarning(
+                        e,
+                        "Consume message with topic '{Topic}' has been cancelled",
+                        topic);
                     break;
                 default:
-                    _logger.LogError(e, "Error when consume message with topic '{Topic}': {Message}", topic, e.Message);
+                    _logger.LogError(
+                        e,
+                        "Error when consume message with topic '{Topic}': {Message}",
+                        topic,
+                        e.Message);
                     break;
             }
         }
@@ -239,7 +274,7 @@ public class ConsumerService : BaseWorkerService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation("ConsumerService is running");
-        await RunJob(stoppingToken);
+        await RunJob(stoppingToken).ConfigureAwait(false);
     }
 
     private Task RunJob(CancellationToken cancellationToken)
@@ -248,20 +283,28 @@ public class ConsumerService : BaseWorkerService
 
         foreach (var topicData in ConstantsEventHub.ConsumerJobList)
         {
-            tasks.Add(Task.Run(
-                async () =>
-                {
-                    try
+            tasks.Add(
+                Task.Run(
+                    async () =>
                     {
-                        await ConsumeAsync(topicData.Value.Item1, topicData.Key, cancellationToken);
-                    }
-                    catch (Exception e)
-                    {
-                        _logger.LogError(e, "Error when consume message with topic '{Topic}': {Message}", topicData.Key,
-                            e.Message);
-                    }
-                },
-                cancellationToken));
+                        try
+                        {
+                            await ConsumeAsync(
+                                    topicData.Value.Item1,
+                                    topicData.Key,
+                                    cancellationToken)
+                                .ConfigureAwait(false);
+                        }
+                        catch (Exception e)
+                        {
+                            _logger.LogError(
+                                e,
+                                "Error when consume message with topic '{Topic}': {Message}",
+                                topicData.Key,
+                                e.Message);
+                        }
+                    },
+                    cancellationToken));
         }
 
         return Task.WhenAll(tasks);
@@ -269,11 +312,17 @@ public class ConsumerService : BaseWorkerService
 
     private async Task SaveMessageToRedis(string topic, string value)
     {
-        await _redisService.ListRightPushAsync(ConstantsRedis.SubKeyConsumeMessage, value, topic);
+        await _redisService
+            .ListRightPushAsync(ConstantsRedis.SubKeyConsumeMessage, value, topic)
+            .ConfigureAwait(false);
     }
 
-    private async Task SaveMessageToDb(EventData result, string topic, string partition,
-        CancellationToken cancellationToken, string error = null)
+    private async Task SaveMessageToDb(
+        EventData result,
+        string topic,
+        string partition,
+        CancellationToken cancellationToken,
+        string error = null)
     {
         using var scope = _serviceProvider.CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
@@ -283,18 +332,15 @@ public class ConsumerService : BaseWorkerService
             Id = Guid.NewGuid(),
             Message = Encoding.UTF8.GetString(result.Body.ToArray()),
             Offset = (int)result.Offset,
-            Partition = int.Parse(partition),
+            Partition = int.Parse(partition, CultureInfo.InvariantCulture),
             Topic = topic,
             TimeIn = DateTime.UtcNow,
             Error = error,
             Status = error == null ? (byte)ProcessStatus.Incoming : (byte)ProcessStatus.Initial
         };
 
-        await mediator.Send(
-            new CreateReceivedMessageCommand
-            {
-                Message = record
-            },
-            cancellationToken);
+        await mediator
+            .Send(new CreateReceivedMessageCommand { Message = record }, cancellationToken)
+            .ConfigureAwait(false);
     }
 }

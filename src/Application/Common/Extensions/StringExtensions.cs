@@ -37,7 +37,9 @@ public static class StringExtensions
     public static string Truncate(string s, int maxChars)
     {
         if (s == null)
+        {
             return null;
+        }
 
         return s.Length <= maxChars ? s : s[..maxChars];
     }
@@ -80,7 +82,7 @@ public static class StringExtensions
     /// <returns></returns>
     public static string JsonRepair(string value, string regex)
     {
-        var regexs = regex != null ? regex.Split(",").ToList() : new List<string>();
+        var regexs = regex != null ? regex.Split(",").ToList() : [];
 
         return regexs
             .Select(item => Regex.Escape($@"{item}"))
@@ -99,7 +101,9 @@ public static class StringExtensions
         var lastIndex = str.LastIndexOf(find, StringComparison.Ordinal);
 
         if (lastIndex == -1)
+        {
             return str;
+        }
 
         var beginString = str[..lastIndex];
         var endString = str[(lastIndex + find.Length) ..];
@@ -156,7 +160,7 @@ public static class StringExtensions
         }
 
         var result = new StringBuilder(url);
-        result.Append("?");
+        result.Append('?');
         result.Append(string.Join("&", properties
             .Select(x =>
             {
@@ -186,10 +190,12 @@ public static class StringExtensions
     /// <returns></returns>
     public static List<string> GetAttribute(this Dictionary<string, List<string>> dict, string key)
     {
-        if (dict == null || !dict.ContainsKey(key))
-            return new List<string>();
+        if (dict == null || !dict.TryGetValue(key, out var value))
+        {
+            return [];
+        }
 
-        return dict[key].Distinct().ToList();
+        return value.Distinct().ToList();
     }
 
     /// <summary>
@@ -200,7 +206,9 @@ public static class StringExtensions
     public static string NullSafeToLower(this string value)
     {
         if (value == null)
+        {
             return null;
+        }
 
         return value.ToLower();
     }

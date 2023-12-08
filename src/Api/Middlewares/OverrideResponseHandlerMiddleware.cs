@@ -56,7 +56,7 @@ public class OverrideResponseHandlerMiddleware
     {
         if (!context.Request.Path.StartsWithSegments("/api"))
         {
-            await _next(context);
+            await _next(context).ConfigureAwait(false);
             return;
         }
 
@@ -73,35 +73,49 @@ public class OverrideResponseHandlerMiddleware
             string responseBody;
             var policyName = string.Empty;
 
-            await using var memStream = new MemoryStream();
-            context.Response.Body = memStream;
-
-            await _next(context);
-
-            policyName = (string)context.Items["CurrentPolicyName"];
-            statusCode = context.Response.StatusCode;
-            memStream.Position = 0;
-
-            if (statusCode != 200 || !context.Response.ContentType.Contains(ConstantsHeader.Json))
+            var memStream = new MemoryStream();
+            await using (memStream.ConfigureAwait(false))
             {
-                await memStream.CopyToAsync(originalBody);
-                return;
+                context.Response.Body = memStream;
+
+                await _next(context).ConfigureAwait(false);
+
+                policyName = (string)context.Items["CurrentPolicyName"];
+                statusCode = context.Response.StatusCode;
+                memStream.Position = 0;
+
+                if (
+                    statusCode != 200
+                    || !context.Response.ContentType.Contains(ConstantsHeader.Json)
+                )
+                {
+                    await memStream.CopyToAsync(originalBody).ConfigureAwait(false);
+                    return;
+                }
+
+                responseBody = await new StreamReader(memStream)
+                    .ReadToEndAsync()
+                    .ConfigureAwait(false);
+
+                watch.Stop();
+                var responseTimeForCompleteRequest = watch.ElapsedMilliseconds;
+
+                context = await RedisCachingAsync(policyName, context, responseBody)
+                    .ConfigureAwait(false);
+
+                var buffer = Encoding
+                    .UTF8
+                    .GetBytes(ToJsonApi(statusCode, responseTimeForCompleteRequest, responseBody));
+
+                context.Response.ContentLength = buffer.Length;
+
+                var output = new MemoryStream(buffer);
+                await using (output.ConfigureAwait(false))
+                {
+                    output.Position = 0;
+                    await output.CopyToAsync(originalBody).ConfigureAwait(false);
+                }
             }
-
-            responseBody = await new StreamReader(memStream).ReadToEndAsync();
-
-            watch.Stop();
-            var responseTimeForCompleteRequest = watch.ElapsedMilliseconds;
-
-            context = await RedisCachingAsync(policyName, context, responseBody);
-            var buffer = Encoding.UTF8.GetBytes(
-                ToJsonApi(statusCode, responseTimeForCompleteRequest, responseBody));
-
-            context.Response.ContentLength = buffer.Length;
-
-            await using var output = new MemoryStream(buffer);
-            output.Position = 0;
-            await output.CopyToAsync(originalBody);
         }
         catch
         {
@@ -116,7 +130,9 @@ public class OverrideResponseHandlerMiddleware
     }
 
     private static string ToJsonApi(
-        int statusCode, long responseTimeForCompleteRequest, string responseBody)
+        int statusCode,
+        long responseTimeForCompleteRequest,
+        string responseBody)
     {
         var json = JObject.Parse(responseBody);
         json["responseTime"] = responseTimeForCompleteRequest;
@@ -138,17 +154,27 @@ public class OverrideResponseHandlerMiddleware
         return json.ToString();
     }
 
-    private async Task<HttpContext> RedisCachingAsync(string policyName, HttpContext context, string responseBody)
+    private async Task<HttpContext> RedisCachingAsync(
+        string policyName,
+        HttpContext context,
+        string responseBody)
     {
-        var requestIfNoneMatch = context.Request.Headers[ConstantsHeader.IfNoneMatch].ToString() ?? "";
+        var requestIfNoneMatch =
+            context.Request.Headers[ConstantsHeader.IfNoneMatch].ToString() ?? "";
         if (string.IsNullOrEmpty(requestIfNoneMatch))
+        {
             return context;
+        }
 
         var policy = IsCache(policyName);
         if (policy is not { IsCache: true })
+        {
             return context;
+        }
 
-        var key = await _redisService.SaveSubAsync(ConstantsRedis.SubKeyHttpRequest, policy.Name, responseBody);
+        var key = await _redisService
+            .SaveSubAsync(ConstantsRedis.SubKeyHttpRequest, policy.Name, responseBody)
+            .ConfigureAwait(false);
         context.Response.Headers[ConstantsHeader.ETag] = key;
         return context;
     }
@@ -156,9 +182,9 @@ public class OverrideResponseHandlerMiddleware
     private Policy IsCache(string policy)
     {
         var policyList = _appSetting.Redis.Policy;
-        return policyList.Count.Equals(0) ?
-            null :
-            policyList.SingleOrDefault(x => x.Name.ToLower().Equals(policy.ToLower()));
+        return policyList.Count.Equals(0)
+            ? null
+            : policyList.SingleOrDefault(x => x.Name.ToLower().Equals(policy.ToLower()));
     }
 }
 

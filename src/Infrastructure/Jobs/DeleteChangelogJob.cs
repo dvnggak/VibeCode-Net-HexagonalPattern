@@ -44,9 +44,9 @@ public class DeleteChangelogJob : BaseJob<DeleteChangelogJob>
             using var scope = ServiceScopeFactory.CreateScope();
             var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 
-            await mediator.Send(new DeleteChangelogCommand());
-            await mediator.Send(new DeleteReceivedMessageCommand());
-            await mediator.Send(new DeleteSendMessageCommand());
+            await mediator.Send(new DeleteChangelogCommand()).ConfigureAwait(false);
+            await mediator.Send(new DeleteReceivedMessageCommand()).ConfigureAwait(false);
+            await mediator.Send(new DeleteSendMessageCommand()).ConfigureAwait(false);
         }
         catch (Exception e)
         {

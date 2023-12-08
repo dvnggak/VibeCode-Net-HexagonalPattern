@@ -132,7 +132,7 @@ public record App
     /// Gets or sets version
     /// </summary>
     /// <value></value>
-    public string Version { get; set; } = "2.0.0";
+    public string Version { get; set; } = "8.0.0";
 
     /// <summary>
     /// Gets or sets urlWeb
@@ -168,7 +168,7 @@ public record AppContact
     /// Gets or sets email
     /// </summary>
     /// <value></value>
-    public string Email { get; set; } = "helpdesk.service@unitedtractors.com";
+    public string Email { get; set; } = "helpdesk.mobweb@unitedtractors.com";
 
     /// <summary>
     /// Gets or sets uri
@@ -408,7 +408,7 @@ public record DatabaseSettings
     /// Gets or sets a audit state
     /// </summary>
     /// <value></value>
-    public List<string> AuditState { get; set; } = new ();
+    public List<string> AuditState { get; set; } = [];
 
     /// <summary>
     /// Gets or sets a value indicating whether migrations
@@ -432,7 +432,7 @@ public record Messaging
     /// Gets or sets azureEventHubs
     /// </summary>
     /// <value></value>
-    public List<AzureEventHub> AzureEventHubs { get; set; } = new ();
+    public List<AzureEventHub> AzureEventHubs { get; set; } = [];
 
     /// <summary>
     /// Gets or sets configuration
@@ -474,7 +474,7 @@ public record AzureEventHub
     /// Gets or sets topics
     /// </summary>
     /// <value></value>
-    public List<EventHubEntity> Topics { get; set; } = new ();
+    public List<EventHubEntity> Topics { get; set; } = [];
 }
 
 /// <summary>
@@ -630,7 +630,7 @@ public record Redis
     /// Gets or sets policy
     /// </summary>
     /// <value></value>
-    public List<Policy> Policy { get; set; } = new ();
+    public List<Policy> Policy { get; set; } = [];
 }
 
 /// <summary>
@@ -672,7 +672,7 @@ public record Role
     /// Gets or sets name
     /// </summary>
     /// <value></value>
-    public List<string> Group { get; set; } = new ();
+    public List<string> Group { get; set; } = [];
 }
 
 /// <summary>
@@ -720,13 +720,13 @@ public record AuthorizationServer
     /// Gets or sets policy
     /// </summary>
     /// <value></value>
-    public List<Policy> Policy { get; set; } = new ();
+    public List<Policy> Policy { get; set; } = [];
 
     /// <summary>
     /// Gets or sets role
     /// </summary>
     /// <value></value>
-    public List<Role> Role { get; set; } = new ();
+    public List<Role> Role { get; set; } = [];
 }
 
 /// <summary>
@@ -767,7 +767,7 @@ public record BackgroundJob
     /// <summary>
     /// Gets or sets jobs
     /// </summary>
-    public List<Job> Jobs { get; set; } = new ();
+    public List<Job> Jobs { get; set; } = [];
 }
 
 /// <summary>
@@ -886,7 +886,7 @@ public record Job
     /// <summary>
     /// Gets or sets parameters
     /// </summary>
-    public List<object> Parameters { get; set; } = new ();
+    public List<object> Parameters { get; set; } = [];
 }
 
 /// <summary>

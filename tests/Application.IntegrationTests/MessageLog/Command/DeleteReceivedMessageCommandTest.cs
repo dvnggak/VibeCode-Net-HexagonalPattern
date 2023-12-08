@@ -10,6 +10,12 @@ namespace NetCa.Application.IntegrationTests.MessageLog.Command;
 /// </summary>
 public class DeleteReceivedMessageCommandTest : BaseTestFixture
 {
+    /// <summary>
+    /// ShouldDeleteReceivedMessage
+    /// </summary>
+    /// <param name="changeDate"/>
+    /// <param name="shouldDelete"/>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
     [Test]
     [TestCase("2000-01-01", true)]
     [TestCase("2100-01-01", false)]
@@ -28,22 +34,26 @@ public class DeleteReceivedMessageCommandTest : BaseTestFixture
             TimeIn = changeDate
         });
 
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync().ConfigureAwait(false);
 
         var test = await context.ReceivedMessageBroker
             .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id.Equals(id));
+            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
         test.Should().NotBeNull();
 
-        (await SendAsync(query)).Should().BeTrue();
+        (await SendAsync(query).ConfigureAwait(false)).Should().BeTrue();
 
         test = await context.ReceivedMessageBroker
-            .FirstOrDefaultAsync(x => x.Id.Equals(id));
+            .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
         if (shouldDelete)
+        {
             test.Should().BeNull();
+        }
         else
+        {
             test.Should().NotBeNull();
+        }
     }
 }

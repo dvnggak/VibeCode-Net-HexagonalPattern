@@ -44,7 +44,9 @@ public class CacheTeamsJob : BaseJob<CacheTeamsJob>
         var hours = (DateTime.UtcNow - ctm.Date).TotalHours;
 
         if (hours < appSet.Bot.CacheMsTeam.Hours)
+        {
             return Task.CompletedTask;
+        }
 
         Logger.LogWarning("Resetting CacheMSTeams");
 
@@ -68,7 +70,9 @@ public class CacheTeamsJob : BaseJob<CacheTeamsJob>
         var isExist = mc.TryGetValue("CacheMSTeams", out CacheMsTeam cacheMsTeam);
 
         if (isExist)
+        {
             return cacheMsTeam;
+        }
 
         cacheMsTeam = new CacheMsTeam { Counter = 0, Date = DateTime.UtcNow };
 

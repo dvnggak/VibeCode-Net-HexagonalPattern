@@ -17,10 +17,13 @@
     <Rule Id="S3353" Action="Warning" />
     <Rule Id="S3532" Action="Warning" />
     <Rule Id="S3902" Action="Warning" />
+    <Rule Id="S3604" Action="Warning" />
     <Rule Id="S4005" Action="Warning" />
   </Rules>
   <Rules AnalyzerId="StyleCop.Analyzers" RuleNamespace="StyleCop.Analyzers">
     <Rule Id="SA0001" Action="None" />
+    <Rule Id="SA1009" Action="None" />
+    <Rule Id="SA1010" Action="None" />
     <Rule Id="SA1101" Action="None" />
     <Rule Id="SA1115" Action="None" />
     <Rule Id="SA1118" Action="None" />

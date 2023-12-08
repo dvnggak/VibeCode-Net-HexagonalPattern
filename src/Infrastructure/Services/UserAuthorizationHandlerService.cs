@@ -24,13 +24,16 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
 {
     private readonly ILogger<UserAuthorizationHandlerService> _logger;
 
-    private static readonly HttpClient _httpClient = new (new HttpHandler(new HttpClientHandler())
-    {
-        UsingCircuitBreaker = true,
-        UsingWaitRetry = true,
-        RetryCount = 4,
-        SleepDuration = 1000
-    });
+    private static readonly HttpClient _httpClient =
+        new (
+            new HttpHandler(new HttpClientHandler())
+            {
+                UsingCircuitBreaker = true,
+                UsingWaitRetry = true,
+                RetryCount = 4,
+                SleepDuration = 1000
+            }
+        );
 
     private static readonly SemaphoreSlim SemaphoreSlim = new (1);
 
@@ -39,7 +42,9 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
     /// </summary>
     /// <param name="logger"></param>
     /// <param name="appSetting"></param>
-    public UserAuthorizationHandlerService(ILogger<UserAuthorizationHandlerService> logger, AppSetting appSetting)
+    public UserAuthorizationHandlerService(
+        ILogger<UserAuthorizationHandlerService> logger,
+        AppSetting appSetting)
     {
         _logger = logger;
 
@@ -50,7 +55,13 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
         try
         {
             if (!_httpClient.DefaultRequestHeaders.Contains(appSetting.AuthorizationServer.Header))
-                _httpClient.DefaultRequestHeaders.Add(appSetting.AuthorizationServer.Header, appSetting.AuthorizationServer.Secret);
+            {
+                _httpClient
+                    .DefaultRequestHeaders
+                    .Add(
+                        appSetting.AuthorizationServer.Header,
+                        appSetting.AuthorizationServer.Secret);
+            }
         }
         catch
         {
@@ -66,20 +77,28 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
     /// <param name="context"></param>
     /// <param name="requirement"></param>
     /// <returns></returns>
-    protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, Permission requirement)
+    protected override async Task HandleRequirementAsync(
+        AuthorizationHandlerContext context,
+        Permission requirement)
     {
         var user = context.User;
         var userId = user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.NameIdentifier)?.Value;
-        var clientId = user.Claims.FirstOrDefault(i => i.Type == ConstantsUserAttribute.ClientId)?.Value;
+        var clientId = user.Claims
+            .FirstOrDefault(i => i.Type == ConstantsUserAttribute.ClientId)
+            ?.Value;
 
         var url = $"api/authorize/{userId}/{clientId}/{requirement.PermissionName}";
 
-        var response = await _httpClient.GetAsync(new Uri(_httpClient.BaseAddress + url));
+        var response = await _httpClient
+            .GetAsync(new Uri(_httpClient.BaseAddress + url))
+            .ConfigureAwait(false);
 
         _logger.LogDebug("Response: \n {response}", response.ToString());
 
         if (response.IsSuccessStatusCode)
+        {
             context.Succeed(requirement);
+        }
     }
 }
 

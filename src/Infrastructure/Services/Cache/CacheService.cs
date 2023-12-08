@@ -56,14 +56,17 @@ public class CacheService : ICache
     /// <inheritdoc/>
     public async Task<T> GetAsync<T>(string key, CancellationToken cancellationToken = default)
     {
-        return await GetInternalAsync<T>(key, cancellationToken);
+        return await GetInternalAsync<T>(key, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
     public async Task<T> GetOrCreateAsync<T>(
-        string key, Func<Task<T>> factory, CancellationToken cancellationToken = default)
+        string key,
+        Func<Task<T>> factory,
+        CancellationToken cancellationToken = default)
     {
-        return await GetOrCreateInternalAsync(key, null, null, null, factory, cancellationToken);
+        return await GetOrCreateInternalAsync(key, null, null, null, factory, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -74,7 +77,13 @@ public class CacheService : ICache
         CancellationToken cancellationToken = default)
     {
         return await GetOrCreateInternalAsync(
-            key, slidingExpiration, null, null, factory, cancellationToken);
+                key,
+                slidingExpiration,
+                null,
+                null,
+                factory,
+                cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -85,7 +94,13 @@ public class CacheService : ICache
         CancellationToken cancellationToken = default)
     {
         return await GetOrCreateInternalAsync(
-            key, null, absoluteExpiration, null, factory, cancellationToken);
+                key,
+                null,
+                absoluteExpiration,
+                null,
+                factory,
+                cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -97,7 +112,13 @@ public class CacheService : ICache
         CancellationToken cancellationToken = default)
     {
         return await GetOrCreateInternalAsync(
-            key, slidingExpiration, absoluteExpiration, null, factory, cancellationToken);
+                key,
+                slidingExpiration,
+                absoluteExpiration,
+                null,
+                factory,
+                cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <summary>Gets a value with the given key.</summary>
@@ -117,12 +138,13 @@ public class CacheService : ICache
         where T : IRequest<T>
     {
         return await GetOrCreateInternalAsync(
-            key,
-            slidingExpiration,
-            null,
-            absoluteExpirationRelativeToNow,
-            factory,
-            cancellationToken);
+                key,
+                slidingExpiration,
+                null,
+                absoluteExpirationRelativeToNow,
+                factory,
+                cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -135,32 +157,45 @@ public class CacheService : ICache
         CancellationToken cancellationToken = default)
     {
         return await GetOrCreateInternalAsync(
-            key,
-            slidingExpiration,
-            absoluteExpiration,
-            absoluteExpirationRelativeToNow,
-            factory,
-            cancellationToken);
-    }
-
-    /// <inheritdoc/>
-    public async Task SetAsync<T>(string key, T value, CancellationToken cancellationToken = default)
-    {
-        await SetInternalAsync(key, value, null, null, null, cancellationToken);
+                key,
+                slidingExpiration,
+                absoluteExpiration,
+                absoluteExpirationRelativeToNow,
+                factory,
+                cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
     public async Task SetAsync<T>(
-        string key, T value, DateTime absoluteExpiration, CancellationToken cancellationToken = default)
+        string key,
+        T value,
+        CancellationToken cancellationToken = default)
     {
-        await SetInternalAsync(key, value, null, absoluteExpiration, null, cancellationToken);
+        await SetInternalAsync(key, value, null, null, null, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
     public async Task SetAsync<T>(
-        string key, T value, TimeSpan slidingExpiration, CancellationToken cancellationToken = default)
+        string key,
+        T value,
+        DateTime absoluteExpiration,
+        CancellationToken cancellationToken = default)
     {
-        await SetInternalAsync(key, value, slidingExpiration, null, null, cancellationToken);
+        await SetInternalAsync(key, value, null, absoluteExpiration, null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc/>
+    public async Task SetAsync<T>(
+        string key,
+        T value,
+        TimeSpan slidingExpiration,
+        CancellationToken cancellationToken = default)
+    {
+        await SetInternalAsync(key, value, slidingExpiration, null, null, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -171,7 +206,14 @@ public class CacheService : ICache
         DateTime? absoluteExpiration,
         CancellationToken cancellationToken = default)
     {
-        await SetInternalAsync(key, value, slidingExpiration, absoluteExpiration, null, cancellationToken);
+        await SetInternalAsync(
+                key,
+                value,
+                slidingExpiration,
+                absoluteExpiration,
+                null,
+                cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -183,7 +225,13 @@ public class CacheService : ICache
         CancellationToken cancellationToken = default)
     {
         await SetInternalAsync(
-            key, value, slidingExpiration, null, absoluteExpirationRelativeToNow, cancellationToken);
+                key,
+                value,
+                slidingExpiration,
+                null,
+                absoluteExpirationRelativeToNow,
+                cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -196,24 +244,25 @@ public class CacheService : ICache
         CancellationToken cancellationToken = default)
     {
         await SetInternalAsync(
-            key,
-            value,
-            slidingExpiration,
-            absoluteExpiration,
-            absoluteExpirationRelativeToNow,
-            cancellationToken);
+                key,
+                value,
+                slidingExpiration,
+                absoluteExpiration,
+                absoluteExpirationRelativeToNow,
+                cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
     public async Task RefreshAsync(string key, CancellationToken cancellationToken = default)
     {
-        await _distributedCache.RefreshAsync(key, cancellationToken);
+        await _distributedCache.RefreshAsync(key, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
     public async Task RemoveAsync(string key, CancellationToken cancellationToken = default)
     {
-        await _distributedCache.RemoveAsync(key, cancellationToken);
+        await _distributedCache.RemoveAsync(key, cancellationToken).ConfigureAwait(false);
     }
 
     private string MakeKey(string key)
@@ -221,21 +270,27 @@ public class CacheService : ICache
         return $"{(string.IsNullOrWhiteSpace(_keyPrefix) ? "" : $"{_keyPrefix}:")}{key}";
     }
 
-    private async Task<T> GetInternalAsync<T>(string key, CancellationToken cancellationToken = default)
+    private async Task<T> GetInternalAsync<T>(
+        string key,
+        CancellationToken cancellationToken = default)
     {
         try
         {
-            var value = await _redisService.GetAsync<T>(MakeKey(key), true);
+            var value = await _redisService.GetAsync<T>(MakeKey(key), true).ConfigureAwait(false);
 
             if (value != null)
+            {
                 return value;
+            }
         }
         catch (Exception e)
         {
             _logger.LogWarning(e, "Error when get cache from Redis: {message}", e.Message);
         }
 
-        return await _distributedCache.GetAsync<T>(MakeKey(key), cancellationToken);
+        return await _distributedCache
+            .GetAsync<T>(MakeKey(key), cancellationToken)
+            .ConfigureAwait(false);
     }
 
     private async Task<T> GetOrCreateInternalAsync<T>(
@@ -246,22 +301,25 @@ public class CacheService : ICache
         Func<Task<T>> factory,
         CancellationToken cancellationToken = default)
     {
-        var value = await GetInternalAsync<T>(key, cancellationToken);
+        var value = await GetInternalAsync<T>(key, cancellationToken).ConfigureAwait(false);
 
         if (value != null)
+        {
             return value;
+        }
 
-        value = await factory();
+        value = await factory().ConfigureAwait(false);
 
         if (value != null)
         {
             await SetInternalAsync(
-                key,
-                value,
-                slidingExpiration,
-                absoluteExpiration,
-                absoluteExpirationRelativeToNow,
-                cancellationToken);
+                    key,
+                    value,
+                    slidingExpiration,
+                    absoluteExpiration,
+                    absoluteExpirationRelativeToNow,
+                    cancellationToken)
+                .ConfigureAwait(false);
         }
 
         return value;
@@ -280,9 +338,11 @@ public class CacheService : ICache
             var expiry = absoluteExpirationRelativeToNow;
 
             if (absoluteExpiration != null)
+            {
                 expiry = absoluteExpiration.Value.ToLocalTime().Subtract(DateTime.Now);
+            }
 
-            await _redisService.SaveAsync(MakeKey(key), value, expiry, true);
+            await _redisService.SaveAsync(MakeKey(key), value, expiry, true).ConfigureAwait(false);
         }
         catch (Exception e)
         {
@@ -291,21 +351,34 @@ public class CacheService : ICache
             var cacheEntryOptions = new DistributedCacheEntryOptions();
 
             if (slidingExpiration.HasValue)
+            {
                 cacheEntryOptions.SlidingExpiration = slidingExpiration.Value;
+            }
 
             if (absoluteExpiration.HasValue)
+            {
                 cacheEntryOptions.AbsoluteExpiration = absoluteExpiration.Value;
+            }
 
             if (absoluteExpirationRelativeToNow.HasValue)
-                cacheEntryOptions.AbsoluteExpirationRelativeToNow = absoluteExpirationRelativeToNow.Value;
+            {
+                cacheEntryOptions.AbsoluteExpirationRelativeToNow =
+                    absoluteExpirationRelativeToNow.Value;
+            }
 
-            if (!slidingExpiration.HasValue && !absoluteExpiration.HasValue && !absoluteExpirationRelativeToNow.HasValue)
+            if (
+                !slidingExpiration.HasValue
+                && !absoluteExpiration.HasValue
+                && !absoluteExpirationRelativeToNow.HasValue
+            )
             {
                 cacheEntryOptions.SetSlidingExpiration(TimeSpan.FromSeconds(30));
                 cacheEntryOptions.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
             }
 
-            await _distributedCache.SetAsync(MakeKey(key), value, cacheEntryOptions, cancellationToken);
+            await _distributedCache
+                .SetAsync(MakeKey(key), value, cacheEntryOptions, cancellationToken)
+                .ConfigureAwait(false);
         }
     }
 }

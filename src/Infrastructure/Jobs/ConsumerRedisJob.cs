@@ -1,4 +1,10 @@
-﻿using System;
+﻿// -----------------------------------------------------------------------------------
+// ConsumerRedisJob.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
@@ -62,7 +68,9 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
         var topicName = !dataMap.IsEmpty ? dataMap["parameter"] as string : string.Empty;
 
         if (!ConstantsEventHub.ConsumerJobList.ContainsKey(topicName))
+        {
             return;
+        }
 
         var topicData = ConstantsEventHub.ConsumerJobList[topicName];
         var topic = _appSetting.GetTopicValue(topicData.Item1, topicName);
@@ -77,19 +85,27 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
             do
             {
                 if (count >= _numberOfMessage)
+                {
                     break;
+                }
 
                 try
                 {
-                    var value = await _redisService.ListLeftPopAsync(ConstantsRedis.SubKeyConsumeMessage, topic);
+                    var value = await _redisService.ListLeftPopAsync(ConstantsRedis.SubKeyConsumeMessage, topic).ConfigureAwait(false);
 
                     if (value == null)
+                    {
                         break;
+                    }
 
                     if (topicData.Item2)
+                    {
                         tasks.Add(PreProcessMessage(topicName, topic, value, context.CancellationToken));
+                    }
                     else
-                        await PreProcessMessage(topicName, topic, value, context.CancellationToken);
+                    {
+                        await PreProcessMessage(topicName, topic, value, context.CancellationToken).ConfigureAwait(false);
+                    }
                 }
                 catch (Exception e)
                 {
@@ -101,7 +117,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
             }
             while (!context.CancellationToken.IsCancellationRequested);
 
-            await Task.WhenAll(tasks);
+            await Task.WhenAll(tasks).ConfigureAwait(false);
         }
         catch (Exception e)
         {
@@ -117,7 +133,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
 
         try
         {
-            await ProcessMessage(topicName);
+            await ProcessMessage(topicName).ConfigureAwait(false);
         }
         catch (Exception e)
         {
@@ -127,7 +143,9 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
         }
 
         if (_saveToDb || exception != null)
-            await SaveMessageToDb(topic, message, exception, cancellationToken);
+        {
+            await SaveMessageToDb(topic, message, exception, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private async Task ProcessMessage(string topicName)
@@ -145,7 +163,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
             switch (topicName)
             {
                 default:
-                    await Task.Delay(0);
+                    await Task.Delay(0).ConfigureAwait(false);
                     break;
             }
         }
@@ -199,7 +217,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
                 {
                     Message = record
                 },
-                cancellationToken);
+                cancellationToken).ConfigureAwait(false);
         }
         catch (Exception e)
         {

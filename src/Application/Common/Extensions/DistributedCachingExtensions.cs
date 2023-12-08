@@ -27,7 +27,9 @@ public static class DistributedCachingExtensions
     public static byte[] ToByteArray(this object obj)
     {
         if (obj == null)
+        {
             return Enumerable.Empty<byte[]>().ToByteArray();
+        }
 
         var value = JsonConvert.SerializeObject(obj, JsonExtensions.SerializerSettings());
 
@@ -45,12 +47,16 @@ public static class DistributedCachingExtensions
     public static T FromByteArray<T>(this byte[] byteArray)
     {
         if (byteArray == null)
+        {
             return default;
+        }
 
         using var memoryStream = new MemoryStream(byteArray);
         using var reader = new StreamReader(memoryStream, Encoding.UTF8);
 
-        return JsonConvert.DeserializeObject<T>(reader.ReadToEnd(), JsonExtensions.SerializerSettings());
+        return JsonConvert.DeserializeObject<T>(
+            reader.ReadToEnd(),
+            JsonExtensions.SerializerSettings());
     }
 
     /// <summary>
@@ -70,7 +76,9 @@ public static class DistributedCachingExtensions
         DistributedCacheEntryOptions options,
         CancellationToken cancellationToken = default)
     {
-        await distributedCache.SetAsync(key, value.ToByteArray(), options, cancellationToken);
+        await distributedCache
+            .SetAsync(key, value.ToByteArray(), options, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -82,9 +90,11 @@ public static class DistributedCachingExtensions
     /// <typeparam name="T"></typeparam>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
     public static async Task<T> GetAsync<T>(
-        this IDistributedCache distributedCache, string key, CancellationToken cancellationToken = default)
+        this IDistributedCache distributedCache,
+        string key,
+        CancellationToken cancellationToken = default)
     {
-        var result = await distributedCache.GetAsync(key, cancellationToken);
+        var result = await distributedCache.GetAsync(key, cancellationToken).ConfigureAwait(false);
         return result.FromByteArray<T>();
     }
 }

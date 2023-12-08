@@ -75,8 +75,7 @@ public static class JsonExtensions
         {
             var currentError = errorArgs.ErrorContext.Error.Message;
 
-            if (logger != null)
-                logger.LogWarning("Error when serialize value: {message}", currentError);
+            logger?.LogWarning("Error when serialize value: {message}", currentError);
 
             errorArgs.ErrorContext.Handled = true;
         }

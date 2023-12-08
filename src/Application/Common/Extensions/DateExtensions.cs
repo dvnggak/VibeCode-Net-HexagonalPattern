@@ -33,7 +33,12 @@ public static class DateExtensions
     /// <returns></returns>
     public static bool IsDateFormat(string date, string format)
     {
-        return DateTime.TryParseExact(date, format, CultureInfo.CurrentCulture, DateTimeStyles.None, out _);
+        return DateTime.TryParseExact(
+            date,
+            format,
+            CultureInfo.CurrentCulture,
+            DateTimeStyles.None,
+            out _);
     }
 
     /// <summary>
@@ -45,10 +50,17 @@ public static class DateExtensions
     /// <param name="addHour"></param>
     /// <returns></returns>
     public static DateTime? FormatDate(
-        string date, string formatDate, DateTime defaultDate, int addHour)
+        string date,
+        string formatDate,
+        DateTime defaultDate,
+        int addHour)
     {
         var result = DateTime.TryParseExact(
-            date, formatDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out defaultDate);
+            date,
+            formatDate,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out defaultDate);
         return result ? defaultDate.AddHours(addHour) : defaultDate;
     }
 
@@ -62,15 +74,25 @@ public static class DateExtensions
     /// <param name="addHour"></param>
     /// <returns></returns>
     public static DateTime? FormatDate(
-        string date, string formatDate, string time, string formatTime, int addHour)
+        string date,
+        string formatDate,
+        string time,
+        string formatTime,
+        int addHour)
     {
         if (IsDateFormat(date, formatDate))
         {
             var result = DateTime.ParseExact(date, formatDate, CultureInfo.CurrentCulture);
             if (time.Length == 5)
+            {
                 time = "0" + time;
+            }
+
             var timeSpanFormat = new TimeSpan(
-                0, int.Parse(time[..2]), int.Parse(time.Substring(2, 2)), int.Parse(time.Substring(4, 2)));
+                0,
+                int.Parse(time[..2], CultureInfo.InvariantCulture),
+                int.Parse(time.AsSpan(2, 2), CultureInfo.InvariantCulture),
+                int.Parse(time.AsSpan(4, 2), CultureInfo.InvariantCulture));
 
             result += timeSpanFormat;
             return result.AddHours(addHour);

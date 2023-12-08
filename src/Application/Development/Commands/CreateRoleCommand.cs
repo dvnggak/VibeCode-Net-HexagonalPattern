@@ -27,76 +27,83 @@ public class CreateRoleCommand : IRequest<DocumentRootJson<ResponseGroupRoleUmsV
     /// </summary>
     [BindRequired]
     public List<ControllerListDto> ControllerList { get; set; }
+}
 
+/// <summary>
+/// Handling CreateActivityMasterCommand
+/// </summary>
+/// <remarks>
+/// Initializes a new instance of the <see cref="AddPermissionRoleCommandHandler"/> class.
+/// </remarks>
+/// <param name="_userAuthorizationService">Set userAuthorizationService to get User's Attributes</param>
+/// <param name="_appSetting">Set dateTime to get Application Setting</param>
+public class AddPermissionRoleCommandHandler(
+    IUserAuthorizationService _userAuthorizationService,
+    AppSetting _appSetting
+) : IRequestHandler<CreateRoleCommand, DocumentRootJson<ResponseGroupRoleUmsVm>>
+{
     /// <summary>
-    /// Handling CreateActivityMasterCommand
+    /// Handle
     /// </summary>
-    public class AddPermissionRoleCommandHandler : IRequestHandler<CreateRoleCommand, DocumentRootJson<ResponseGroupRoleUmsVm>>
+    /// <param name="request">
+    /// The encapsulated request body
+    /// </param>
+    /// <param name="cancellationToken">
+    /// The cancellation token to perform cancel the operation
+    /// </param>
+    /// <returns>Add permission Group to UMS</returns>
+    public async Task<DocumentRootJson<ResponseGroupRoleUmsVm>> Handle(
+        CreateRoleCommand request,
+        CancellationToken cancellationToken)
     {
-        private readonly IUserAuthorizationService _userAuthorizationService;
-        private readonly AppSetting _appSetting;
+        var roleSettingList = _appSetting.AuthorizationServer.Role;
+        var roleList = await _userAuthorizationService
+            .GetRoleListAsync(request.ApplicationId, cancellationToken)
+            .ConfigureAwait(false);
+        var groupList = await _userAuthorizationService
+            .GetGroupListAsync(request.ApplicationId, cancellationToken)
+            .ConfigureAwait(false);
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AddPermissionRoleCommandHandler"/> class.
-        /// </summary>
-        /// <param name="userAuthorizationService">Set userAuthorizationService to get User's Attributes</param>
-        /// <param name="appSetting">Set dateTime to get Application Setting</param>
-        public AddPermissionRoleCommandHandler(IUserAuthorizationService userAuthorizationService, AppSetting appSetting)
+        var groupNameList = request
+            .ControllerList
+            .SelectMany(x => x.Groups)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToList();
+
+        var responsePermission = new List<ResponseGroupRoleUms>();
+
+        foreach (var itemRole in roleSettingList)
         {
-            _userAuthorizationService = userAuthorizationService;
-            _appSetting = appSetting;
-        }
+            var isGroupValid = true;
 
-        /// <summary>
-        /// Handle
-        /// </summary>
-        /// <param name="request">
-        /// The encapsulated request body
-        /// </param>
-        /// <param name="cancellationToken">
-        /// The cancellation token to perform cancel the operation
-        /// </param>
-        /// <returns>Add permission Group to UMS</returns>
-        public async Task<DocumentRootJson<ResponseGroupRoleUmsVm>> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
-        {
-            var roleSettingList = _appSetting.AuthorizationServer.Role;
-            var roleList = await _userAuthorizationService.GetRoleListAsync(request.ApplicationId, cancellationToken);
-            var groupList = await _userAuthorizationService.GetGroupListAsync(request.ApplicationId, cancellationToken);
+            itemRole.Group = itemRole.Group.Distinct().ToList();
 
-            var groupNameList = request.ControllerList
-                .SelectMany(x => x.Groups)
-                .Distinct()
-                .OrderBy(x => x)
-                .ToList();
+            var isAllGroup = itemRole.Group.Contains("*");
 
-            var responsePermission = new List<ResponseGroupRoleUms>();
-
-            foreach (var itemRole in roleSettingList)
+            if (!isAllGroup)
             {
-                var isGroupValid = true;
+                isGroupValid = groupNameList.TrueForAll(itemRole.Group.Contains);
+            }
 
-                itemRole.Group = itemRole.Group.Distinct().ToList();
+            var groupIds = itemRole.Group.Contains("*")
+                ? groupList
+                    .Where(x => groupNameList.Contains(x.GroupCode))
+                    .Select(x => x.GroupId ?? Guid.Empty)
+                    .ToList()
+                : groupList
+                    .Where(x => itemRole.Group.Contains(x.GroupCode))
+                    .Select(x => x.GroupId ?? Guid.Empty)
+                    .ToList();
 
-                var isAllGroup = itemRole.Group.Contains("*");
+            isGroupValid &= isAllGroup
+                ? groupIds.Count == groupNameList.Count
+                : groupIds.Count == itemRole.Group.Count;
 
-                if (!isAllGroup)
-                    isGroupValid = groupNameList.TrueForAll(itemRole.Group.Contains);
-
-                var groupIds = itemRole.Group.Contains("*") ?
-                    groupList.Where(x => groupNameList.Contains(x.GroupCode))
-                        .Select(x => x.GroupId ?? Guid.Empty)
-                        .ToList() :
-                    groupList.Where(x => itemRole.Group.Contains(x.GroupCode))
-                        .Select(x => x.GroupId ?? Guid.Empty)
-                        .ToList();
-
-                isGroupValid &= isAllGroup ?
-                    groupIds.Count == groupNameList.Count :
-                    groupIds.Count == itemRole.Group.Count;
-
-                if (!isGroupValid)
-                {
-                    responsePermission.Add(new ResponseGroupRoleUms
+            if (!isGroupValid)
+            {
+                responsePermission.Add(
+                    new ResponseGroupRoleUms
                     {
                         Name = itemRole.Name,
                         ItemList = itemRole.Group,
@@ -107,31 +114,34 @@ public class CreateRoleCommand : IRequest<DocumentRootJson<ResponseGroupRoleUmsV
                         }
                     });
 
-                    continue;
-                }
+                continue;
+            }
 
-                var roleId = roleList.Where(x => x.RoleCode.ToLower().Contains(itemRole.Name.ToLower()))
-                    .Select(x => x.RoleId)
-                    .FirstOrDefault();
+            var roleId = roleList
+                .Where(x => x.RoleCode.ToLower().Contains(itemRole.Name.ToLower()))
+                .Select(x => x.RoleId)
+                .FirstOrDefault();
 
-                var response = await _userAuthorizationService.CreateRoleAsync(
+            var response = await _userAuthorizationService
+                .CreateRoleAsync(
                     request.ApplicationId,
                     itemRole.Name,
                     roleId,
                     groupIds,
-                    cancellationToken);
+                    cancellationToken)
+                .ConfigureAwait(false);
 
-                responsePermission.Add(new ResponseGroupRoleUms
+            responsePermission.Add(
+                new ResponseGroupRoleUms
                 {
                     Name = itemRole.Name,
                     ItemList = itemRole.Group,
                     Response = response
                 });
-            }
-
-            var result = new ResponseGroupRoleUmsVm { ResponseGroups = responsePermission };
-
-            return JsonApiExtensions.ToJsonApi(result);
         }
+
+        var result = new ResponseGroupRoleUmsVm { ResponseGroups = responsePermission };
+
+        return JsonApiExtensions.ToJsonApi(result);
     }
 }

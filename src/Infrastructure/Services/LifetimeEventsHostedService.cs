@@ -68,7 +68,9 @@ public class LifetimeEventsHostedService : IHostedService
         _appLifetime.ApplicationStopping.Register(CleanUpQuartz);
 
         if (!_isEnable)
+        {
             return Task.CompletedTask;
+        }
 
         _appLifetime.ApplicationStarted.Register(OnStarted);
         _appLifetime.ApplicationStopping.Register(OnStopping);
@@ -90,13 +92,13 @@ public class LifetimeEventsHostedService : IHostedService
     private void CleanUpDisableJobQuartz()
     {
         if (!_appSetting.BackgroundJob.IsEnable || !_appSetting.BackgroundJob.UsePersistentStore)
+        {
             return;
+        }
 
         var removeJobs = new List<JobKey>();
 
-        var jobs = _appSetting.BackgroundJob.Jobs
-            .Where(x => !x.IsEnable)
-            .ToList();
+        var jobs = _appSetting.BackgroundJob.Jobs.Where(x => !x.IsEnable).ToList();
 
         foreach (var job in jobs)
         {
@@ -109,11 +111,16 @@ public class LifetimeEventsHostedService : IHostedService
             else
             {
                 for (byte i = 0; i < job.Parameters.Count; i++)
+                {
                     removeJobs.Add(new JobKey($"{jobName}{i}", $"{jobName}_Group"));
+                }
             }
         }
 
-        var schedulerFactory = _serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<ISchedulerFactory>();
+        var schedulerFactory = _serviceScopeFactory
+            .CreateScope()
+            .ServiceProvider
+            .GetRequiredService<ISchedulerFactory>();
         var scheduler = schedulerFactory.GetScheduler().Result;
 
         scheduler.DeleteJobs(removeJobs);
@@ -122,17 +129,24 @@ public class LifetimeEventsHostedService : IHostedService
     private void CleanUpQuartz()
     {
         if (!_appSetting.BackgroundJob.IsEnable || !_appSetting.BackgroundJob.UsePersistentStore)
+        {
             return;
+        }
 
-        var schedulerFactory = _serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<ISchedulerFactory>();
+        var schedulerFactory = _serviceScopeFactory
+            .CreateScope()
+            .ServiceProvider
+            .GetRequiredService<ISchedulerFactory>();
 
         var scheduler = schedulerFactory.GetScheduler().Result;
 
         var triggers = (
-                from jobGroupName in scheduler.GetTriggerGroupNames().Result
-                from triggerKey in scheduler.GetTriggerKeys(GroupMatcher<TriggerKey>.GroupEquals(jobGroupName)).Result
-                select scheduler.GetTrigger(triggerKey).Result)
-            .ToList();
+            from jobGroupName in scheduler.GetTriggerGroupNames().Result
+            from triggerKey in scheduler
+                .GetTriggerKeys(GroupMatcher<TriggerKey>.GroupEquals(jobGroupName))
+                .Result
+            select scheduler.GetTrigger(triggerKey).Result
+        ).ToList();
 
         var jobs = triggers
             .Where(x => x!.Key.Name.Contains(_appSetting.BackgroundJob.HostName))
@@ -157,13 +171,14 @@ public class LifetimeEventsHostedService : IHostedService
             new () { Name = "Message", Value = message }
         };
 
-        sections.Add(new Section
-        {
-            ActivityTitle = $"{_appName}",
-            ActivitySubtitle = message,
-            Facts = facts,
-            ActivityImage = ImgWarning
-        });
+        sections.Add(
+            new Section
+            {
+                ActivityTitle = $"{_appName}",
+                ActivitySubtitle = message,
+                Facts = facts,
+                ActivityImage = ImgWarning
+            });
 
         _tmpl = _tmpl with
         {
@@ -190,13 +205,14 @@ public class LifetimeEventsHostedService : IHostedService
             new () { Name = "Message", Value = message }
         };
 
-        sections.Add(new Section
-        {
-            ActivityTitle = $"{_appName}",
-            ActivitySubtitle = message,
-            Facts = facts,
-            ActivityImage = ImgWarning
-        });
+        sections.Add(
+            new Section
+            {
+                ActivityTitle = $"{_appName}",
+                ActivitySubtitle = message,
+                Facts = facts,
+                ActivityImage = ImgWarning
+            });
 
         _tmpl = _tmpl with
         {
@@ -218,6 +234,8 @@ public class LifetimeEventsHostedService : IHostedService
         _logger.LogDebug("Sending message to MsTeam with color {Color}", _tmpl.ThemeColor);
 
         if (_tmpl != null)
+        {
             SendToMsTeams.Send(_appSetting, _tmpl).ConfigureAwait(false);
+        }
     }
 }

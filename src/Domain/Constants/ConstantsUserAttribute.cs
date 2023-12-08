@@ -2,6 +2,10 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 namespace NetCa.Domain.Constants;
+
+/// <summary>
+/// ConstantsUserAttribute
+/// </summary>
 public abstract class ConstantsUserAttribute
 {
     /// <summary>

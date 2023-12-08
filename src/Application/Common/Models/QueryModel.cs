@@ -57,19 +57,27 @@ public class QueryModel
     public List<FilterQuery> GetFiltersParsed()
     {
         if (Filters == null)
-            return new List<FilterQuery>();
+        {
+            return [];
+        }
 
         var value = new List<FilterQuery>();
 
         foreach (var filter in Regex.Split(Filters, ConstantsFilterAndSortSeparator.EscapedCommaPattern))
         {
             if (string.IsNullOrWhiteSpace(filter))
+            {
                 continue;
+            }
 
             if (filter.StartsWith('('))
+            {
                 CheckStartWith(filter, value);
+            }
             else
+            {
                 NotCheckStartWith(filter, value);
+            }
         }
 
         return value;
@@ -91,11 +99,17 @@ public class QueryModel
             string logic;
 
             if (i == 0)
+            {
                 logic = "(AND";
+            }
             else if (i == subFilters.Length - 1)
+            {
                 logic = "OR)";
+            }
             else
+            {
                 logic = "OR";
+            }
 
             value.Add(new FilterQuery
             {
@@ -128,11 +142,17 @@ public class QueryModel
                 string logic;
 
                 if (i == 0)
+                {
                     logic = "(AND";
+                }
                 else if (i == subFilters.Length - 1)
+                {
                     logic = "OR)";
+                }
                 else
+                {
                     logic = "OR";
+                }
 
                 value.Add(new FilterQuery
                 {
@@ -168,14 +188,18 @@ public class QueryModel
     public List<Sort> GetSortsParsed()
     {
         if (Sorts == null)
-            return new List<Sort>();
+        {
+            return [];
+        }
 
         var value = new List<Sort>();
 
         foreach (var sort in Regex.Split(Sorts, ConstantsFilterAndSortSeparator.EscapedCommaPattern))
         {
             if (string.IsNullOrWhiteSpace(sort))
+            {
                 continue;
+            }
 
             value.Add(sort[..1] == "-" ? new Sort
             {

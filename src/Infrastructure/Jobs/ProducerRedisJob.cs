@@ -1,10 +1,15 @@
-﻿using System;
+﻿// -----------------------------------------------------------------------------------
+// ProducerRedisJob.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
+using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Interfaces;
-using NetCa.Application.Common.Models;
 using NetCa.Application.Dtos;
 using NetCa.Domain.Constants;
 using Newtonsoft.Json;
@@ -53,14 +58,16 @@ public class ProducerRedisJob : BaseJob<ProducerRedisJob>
             {
                 try
                 {
-                    var value = await _redisService.ListLeftPopAsync(ConstantsRedis.SubKeyProduceMessage);
+                    var value = await _redisService.ListLeftPopAsync(ConstantsRedis.SubKeyProduceMessage).ConfigureAwait(false);
 
                     if (value == null)
+                    {
                         break;
+                    }
 
                     var redisMessage = JsonConvert.DeserializeObject<MessageBrokerDto>(value, JsonExtensions.SerializerSettings());
 
-                    await _producerService.SendAsync(redisMessage.Name, redisMessage.Value);
+                    await _producerService.SendAsync(redisMessage.Name, redisMessage.Value).ConfigureAwait(false);
                 }
                 catch (Exception e)
                 {
