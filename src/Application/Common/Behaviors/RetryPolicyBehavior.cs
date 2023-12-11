@@ -11,7 +11,6 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Exceptions;
-using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 using Polly;
 using Polly.Contrib.WaitAndRetry;
@@ -67,7 +66,9 @@ public class RetryPolicyAttribute : Attribute
         {
             if (value < 1)
             {
-                throw new ArgumentException("Sleep duration must be higher than 1ms.", nameof(value));
+                throw new ArgumentException(
+                    "Sleep duration must be higher than 1ms.",
+                    nameof(value));
             }
 
             _sleepDuration = value;
@@ -86,24 +87,17 @@ public class RetryPolicyAttribute : Attribute
 /// </summary>
 /// <typeparam name="TRequest"></typeparam>
 /// <typeparam name="TResponse"></typeparam>
-public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+/// <remarks>
+/// Initializes a new instance of the <see cref="RetryPolicyBehavior{TRequest, TResponse}"/> class.
+/// </remarks>
+/// <param name="_logger"></param>
+/// <param name="_environment"></param>
+public class RetryPolicyBehavior<TRequest, TResponse>(
+    ILogger<RetryPolicyBehavior<TRequest, TResponse>> _logger,
+    IWebHostEnvironment _environment
+) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    private readonly ILogger<RetryPolicyBehavior<TRequest, TResponse>> _logger;
-    private readonly IWebHostEnvironment _environment;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="RetryPolicyBehavior{TRequest, TResponse}"/> class.
-    /// </summary>
-    /// <param name="logger"></param>
-    /// <param name="environment"></param>
-    public RetryPolicyBehavior(
-        ILogger<RetryPolicyBehavior<TRequest, TResponse>> logger, IWebHostEnvironment environment)
-    {
-        _logger = logger;
-        _environment = environment;
-    }
-
     /// <summary>
     /// Handle
     /// </summary>
@@ -112,15 +106,21 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     public async Task<TResponse> Handle(
-        TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+        TRequest request,
+        RequestHandlerDelegate<TResponse> next,
+        CancellationToken cancellationToken)
     {
         if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
-            return await next();
+        {
+            return await next().ConfigureAwait(false);
+        }
 
         var retryAttr = typeof(TRequest).GetCustomAttribute<RetryPolicyAttribute>();
 
         if (retryAttr == null || !retryAttr.Enabled)
-            return await next();
+        {
+            return await next().ConfigureAwait(false);
+        }
 
         var delay = Backoff.DecorrelatedJitterBackoffV2(
             medianFirstRetryDelay: TimeSpan.FromMilliseconds(retryAttr.SleepDuration),
@@ -132,22 +132,28 @@ public class RetryPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
             .Handle<Exception>(ex =>
             {
                 if (ex.GetType() == retryAttr?.HandleType)
+                {
                     return true;
+                }
 
                 return ex switch
                 {
-                    OperationCanceledException or
-                    ValidationException or
-                    BadRequestException or
-                    NotFoundException => false,
+                    OperationCanceledException
+                    or ValidationException
+                    or BadRequestException
+                    or NotFoundException
+                        => false,
                     _ => true,
                 };
             })
-            .WaitAndRetryAsync(delay, (_, _) =>
-            {
-                _logger.LogInformation("Retrying the request {name}", requestName);
-                return Task.CompletedTask;
-            })
-            .ExecuteAsync(() => next());
+            .WaitAndRetryAsync(
+                delay,
+                (_, _) =>
+                {
+                    _logger.LogInformation("Retrying the request {name}", requestName);
+                    return Task.CompletedTask;
+                })
+            .ExecuteAsync(() => next())
+            .ConfigureAwait(false);
     }
 }

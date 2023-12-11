@@ -83,7 +83,7 @@ public static class MockData
             Guid.NewGuid(),
             Guid.NewGuid()
         };
-        int sequence = 1;
+        var sequence = 1;
 
         foreach (var guid in mockGuids)
         {
@@ -156,8 +156,8 @@ public static class MockData
     /// <returns></returns>
     public static List<UserClientIdInfo> GetUserByAttribute()
     {
-        return new List<UserClientIdInfo>
-        {
+        return
+        [
             new ()
             {
                 UserId = new Guid("49f140da-707a-459e-4e60-08d708dc37c0"),
@@ -188,7 +188,8 @@ public static class MockData
                 ClientId = "3ea6f2ac-92aa-4a4c-8725-daa9350be5c8",
                 IsCustomer = false
             }
-        };
+
+        ];
     }
 
     /// <summary>
@@ -321,8 +322,10 @@ public static class MockData
     {
         var buffer = new byte[64];
 
-        for (int i = 0; i < buffer.Length; i++)
+        for (var i = 0; i < buffer.Length; i++)
+        {
             buffer[i] = value;
+        }
 
         while (count > buffer.Length)
         {

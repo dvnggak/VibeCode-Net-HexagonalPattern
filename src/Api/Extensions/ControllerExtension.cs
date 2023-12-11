@@ -70,7 +70,9 @@ public static class ControllerExtension
                     }
 
                     if (x.GetCustomAttribute<ApiUserGroupCustomAttribute>() is var groupAttr && groupAttr != null)
-                        groups = groupAttr.Group.ToList();
+                    {
+                        groups = [.. groupAttr.Group];
+                    }
 
                     urlExt = string.IsNullOrEmpty(urlExt) ? string.Empty : $"/{urlExt}";
 

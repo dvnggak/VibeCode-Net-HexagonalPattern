@@ -25,7 +25,8 @@ public class ApplicationDbContextInitializer
     /// <param name="logger"></param>
     /// <param name="context"></param>
     public ApplicationDbContextInitializer(
-        ILogger<ApplicationDbContextInitializer> logger, ApplicationDbContext context)
+        ILogger<ApplicationDbContextInitializer> logger,
+        ApplicationDbContext context)
     {
         _logger = logger;
         _context = context;
@@ -42,7 +43,7 @@ public class ApplicationDbContextInitializer
             if (_context.Database.IsNpgsql())
             {
                 _logger.LogWarning("Migrating Database");
-                await _context.Database.MigrateAsync();
+                await _context.Database.MigrateAsync().ConfigureAwait(false);
             }
         }
         catch (Exception ex)
@@ -60,7 +61,7 @@ public class ApplicationDbContextInitializer
     {
         try
         {
-            await TrySeedAsync();
+            await TrySeedAsync().ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -74,6 +75,6 @@ public class ApplicationDbContextInitializer
     /// </summary>
     private async Task TrySeedAsync()
     {
-        await Task.Delay(0);
+        await Task.Delay(0).ConfigureAwait(false);
     }
 }

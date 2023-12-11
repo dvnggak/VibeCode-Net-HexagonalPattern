@@ -12,7 +12,6 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Interfaces;
-using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 using Polly;
 
@@ -24,29 +23,19 @@ namespace NetCa.Application.Common.Behaviors;
 /// </summary>
 /// <typeparam name="TRequest"></typeparam>
 /// <typeparam name="TResponse"></typeparam>
-public class FallbackBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+/// <remarks>
+/// Initializes a new instance of the <see cref="FallbackBehavior{TRequest, TResponse}"/> class.
+/// </remarks>
+/// <param name="_fallbackHandlers"></param>
+/// <param name="_logger"></param>
+/// <param name="_environment"></param>
+public class FallbackBehavior<TRequest, TResponse>(
+    IEnumerable<IFallbackHandler<TRequest, TResponse>> _fallbackHandlers,
+    ILogger<FallbackBehavior<TRequest, TResponse>> _logger,
+    IWebHostEnvironment _environment
+) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    private readonly IEnumerable<IFallbackHandler<TRequest, TResponse>> _fallbackHandlers;
-    private readonly ILogger<FallbackBehavior<TRequest, TResponse>> _logger;
-    private readonly IWebHostEnvironment _environment;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="FallbackBehavior{TRequest, TResponse}"/> class.
-    /// </summary>
-    /// <param name="fallbackHandlers"></param>
-    /// <param name="logger"></param>
-    /// <param name="environment"></param>
-    public FallbackBehavior(
-        IEnumerable<IFallbackHandler<TRequest, TResponse>> fallbackHandlers,
-        ILogger<FallbackBehavior<TRequest, TResponse>> logger,
-        IWebHostEnvironment environment)
-    {
-        _fallbackHandlers = fallbackHandlers;
-        _logger = logger;
-        _environment = environment;
-    }
-
     /// <summary>
     /// Handle
     /// </summary>
@@ -55,26 +44,36 @@ public class FallbackBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest,
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     public async Task<TResponse> Handle(
-        TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+        TRequest request,
+        RequestHandlerDelegate<TResponse> next,
+        CancellationToken cancellationToken)
     {
         if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
-            return await next();
+        {
+            return await next().ConfigureAwait(false);
+        }
 
         var fallbackHandler = _fallbackHandlers.FirstOrDefault();
 
         if (fallbackHandler == null)
-            return await next();
+        {
+            return await next().ConfigureAwait(false);
+        }
 
         var requestName = typeof(TRequest).Name;
 
         return await Policy<TResponse>
             .Handle<Exception>()
-            .FallbackAsync(async (cancellationToken) =>
-            {
-                _logger.LogInformation("Falling back response for request {name}", requestName);
+            .FallbackAsync(
+                async (cancellationToken) =>
+                {
+                    _logger.LogInformation("Falling back response for request {name}", requestName);
 
-                return await fallbackHandler.HandleFallback(request, cancellationToken).ConfigureAwait(false);
-            })
-            .ExecuteAsync(() => next());
+                    return await fallbackHandler
+                        .HandleFallback(request, cancellationToken)
+                        .ConfigureAwait(false);
+                })
+            .ExecuteAsync(() => next())
+            .ConfigureAwait(false);
     }
 }

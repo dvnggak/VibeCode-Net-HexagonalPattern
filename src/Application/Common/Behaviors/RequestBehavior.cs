@@ -16,20 +16,15 @@ namespace NetCa.Application.Common.Behaviors;
 /// </summary>
 /// <typeparam name="TRequest"></typeparam>
 /// <typeparam name="TResponse"></typeparam>
-public class RequestBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+/// <remarks>
+/// Initializes a new instance of the <see cref="RequestBehavior{TRequest, TResponse}"/> class.
+/// </remarks>
+/// <param name="_logger"></param>
+public class RequestBehavior<TRequest, TResponse>(
+    ILogger<RequestBehavior<TRequest, TResponse>> _logger
+) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    private readonly ILogger<RequestBehavior<TRequest, TResponse>> _logger;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="RequestBehavior{TRequest, TResponse}"/> class.
-    /// </summary>
-    /// <param name="logger"></param>
-    public RequestBehavior(ILogger<RequestBehavior<TRequest, TResponse>> logger)
-    {
-        _logger = logger;
-    }
-
     /// <summary>
     /// Handle
     /// </summary>
@@ -38,11 +33,13 @@ public class RequestBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     public async Task<TResponse> Handle(
-        TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+        TRequest request,
+        RequestHandlerDelegate<TResponse> next,
+        CancellationToken cancellationToken)
     {
         var requestType = typeof(TRequest).Name;
 
-        var response = await next();
+        var response = await next().ConfigureAwait(false);
 
         if (requestType.EndsWith("Command"))
         {

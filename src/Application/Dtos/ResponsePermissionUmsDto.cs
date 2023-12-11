@@ -1,4 +1,10 @@
-﻿using System;
+﻿// -----------------------------------------------------------------------------------
+// ResponsePermissionUmsDto.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
+using System;
 using System.Collections.Generic;
 
 namespace NetCa.Application.Dtos;

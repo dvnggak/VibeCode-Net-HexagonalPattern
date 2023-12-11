@@ -31,9 +31,14 @@ public static class JsonApiExtensionPaginated
     /// <typeparam name="T"></typeparam>
     /// <returns></returns>
     public static async Task<DocumentRootJson<List<T>>> CreateAsync<T>(
-        IQueryable<T> source, Meta meta, int pageNumber, int pageSize)
+        IQueryable<T> source,
+        Meta meta,
+        int pageNumber,
+        int pageSize)
     {
-        return await JsonApiExtensions.ToJsonApiProjectTo(source, meta, pageNumber, pageSize);
+        return await JsonApiExtensions
+            .ToJsonApiProjectTo(source, meta, pageNumber, pageSize)
+            .ConfigureAwait(false);
     }
 }
 
@@ -52,10 +57,16 @@ public static class JsonApiExtensions
     /// <typeparam name="T"></typeparam>
     /// <returns></returns>
     public static async Task<DocumentRootJson<List<T>>> ToJsonApiProjectTo<T>(
-        IQueryable<T> data, Meta meta, int pageNumber = 1, int pageSize = 1)
+        IQueryable<T> data,
+        Meta meta,
+        int pageNumber = 1,
+        int pageSize = 1)
     {
         var totalItems = await data.CountAsync().ConfigureAwait(false);
-        var items = await data.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync().ConfigureAwait(false);
+        var items = await data.Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync()
+            .ConfigureAwait(false);
         var totalPages = totalItems > 0 ? (int)Math.Ceiling(totalItems / (double)pageSize) : 0;
         var hasPreviousPage = pageNumber > 1;
         var hasNextPage = pageNumber < totalPages;
@@ -90,12 +101,19 @@ public static class JsonApiExtensions
     /// <param name="pageSize"></param>
     /// <returns></returns>
     public static DocumentRootJson<T> ToJsonApiPaginated<T>(
-        T data, Meta meta, int totalItems = 1, int pageNumber = 1, int pageSize = 1)
+        T data,
+        Meta meta,
+        int totalItems = 1,
+        int pageNumber = 1,
+        int pageSize = 1)
     {
         var totalPages = 1;
 
         if (pageSize > 0)
-            totalPages = totalItems > 0 ? (int)Math.Ceiling(totalItems / (double)pageSize) : totalPages;
+        {
+            totalPages =
+                totalItems > 0 ? (int)Math.Ceiling(totalItems / (double)pageSize) : totalPages;
+        }
 
         var hasPreviousPage = pageNumber > 1;
         var hasNextPage = pageNumber < totalPages;
@@ -130,7 +148,7 @@ public static class JsonApiExtensions
         return new DocumentRootJson<T>
         {
             Data = data,
-            Meta = new Meta(),
+            Meta = [],
             Status = new Status()
         };
     }
@@ -147,7 +165,7 @@ public static class JsonApiExtensions
         return new DocumentRootJson<T>
         {
             Data = data,
-            Meta = new Meta(),
+            Meta = [],
             Status = status
         };
     }
@@ -158,10 +176,7 @@ public static class JsonApiExtensions
     /// <returns></returns>
     public static JsonApiSerializerSettings SyncSerializerSettings()
     {
-        return new JsonApiSerializerSettings
-        {
-            Formatting = Formatting.Indented
-        };
+        return new JsonApiSerializerSettings { Formatting = Formatting.Indented };
     }
 
     /// <summary>
@@ -203,7 +218,7 @@ public class DocumentRootJson<TData> : IDocumentRoot<TData>
     /// </summary>
     /// <value></value>
     [JsonProperty(NullValueHandling = NullValueHandling.Ignore, Order = 1)]
-    public Meta Meta { get; set; } = new ();
+    public Meta Meta { get; set; } = [];
 
     /// <summary>
     /// Gets or sets responseTime in ms

@@ -43,7 +43,9 @@ public class BulkheadPolicyAttribute : Attribute
         {
             if (value < 1)
             {
-                throw new ArgumentException("Max parallelization count must be higher than 1.", nameof(value));
+                throw new ArgumentException(
+                    "Max parallelization count must be higher than 1.",
+                    nameof(value));
             }
 
             _maxParallelization = value;
@@ -61,7 +63,9 @@ public class BulkheadPolicyAttribute : Attribute
         {
             if (value < 1)
             {
-                throw new ArgumentException("Max queuing actions count must be higher than 1.", nameof(value));
+                throw new ArgumentException(
+                    "Max queuing actions count must be higher than 1.",
+                    nameof(value));
             }
 
             _maxQueuingActions = value;
@@ -75,33 +79,23 @@ public class BulkheadPolicyAttribute : Attribute
 /// </summary>
 /// <typeparam name="TRequest"></typeparam>
 /// <typeparam name="TResponse"></typeparam>
-public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+/// <remarks>
+/// Initializes a new instance of the <see cref="BulkheadPolicyBehavior{TRequest, TResponse}"/> class.
+/// </remarks>
+/// <param name="_logger"></param>
+/// <param name="appSetting"></param>
+/// <param name="_environment"></param>
+public class BulkheadPolicyBehavior<TRequest, TResponse>(
+    ILogger<BulkheadPolicyBehavior<TRequest, TResponse>> _logger,
+    AppSetting appSetting,
+    IWebHostEnvironment _environment
+) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    private readonly ILogger<BulkheadPolicyBehavior<TRequest, TResponse>> _logger;
-    private readonly Bulkhead _bulkHeadPolicy;
-    private readonly string _requestName;
-    private readonly IWebHostEnvironment _environment;
+    private readonly Bulkhead _bulkHeadPolicy = appSetting.ResiliencyPolicy.Bulkhead;
+    private readonly string _requestName = typeof(TRequest).Name;
 
     private AsyncBulkheadPolicy<TResponse> _bulkHead;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="BulkheadPolicyBehavior{TRequest, TResponse}"/> class.
-    /// </summary>
-    /// <param name="logger"></param>
-    /// <param name="appSetting"></param>
-    /// <param name="environment"></param>
-    public BulkheadPolicyBehavior(
-        ILogger<BulkheadPolicyBehavior<TRequest,
-        TResponse>> logger,
-        AppSetting appSetting,
-        IWebHostEnvironment environment)
-    {
-        _logger = logger;
-        _bulkHeadPolicy = appSetting.ResiliencyPolicy.Bulkhead;
-        _requestName = typeof(TRequest).Name;
-        _environment = environment;
-    }
 
     /// <summary>
     /// Handle
@@ -111,26 +105,38 @@ public class BulkheadPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     public async Task<TResponse> Handle(
-        TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+        TRequest request,
+        RequestHandlerDelegate<TResponse> next,
+        CancellationToken cancellationToken)
     {
         if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
-            return await next();
+        {
+            return await next().ConfigureAwait(false);
+        }
 
         var bulkHeadAttr = typeof(TRequest).GetCustomAttribute<BulkheadPolicyAttribute>();
 
-        if ((bulkHeadAttr != null && !bulkHeadAttr.Enabled) ||
-            (bulkHeadAttr == null && !_bulkHeadPolicy.Enabled))
-            return await next();
+        if (
+            (bulkHeadAttr != null && !bulkHeadAttr.Enabled)
+            || (bulkHeadAttr == null && !_bulkHeadPolicy.Enabled)
+        )
+        {
+            return await next().ConfigureAwait(false);
+        }
 
-        _bulkHead ??= Polly.Policy.BulkheadAsync<TResponse>(
-            bulkHeadAttr?.MaxParallelization ?? _bulkHeadPolicy.MaxParallelization,
-            bulkHeadAttr?.MaxQueuingActions ?? _bulkHeadPolicy.MaxQueuingActions,
-            (_) =>
-            {
-                _logger.LogInformation("Bulkhead limit reached for request {name}", _requestName);
-                return Task.CompletedTask;
-            });
+        _bulkHead ??= Polly
+            .Policy
+            .BulkheadAsync<TResponse>(
+                bulkHeadAttr?.MaxParallelization ?? _bulkHeadPolicy.MaxParallelization,
+                bulkHeadAttr?.MaxQueuingActions ?? _bulkHeadPolicy.MaxQueuingActions,
+                (_) =>
+                {
+                    _logger.LogInformation(
+                        "Bulkhead limit reached for request {name}",
+                        _requestName);
+                    return Task.CompletedTask;
+                });
 
-        return await _bulkHead.ExecuteAsync(() => next());
+        return await _bulkHead.ExecuteAsync(() => next()).ConfigureAwait(false);
     }
 }

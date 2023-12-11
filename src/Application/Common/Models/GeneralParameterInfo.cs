@@ -146,7 +146,7 @@ public class UserClientIdInfo
 }
 
 /// <summary>
-/// UserMangementUser
+/// UserManagementUser
 /// </summary>
 public class UserManagementUser
 {

@@ -17,29 +17,19 @@ namespace NetCa.Application.Common.Behaviors;
 /// LoggingBehavior
 /// </summary>
 /// <typeparam name="TRequest"></typeparam>
-public class LoggingBehavior<TRequest> : IRequestPreProcessor<TRequest>
+/// <remarks>
+/// Initializes a new instance of the <see cref="LoggingBehavior{TRequest}"/> class.
+/// </remarks>
+/// <param name="_logger"></param>
+/// <param name="_userAuthorizationService"></param>
+/// <param name="_appSetting"></param>
+public class LoggingBehavior<TRequest>(
+    ILogger<TRequest> _logger,
+    IUserAuthorizationService _userAuthorizationService,
+    AppSetting _appSetting
+) : IRequestPreProcessor<TRequest>
     where TRequest : notnull
 {
-    private readonly ILogger _logger;
-    private readonly IUserAuthorizationService _userAuthorizationService;
-    private readonly AppSetting _appSetting;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="LoggingBehavior{TRequest}"/> class.
-    /// </summary>
-    /// <param name="logger"></param>
-    /// <param name="currentUserService"></param>
-    /// <param name="appSetting"></param>
-    public LoggingBehavior(
-        ILogger<TRequest> logger,
-        IUserAuthorizationService currentUserService,
-        AppSetting appSetting)
-    {
-        _logger = logger;
-        _userAuthorizationService = currentUserService;
-        _appSetting = appSetting;
-    }
-
     /// <summary>
     /// Process
     /// </summary>
@@ -50,7 +40,7 @@ public class LoggingBehavior<TRequest> : IRequestPreProcessor<TRequest>
     {
         var requestName = typeof(TRequest).Name;
         var user = _userAuthorizationService.GetAuthorizedUser();
-        await Task.Delay(0, cancellationToken);
+        await Task.Delay(0, cancellationToken).ConfigureAwait(false);
         _logger.LogDebug(
             "{Namespace} Request: {Name} {@UserId} {@UserName} {@Request}",
             _appSetting.App.Namespace,

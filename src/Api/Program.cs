@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using System.Globalization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Rewrite;
@@ -15,7 +16,9 @@ using NSwag;
 using Serilog;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Host.UseSerilog((hostingContext, loggerConfiguration) =>
 {
     loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration);
@@ -24,14 +27,16 @@ builder.Host.UseSerilog((hostingContext, loggerConfiguration) =>
 builder.Configuration.AddJsonFile("appsettings.json", optional: true, true);
 builder.Configuration.AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, false);
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, true);
+
 builder.Configuration.AddEnvironmentVariables();
 builder.Configuration.AddCommandLine(args);
 
 var appSetting = builder.Configuration.Get<AppSetting>();
 
-builder.Services.AddApiServices(builder.Environment, builder.WebHost, appSetting);
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Environment, appSetting);
+builder.Services.AddApiServices(builder.Environment, builder.WebHost, appSetting);
+
 builder.Services.AddMvc(options => options.EnableEndpointRouting = false);
 
 var app = builder.Build();
@@ -43,6 +48,7 @@ if (app.Environment.IsDevelopment())
     app.UseMigrationsHandler(app.Environment, appSetting);
     app.UseDeveloperExceptionPage();
     app.UseMigrationsEndPoint();
+
     RegisteredServicesPage(app, builder.Services);
 
     var option = new RewriteOptions();
@@ -56,8 +62,7 @@ else
 }
 
 app.UseHealthCheck();
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseHttpsRedirection();
 app.UseResponseCompression();
 
 if (!appSetting.IsEnableDetailError)
@@ -89,7 +94,6 @@ else
 }
 
 app.UseOverrideRequestHandler();
-
 app.UseOverrideResponseHandler();
 
 app.UseOpenApi(x =>
@@ -101,7 +105,7 @@ app.UseOpenApi(x =>
         };
     });
 
-app.UseSwaggerUi3(settings =>
+app.UseSwaggerUi(settings =>
 {
     settings.Path = "/swagger";
     settings.EnableTryItOut = true;
@@ -127,17 +131,18 @@ void RegisteredServicesPage(IApplicationBuilder appBuilder, IServiceCollection s
         sb.Append("<table><thead>");
         sb.Append("<tr><th>Type</th><th>Lifetime</th><th>Instance</th></tr>");
         sb.Append("</thead><tbody>");
+
         foreach (var svc in services)
         {
             sb.Append("<tr>");
-            sb.Append($"<td>{svc.ServiceType.FullName}</td>");
-            sb.Append($"<td>{svc.Lifetime}</td>");
-            sb.Append($"<td>{svc.ImplementationType?.FullName}</td>");
+            sb.Append(CultureInfo.InvariantCulture, $"<td>{svc.ServiceType.FullName}</td>");
+            sb.Append(CultureInfo.InvariantCulture, $"<td>{svc.Lifetime}</td>");
+            sb.Append(CultureInfo.InvariantCulture, $"<td>{svc.ImplementationType?.FullName}</td>");
             sb.Append("</tr>");
         }
 
         sb.Append("</tbody></table>");
-        await context.Response.WriteAsync(sb.ToString());
+        await context.Response.WriteAsync(sb.ToString()).ConfigureAwait(false);
     }));
 }
 

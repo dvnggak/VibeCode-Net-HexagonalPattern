@@ -16,19 +16,12 @@ namespace NetCa.Api.Middlewares;
 /// <summary>
 /// AuthHandlerMiddlewareLocal
 /// </summary>
-public class AuthHandlerMiddlewareLocal
+/// <remarks>
+/// Initializes a new instance of the <see cref="AuthHandlerMiddlewareLocal"/> class.
+/// </remarks>
+/// <param name="_next"></param>
+public class AuthHandlerMiddlewareLocal(RequestDelegate _next)
 {
-    private readonly RequestDelegate _next;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AuthHandlerMiddlewareLocal"/> class.
-    /// </summary>
-    /// <param name="next"></param>
-    public AuthHandlerMiddlewareLocal(RequestDelegate next)
-    {
-        _next = next;
-    }
-
     /// <summary>
     /// Invoke
     /// </summary>
@@ -36,7 +29,7 @@ public class AuthHandlerMiddlewareLocal
     /// <returns></returns>
     public async Task Invoke(HttpContext context)
     {
-        await _next(context);
+        await _next(context).ConfigureAwait(false);
     }
 }
 
@@ -52,6 +45,7 @@ public static class AuthHandlerMiddlewareLocalExtensions
     public static void UseLocalAuthHandler(this IApplicationBuilder builder)
     {
         builder.UseAuthentication();
+        builder.UseAuthorization();
         builder.UseMiddleware<AuthHandlerMiddlewareLocal>();
     }
 
@@ -62,12 +56,15 @@ public static class AuthHandlerMiddlewareLocalExtensions
     /// <param name="appSetting"></param>
     public static void AddLocalPermissions(this IServiceCollection services, AppSetting appSetting)
     {
-        services.AddAuthentication(options =>
-        {
-            options.DefaultScheme = LocalAuthenticationHandler.AuthScheme;
-            options.DefaultAuthenticateScheme = LocalAuthenticationHandler.AuthScheme;
-            options.DefaultChallengeScheme = LocalAuthenticationHandler.AuthScheme;
-        }).AddScheme<AuthenticationSchemeOptions, LocalAuthenticationHandler>(
-            LocalAuthenticationHandler.AuthScheme, _ => { });
+        services
+            .AddAuthentication(options =>
+            {
+                options.DefaultScheme = LocalAuthenticationHandler.AuthScheme;
+                options.DefaultAuthenticateScheme = LocalAuthenticationHandler.AuthScheme;
+                options.DefaultChallengeScheme = LocalAuthenticationHandler.AuthScheme;
+            })
+            .AddScheme<AuthenticationSchemeOptions, LocalAuthenticationHandler>(
+                LocalAuthenticationHandler.AuthScheme,
+                _ => { });
     }
 }

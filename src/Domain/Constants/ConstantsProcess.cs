@@ -4,6 +4,10 @@
 using System.Collections.Generic;
 
 namespace NetCa.Domain.Constants;
+
+/// <summary>
+/// ConstantsProcess
+/// </summary>
 public abstract class ConstantsProcess
 {
     /// <summary>

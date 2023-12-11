@@ -33,7 +33,7 @@ public class ApiAuthorizeFilterAttribute : ActionFilterAttribute
 
         if (!(!environment.IsDevelopment() || appSetting.IsEnableAuth))
         {
-            await next();
+            await next().ConfigureAwait(false);
             return;
         }
 
@@ -57,13 +57,17 @@ public class ApiAuthorizeFilterAttribute : ActionFilterAttribute
                 var permissionCheck = auth.AuthorizeAsync(context.HttpContext.User, null, permission).Result;
 
                 if (!permissionCheck.Succeeded)
+                {
                     context.Result = new ForbidResult();
+                }
                 else
-                    await next();
+                {
+                    await next().ConfigureAwait(false);
+                }
             }
             else
             {
-                await next();
+                await next().ConfigureAwait(false);
             }
         }
         catch (Exception e)
@@ -77,9 +81,9 @@ public class ApiAuthorizeFilterAttribute : ActionFilterAttribute
     {
         logger.LogDebug("Get Policy '{policy}' if exists", policy);
 
-        var policyList = appSetting.AuthorizationServer.Policy ?? new List<Policy>();
+        var policyList = appSetting.AuthorizationServer.Policy ?? [];
         return policyList.Count.Equals(0) ?
             null :
-            policyList.FirstOrDefault(x => x.Name.ToLower().Equals(policy.ToLower()));
+            policyList.Find(x => x.Name.ToLower().Equals(policy.ToLower()));
     }
 }

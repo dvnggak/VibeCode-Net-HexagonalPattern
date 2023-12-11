@@ -87,7 +87,7 @@ public class RedisService : BaseService, IRedisService
 
         key = GenerateKey(key, isPublic);
 
-        return await Database.StringGetAsync(key);
+        return await Database.StringGetAsync(key).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -105,14 +105,14 @@ public class RedisService : BaseService, IRedisService
         {
             key = GenerateKey(key, isPublic);
 
-            var stringValue = await Database.StringGetAsync(key);
+            var stringValue = await Database.StringGetAsync(key).ConfigureAwait(false);
 
             if (string.IsNullOrWhiteSpace(stringValue))
             {
                 return default;
             }
 
-            T objectValue = JsonConvert.DeserializeObject<T>(stringValue, _jsonSerializerSettings);
+            var objectValue = JsonConvert.DeserializeObject<T>(stringValue, _jsonSerializerSettings);
             return objectValue;
         }
         catch (Exception e)
@@ -139,7 +139,7 @@ public class RedisService : BaseService, IRedisService
 
             key = GenerateKey($"{entityName}:{key}", isPublic);
 
-            return await GetAsync<T>(key, true);
+            return await GetAsync<T>(key, true).ConfigureAwait(false);
         }
         catch (Exception e)
         {
@@ -164,16 +164,20 @@ public class RedisService : BaseService, IRedisService
             var entityName = typeof(T).Name.ToLower();
 
             for (var i = 0; i < keys.Length; i++)
+            {
                 keys[i] = GenerateKey($"{entityName}:{keys[i]}", isPublic);
+            }
 
-            var values = await Database.SetCombineAsync(SetOperation.Intersect, keys);
+            var values = await Database.SetCombineAsync(SetOperation.Intersect, keys).ConfigureAwait(false);
 
             if (values.Length == 0)
+            {
                 return default;
+            }
 
             var keyValue = values[0].ToString();
 
-            return await GetAsync<T>(keyValue, true);
+            return await GetAsync<T>(keyValue, true).ConfigureAwait(false);
         }
         catch (Exception e)
         {
@@ -200,20 +204,26 @@ public class RedisService : BaseService, IRedisService
             var entityName = typeof(T).Name.ToLower();
 
             for (var i = 0; i < keys.Length; i++)
+            {
                 keys[i] = GenerateKey($"{entityName}:{keys[i]}", isPublic);
+            }
 
-            var values = await Database.SetCombineAsync(SetOperation.Intersect, keys);
+            var values = await Database.SetCombineAsync(SetOperation.Intersect, keys).ConfigureAwait(false);
 
             if (values.Length == 0)
+            {
                 return list;
+            }
 
             foreach (var value in values)
             {
                 var keyValue = value.ToString();
-                T objectValue = await GetAsync<T>(keyValue, true);
+                var objectValue = await GetAsync<T>(keyValue, true).ConfigureAwait(false);
 
                 if (objectValue != null)
+                {
                     list.Add(objectValue);
+                }
             }
 
             return list;
@@ -239,7 +249,7 @@ public class RedisService : BaseService, IRedisService
         {
             sub = GenerateKey(sub, isPublic);
 
-            return await GetByPatternAsync($"{sub}:*");
+            return await GetByPatternAsync($"{sub}:*").ConfigureAwait(false);
         }
         catch (Exception e)
         {
@@ -264,7 +274,7 @@ public class RedisService : BaseService, IRedisService
             {
                 _logger.LogDebug("Process Redis key: {key}", k);
 
-                var value = await GetAsync(k);
+                var value = await GetAsync(k).ConfigureAwait(false);
                 data.Add(new RedisDto
                 {
                     Key = k,
@@ -304,7 +314,7 @@ public class RedisService : BaseService, IRedisService
 
             var stringValue = JsonConvert.SerializeObject(value, _jsonSerializerSettings);
 
-            await Database.StringSetAsync(resultKey, stringValue, expiry);
+            await Database.StringSetAsync(resultKey, stringValue, expiry).ConfigureAwait(false);
 
             _logger.LogDebug("Save to Redis success with key: {resultKey}", resultKey);
         }
@@ -331,14 +341,18 @@ public class RedisService : BaseService, IRedisService
             var expiry = TimeSpan.FromDays(_appSetting.Redis.DefaultExpiryInDays);
 
             if (sub.ToLower().Equals(ConstantsRedis.SubKeyHttpRequest.ToLower()))
+            {
                 expiry = TimeSpan.FromMinutes(_appSetting.Redis.RequestExpiryInMinutes);
+            }
 
             if (sub.ToLower().Equals(ConstantsRedis.SubKeyConsumeMessage.ToLower()))
+            {
                 expiry = TimeSpan.FromDays(_appSetting.Redis.MessageExpiryInDays);
+            }
 
             resultKey = GenerateKeyWithTimestamp(key, sub, isPublic);
 
-            await Database.StringSetAsync(resultKey, value, expiry);
+            await Database.StringSetAsync(resultKey, value, expiry).ConfigureAwait(false);
 
             _logger.LogDebug("Save to Redis success with key: {resultKey}", resultKey);
         }
@@ -374,14 +388,16 @@ public class RedisService : BaseService, IRedisService
 
             var expiry = TimeSpan.FromDays(_appSetting.Redis.DefaultExpiryInDays);
 
-            await Database.StringSetAsync(resultKey, stringValue, expiry);
+            await Database.StringSetAsync(resultKey, stringValue, expiry).ConfigureAwait(false);
 
             _logger.LogDebug("Process indexing data");
 
             foreach (var property in value.GetType().GetProperties())
             {
                 if (property.GetValue(value) == null)
+                {
                     continue;
+                }
 
                 var propertyName = property.Name.ToLower();
 
@@ -390,7 +406,7 @@ public class RedisService : BaseService, IRedisService
                     var propertyValue = property.GetValue(value).ToString().ToLower();
                     var keyValue = GenerateKey($"{entityName}:{propertyName}:{propertyValue}", isPublic);
 
-                    await Database.SetAddAsync(keyValue, resultKey);
+                    await Database.SetAddAsync(keyValue, resultKey).ConfigureAwait(false);
                 }
             }
 
@@ -418,7 +434,7 @@ public class RedisService : BaseService, IRedisService
 
         key = GenerateKey(key, sub, isPublic);
 
-        return await Database.ListLeftPushAsync(key, value);
+        return await Database.ListLeftPushAsync(key, value).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -434,7 +450,7 @@ public class RedisService : BaseService, IRedisService
 
         key = GenerateKey(key, sub, isPublic);
 
-        return await Database.ListLeftPopAsync(key);
+        return await Database.ListLeftPopAsync(key).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -451,7 +467,7 @@ public class RedisService : BaseService, IRedisService
 
         key = GenerateKey(key, sub, isPublic);
 
-        return await Database.ListRightPushAsync(key, value);
+        return await Database.ListRightPushAsync(key, value).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -467,7 +483,7 @@ public class RedisService : BaseService, IRedisService
 
         key = GenerateKey(key, sub, isPublic);
 
-        return await Database.ListRightPopAsync(key);
+        return await Database.ListRightPopAsync(key).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -477,7 +493,7 @@ public class RedisService : BaseService, IRedisService
     /// <returns></returns>
     public async Task<bool> DeleteAsync(string key)
     {
-        return await Database.KeyDeleteAsync(key);
+        return await Database.KeyDeleteAsync(key).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -507,7 +523,9 @@ public class RedisService : BaseService, IRedisService
     protected string GenerateKey(string key, string sub = null, bool isPublic = false)
     {
         if (sub != null)
+        {
             key = $"{sub.ToLower()}:{key.ToLower()}";
+        }
 
         return GenerateKey(key, isPublic);
     }

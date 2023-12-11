@@ -21,7 +21,7 @@ public record BaseEntity
     /// <value></value>
     public Guid Id { get; set; }
 
-    private readonly List<BaseEvent> _domainEvents = new ();
+    private readonly List<BaseEvent> _domainEvents = [];
 
     /// <summary>
     /// Gets DomainEvents

@@ -37,6 +37,7 @@ public class LocalAuthenticationHandler : AuthenticationHandler<AuthenticationSc
     /// <param name="logger"></param>
     /// <param name="encoder"></param>
     /// <param name="clock"></param>
+    [Obsolete]
     public LocalAuthenticationHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options,
         ILoggerFactory logger,

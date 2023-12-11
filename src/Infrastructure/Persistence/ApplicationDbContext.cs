@@ -36,7 +36,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <summary>
     /// Gets or sets AuditState
     /// </summary>
-    public List<EntityState> AuditState { get; set; } = new ();
+    public List<EntityState> AuditState { get; set; } = [];
 
     /// <summary>
     /// Gets or sets AppSetting
@@ -68,7 +68,9 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         AppSetting = appSetting;
 
         foreach (var state in AppSetting.DatabaseSettings.AuditState)
+        {
             AuditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
+        }
     }
 
     /// <summary>
@@ -141,7 +143,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <param name="modelBuilder"></param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(DepedencyInjection).Assembly);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(DependencyInjection).Assembly);
 
         base.OnModelCreating(modelBuilder);
     }
@@ -162,13 +164,18 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <returns></returns>
     public async Task ExecuteResiliencyAsync(Func<Task> action)
     {
-        var strategy = this.Database.CreateExecutionStrategy();
-        await strategy.ExecuteAsync(async () =>
-        {
-            await using var transaction = await this.Database.BeginTransactionAsync();
-            await action();
-            await transaction.CommitAsync();
-        });
+        var strategy = Database.CreateExecutionStrategy();
+        await strategy
+            .ExecuteAsync(async () =>
+            {
+                var transaction = await Database.BeginTransactionAsync().ConfigureAwait(false);
+                await using (transaction.ConfigureAwait(false))
+                {
+                    await action().ConfigureAwait(false);
+                    await transaction.CommitAsync().ConfigureAwait(false);
+                }
+            })
+            .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -179,10 +186,10 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <exception cref="ArgumentOutOfRangeException">Exception</exception>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        await _mediator.DispatchDomainEvents(this);
+        await _mediator.DispatchDomainEvents(this).ConfigureAwait(false);
         var changelogEntries = OnBeforeSaveChanges();
-        var result = await base.SaveChangesAsync(cancellationToken);
-        await OnAfterSaveChanges(changelogEntries, cancellationToken);
+        var result = await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await OnAfterSaveChanges(changelogEntries, cancellationToken).ConfigureAwait(false);
         return result;
     }
 
@@ -200,20 +207,30 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
         foreach (var entry in ChangeTracker.Entries())
         {
-            if (entry.Entity is Changelog || entry.State is EntityState.Detached or EntityState.Unchanged)
+            if (
+                entry.Entity is Changelog
+                || entry.State is EntityState.Detached or EntityState.Unchanged
+            )
+            {
                 continue;
+            }
 
             var tableName = entry.Metadata.GetTableName();
 
-            var enableAuditChangelog = AppSetting.DatabaseSettings.EnableAuditChangelog &&
-                                       !ignoreTable.Contains(tableName) &&
-                                       AuditState.Distinct().Contains(entry.State);
+            var enableAuditChangelog =
+                AppSetting.DatabaseSettings.EnableAuditChangelog
+                && !ignoreTable.Contains(tableName)
+                && AuditState.Distinct().Contains(entry.State);
 
             foreach (var property in entry.Properties)
+            {
                 ReplaceUnicodePostgres(property);
+            }
 
             if (!enableAuditChangelog)
+            {
                 continue;
+            }
 
             var username = _userAuthorizationService.GetUserNameSystem();
 
@@ -230,11 +247,11 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         }
 
         foreach (var changelogEntry in changelogEntries.Where(e => !e.HasTemporaryProperties))
+        {
             Changelogs.Add(changelogEntry.ToAudit());
+        }
 
-        return changelogEntries
-            .Where(e => e.HasTemporaryProperties)
-            .ToList();
+        return changelogEntries.Where(e => e.HasTemporaryProperties).ToList();
     }
 
     private void ReplaceUnicodePostgres(PropertyEntry property)
@@ -242,39 +259,45 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         var con = Database.ProviderName;
 
         if (!con!.Equals("Npgsql.EntityFrameworkCore.PostgreSQL"))
+        {
             return;
+        }
 
         var type = property.Metadata.ClrType;
         var typeName = type.ShortDisplayName();
 
         if (typeName.Equals("string") && property.CurrentValue != null)
         {
-            property.CurrentValue = Encoding.ASCII.GetString(
-                Encoding.Convert(
-                    Encoding.UTF8,
-                    Encoding.GetEncoding(
-                        Encoding.ASCII.EncodingName,
-                        new EncoderReplacementFallback(string.Empty),
-                        new DecoderExceptionFallback()),
-                    Encoding.UTF8.GetBytes(property.CurrentValue.ToString() !)));
+            property.CurrentValue = Encoding
+                .ASCII
+                .GetString(
+                    Encoding.Convert(
+                        Encoding.UTF8,
+                        Encoding.GetEncoding(
+                            Encoding.ASCII.EncodingName,
+                            new EncoderReplacementFallback(string.Empty),
+                            new DecoderExceptionFallback()),
+                        Encoding.UTF8.GetBytes(property.CurrentValue.ToString()!)));
 
-            property.CurrentValue = ((string)property.CurrentValue)
-                    .Replace("\u0000", string.Empty);
+            property.CurrentValue = ((string)property.CurrentValue).Replace("\u0000", string.Empty);
         }
 
         if (typeName.Equals("string") && property.OriginalValue != null)
         {
-            property.OriginalValue = Encoding.ASCII.GetString(
-                Encoding.Convert(
-                    Encoding.UTF8,
-                    Encoding.GetEncoding(
-                        Encoding.ASCII.EncodingName,
-                        new EncoderReplacementFallback(string.Empty),
-                        new DecoderExceptionFallback()),
-                    Encoding.UTF8.GetBytes(property.OriginalValue.ToString() !)));
+            property.OriginalValue = Encoding
+                .ASCII
+                .GetString(
+                    Encoding.Convert(
+                        Encoding.UTF8,
+                        Encoding.GetEncoding(
+                            Encoding.ASCII.EncodingName,
+                            new EncoderReplacementFallback(string.Empty),
+                            new DecoderExceptionFallback()),
+                        Encoding.UTF8.GetBytes(property.OriginalValue.ToString()!)));
 
-            property.OriginalValue = ((string)property.OriginalValue)
-                .Replace("\u0000", string.Empty);
+            property.OriginalValue = ((string)property.OriginalValue).Replace(
+                "\u0000",
+                string.Empty);
         }
     }
 
@@ -322,24 +345,34 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                 case EntityState.Unchanged:
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(entry.State.ToString(), "Un know entry.State.");
+                    throw new ArgumentOutOfRangeException(
+                        entry.State.ToString(),
+                        "Un know entry.State.");
             }
         }
     }
 
-    private Task OnAfterSaveChanges(List<ChangelogEntry> changelogEntries, CancellationToken cancellationToken)
+    private Task OnAfterSaveChanges(
+        List<ChangelogEntry> changelogEntries,
+        CancellationToken cancellationToken)
     {
         if (changelogEntries == null || changelogEntries.Count == 0)
+        {
             return Task.CompletedTask;
+        }
 
         foreach (var changelogEntry in changelogEntries)
         {
             foreach (var prop in changelogEntry.TemporaryProperties)
             {
                 if (prop.Metadata.IsPrimaryKey())
+                {
                     changelogEntry.KeyValues[prop.Metadata.Name] = prop.CurrentValue;
+                }
                 else
+                {
                     changelogEntry.NewValues[prop.Metadata.Name] = prop.CurrentValue;
+                }
             }
 
             Changelogs.Add(changelogEntry.ToAudit());
@@ -382,25 +415,25 @@ public class ChangelogEntry
     /// Gets keyValues
     /// </summary>
     /// <returns></returns>
-    public Dictionary<string, object> KeyValues { get; } = new ();
+    public Dictionary<string, object> KeyValues { get; } = [];
 
     /// <summary>
     /// Gets oldValues
     /// </summary>
     /// <returns></returns>
-    public Dictionary<string, object> OldValues { get; } = new ();
+    public Dictionary<string, object> OldValues { get; } = [];
 
     /// <summary>
     /// Gets newValues
     /// </summary>
     /// <returns></returns>
-    public Dictionary<string, object> NewValues { get; } = new ();
+    public Dictionary<string, object> NewValues { get; } = [];
 
     /// <summary>
     /// Gets temporaryProperties
     /// </summary>
     /// <returns></returns>
-    public List<PropertyEntry> TemporaryProperties { get; } = new ();
+    public List<PropertyEntry> TemporaryProperties { get; } = [];
 
     /// <summary>
     /// Gets a value indicating whether hasTemporaryProperties

@@ -24,7 +24,7 @@ public class JsonFileReader<T>
 
     private readonly string _ext = ".json";
     private readonly string _fileName;
-    private readonly string _currentDirectory = Path.Combine(Path.GetDirectoryName(typeof(DepedencyInjection).Assembly.Location));
+    private readonly string _currentDirectory = Path.Combine(Path.GetDirectoryName(typeof(DependencyInjection).Assembly.Location));
 
     /// <summary>
     /// Initializes a new instance of the <see cref="JsonFileReader{T}"/> class.
@@ -35,7 +35,9 @@ public class JsonFileReader<T>
         _fileName = fileName;
 
         if (!_fileName.ToLower().Contains(_ext))
+        {
             _fileName = $"{_fileName}{_ext}";
+        }
     }
 
     private bool IsFileExist()

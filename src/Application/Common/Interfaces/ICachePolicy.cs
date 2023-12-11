@@ -50,14 +50,19 @@ public interface ICachePolicy<TRequest, TResponse>
                 var temp = x.GetValue(value.request, null);
 
                 if (temp is List<string>)
+                {
                     return $"{x.Name}:{string.Join(",", temp as List<string>)}";
+                }
+
                 return $"{x.Name}:{temp}";
             })
             .ToList();
         var attributeValues = new List<string>();
 
         foreach (var attribute in attributes)
+        {
             attributeValues.Add($"{attribute.Key}:[{string.Join(",", attribute.Value)}]");
+        }
 
         var attributeKey = new Guid(SHA256.Create()
             .ComputeHash(Encoding.UTF8.GetBytes(string.Join(",", attributeValues)))

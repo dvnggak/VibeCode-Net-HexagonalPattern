@@ -1,4 +1,10 @@
-﻿using System;
+﻿// -----------------------------------------------------------------------------------
+// ConsumerDbJob.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -58,7 +64,9 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
         var topicName = !dataMap.IsEmpty ? dataMap["parameter"] as string : string.Empty;
 
         if (!ConstantsEventHub.ConsumerJobList.ContainsKey(topicName))
+        {
             return;
+        }
 
         var topicData = ConstantsEventHub.ConsumerJobList[topicName];
         var topic = _appSetting.GetTopicValue(topicData.Item1, topicName);
@@ -80,22 +88,24 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
                 .ThenBy(x => x.TimeIn)
                 .Take(_numberOfMessage)
                 .AsNoTracking()
-                .ToListAsync(context.CancellationToken);
+                .ToListAsync(context.CancellationToken).ConfigureAwait(false);
 
             if (messages.Count != 0)
             {
                 if (topicData.Item2)
                 {
                     tasks.AddRange(messages.Select(async message =>
-                        await ProcessMessage(topicName, message, context.CancellationToken)));
+                        await ProcessMessage(topicName, message, context.CancellationToken).ConfigureAwait(false)));
                 }
                 else
                 {
                     foreach (var message in messages)
-                        await ProcessMessage(topicName, message, context.CancellationToken);
+                    {
+                        await ProcessMessage(topicName, message, context.CancellationToken).ConfigureAwait(false);
+                    }
                 }
 
-                await Task.WhenAll(tasks);
+                await Task.WhenAll(tasks).ConfigureAwait(false);
             }
         }
         catch (Exception e)
@@ -135,14 +145,14 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
                     Status = message.Status,
                     TimeProcess = message.TimeProcess
                 },
-                cancellationToken);
+                cancellationToken).ConfigureAwait(false);
 
         try
         {
             switch (topicName)
             {
                 default:
-                    await Task.Delay(0, cancellationToken);
+                    await Task.Delay(0, cancellationToken).ConfigureAwait(false);
                     break;
             }
 
@@ -181,7 +191,7 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
                     StackTrace = message.StackTrace,
                     TimeFinish = message.TimeFinish
                 },
-                cancellationToken);
+                cancellationToken).ConfigureAwait(false);
 
         Logger.LogInformation(
             "Process message from database success with topic '{TopicName}' ({Elapsed}ms)",

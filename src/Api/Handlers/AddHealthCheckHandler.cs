@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------------------
 
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Runtime.InteropServices;
@@ -38,10 +39,13 @@ public static class AddHealthCheckHandler
     public static void AddHealthCheck(this IServiceCollection services, AppSetting appSetting)
     {
         services.AddHealthChecks().AddCheck<SystemCpuHealthCheck>(ConstantsHealthCheck.CpuUsage);
-        services.AddHealthChecks().AddCheck<SystemMemoryHealthCheck>(ConstantsHealthCheck.MemoryUsage);
+        services
+            .AddHealthChecks()
+            .AddCheck<SystemMemoryHealthCheck>(ConstantsHealthCheck.MemoryUsage);
         services.AddHealthChecks().AddCheck<UmsHealthCheck>(ConstantsHealthCheck.UmsName);
 
-        services.AddHealthChecks()
+        services
+            .AddHealthChecks()
             .AddNpgSql(
                 appSetting.ConnectionStrings.DefaultConnection,
                 name: ConstantsHealthCheck.DatabaseName,
@@ -53,17 +57,20 @@ public static class AddHealthCheckHandler
         {
             foreach (var topic in eventHub.Topics)
             {
-                services.AddHealthChecks().AddAzureEventHub(
-                    eventHub.ConnectionString,
-                    topic.Value,
-                    null,
-                    $"{ConstantsHealthCheck.EventHub}_{eventHub.Name}_{topic.Name}",
-                    HealthStatus.Degraded,
-                    timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
+                services
+                    .AddHealthChecks()
+                    .AddAzureEventHub(
+                        eventHub.ConnectionString,
+                        topic.Value,
+                        null,
+                        $"{ConstantsHealthCheck.EventHub}_{eventHub.Name}_{topic.Name}",
+                        HealthStatus.Degraded,
+                        timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
             }
         }
 
-        services.AddHealthChecks()
+        services
+            .AddHealthChecks()
             .AddRedis(
                 appSetting.Redis.Server,
                 ConstantsHealthCheck.RedisName,
@@ -72,7 +79,8 @@ public static class AddHealthCheckHandler
 
         var gateWay = new Uri(appSetting.AuthorizationServer.Gateway);
         void GateWaySetup(TcpHealthCheckOptions x) => x.AddHost(gateWay.Host, 443);
-        services.AddHealthChecks()
+        services
+            .AddHealthChecks()
             .AddTcpHealthCheck(
                 GateWaySetup,
                 ConstantsHealthCheck.GateWayName,
@@ -86,11 +94,13 @@ public static class AddHealthCheckHandler
     /// <param name="app"></param>
     public static void UseHealthCheck(this IApplicationBuilder app)
     {
-        app.UseHealthChecks("/health", new HealthCheckOptions
-        {
-            Predicate = _ => true,
-            ResponseWriter = UiResponseWriter.WriteHealthCheckUiResponse
-        });
+        app.UseHealthChecks(
+            "/health",
+            new HealthCheckOptions
+            {
+                Predicate = _ => true,
+                ResponseWriter = UiResponseWriter.WriteHealthCheckUiResponse
+            });
     }
 }
 
@@ -106,12 +116,13 @@ public class SystemCpuHealthCheck : IHealthCheck
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     public async Task<HealthCheckResult> CheckHealthAsync(
-        HealthCheckContext context, CancellationToken cancellationToken = default)
+        HealthCheckContext context,
+        CancellationToken cancellationToken = default)
     {
         var startTime = DateTime.UtcNow;
         var startCpuUsage = Process.GetCurrentProcess().TotalProcessorTime;
 
-        await Task.Delay(500, cancellationToken);
+        await Task.Delay(500, cancellationToken).ConfigureAwait(false);
 
         var endTime = DateTime.UtcNow;
         var endCpuUsage = Process.GetCurrentProcess().TotalProcessorTime;
@@ -124,7 +135,7 @@ public class SystemCpuHealthCheck : IHealthCheck
 
         var result = new HealthCheckResult(HealthStatus.Healthy, null, null, data);
 
-        return await Task.FromResult(result);
+        return await Task.FromResult(result).ConfigureAwait(false);
     }
 }
 
@@ -139,14 +150,18 @@ public class SystemMemoryHealthCheck : IHealthCheck
     /// <param name="context"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+    public async Task<HealthCheckResult> CheckHealthAsync(
+        HealthCheckContext context,
+        CancellationToken cancellationToken = default)
     {
         var metrics = MemoryMetricsClient.GetMetrics();
         var percentUsed = 100 * metrics.Used / metrics.Total;
 
         var status = HealthStatus.Healthy;
         if (percentUsed > ConstantsHealthCheck.PercentageUsedDegraded)
+        {
             status = HealthStatus.Degraded;
+        }
 
         var data = new Dictionary<string, object>
         {
@@ -157,7 +172,7 @@ public class SystemMemoryHealthCheck : IHealthCheck
 
         var result = new HealthCheckResult(status, null, null, data);
 
-        return await Task.FromResult(result);
+        return await Task.FromResult(result).ConfigureAwait(false);
     }
 }
 
@@ -184,16 +199,21 @@ public class UmsHealthCheck : IHealthCheck
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     public async Task<HealthCheckResult> CheckHealthAsync(
-        HealthCheckContext context, CancellationToken cancellationToken = default)
+        HealthCheckContext context,
+        CancellationToken cancellationToken = default)
     {
         var status = HealthStatus.Healthy;
 
         try
         {
-            var statusCode = await _userAuthorizationService.CheckHealthAsync(cancellationToken);
+            var statusCode = await _userAuthorizationService
+                .CheckHealthAsync(cancellationToken)
+                .ConfigureAwait(false);
 
             if (statusCode != HttpStatusCode.OK)
+            {
                 status = HealthStatus.Degraded;
+            }
         }
         catch
         {
@@ -202,7 +222,7 @@ public class UmsHealthCheck : IHealthCheck
 
         var result = new HealthCheckResult(status, null, null);
 
-        return await Task.FromResult(result);
+        return await Task.FromResult(result).ConfigureAwait(false);
     }
 }
 
@@ -243,8 +263,9 @@ public static class MemoryMetricsClient
         return metrics;
     }
 
-    private static bool IsUnix() => RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ||
-                                    RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
+    private static bool IsUnix() =>
+        RuntimeInformation.IsOSPlatform(OSPlatform.OSX)
+        || RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
 
     private static MemoryMetrics GetWindowsMetrics()
     {
@@ -264,8 +285,12 @@ public static class MemoryMetricsClient
 
         var metrics = new MemoryMetrics
         {
-            Total = Math.Round(double.Parse(totalMemoryParts[1]) / 1024, 0),
-            Free = Math.Round(double.Parse(freeMemoryParts[1]) / 1024, 0)
+            Total = Math.Round(
+                double.Parse(totalMemoryParts[1], CultureInfo.InvariantCulture) / 1024,
+                0),
+            Free = Math.Round(
+                double.Parse(freeMemoryParts[1], CultureInfo.InvariantCulture) / 1024,
+                0)
         };
         metrics.Used = metrics.Total - metrics.Free;
 
@@ -289,9 +314,9 @@ public static class MemoryMetricsClient
 
         var metrics = new MemoryMetrics
         {
-            Total = double.Parse(memory[1]),
-            Used = double.Parse(memory[2]),
-            Free = double.Parse(memory[3])
+            Total = double.Parse(memory[1], CultureInfo.InvariantCulture),
+            Used = double.Parse(memory[2], CultureInfo.InvariantCulture),
+            Free = double.Parse(memory[3], CultureInfo.InvariantCulture)
         };
 
         return metrics;
@@ -336,7 +361,7 @@ public class UiHealthReport
     /// <returns></returns>
     public static UiHealthReport CreateFrom(HealthReport report)
     {
-        var uiReport = new UiHealthReport(new Dictionary<string, UiHealthReportEntry>(), report.TotalDuration)
+        var uiReport = new UiHealthReport([], report.TotalDuration)
         {
             Status = (UiHealthStatus)report.Status,
         };
@@ -373,18 +398,22 @@ public class UiHealthReport
     /// <returns></returns>
     public static UiHealthReport CreateFrom(Exception exception, string entryName = "Endpoint")
     {
-        var uiReport = new UiHealthReport(new Dictionary<string, UiHealthReportEntry>(), TimeSpan.FromSeconds(0))
+        var uiReport = new UiHealthReport([], TimeSpan.FromSeconds(0))
         {
             Status = UiHealthStatus.Unhealthy,
         };
 
-        uiReport.Entries.Add(entryName, new UiHealthReportEntry
-        {
-            Exception = exception.Message,
-            Description = exception.Message,
-            Duration = TimeSpan.FromSeconds(0),
-            Status = UiHealthStatus.Unhealthy
-        });
+        uiReport
+            .Entries
+            .Add(
+                entryName,
+                new UiHealthReportEntry
+                {
+                    Exception = exception.Message,
+                    Description = exception.Message,
+                    Duration = TimeSpan.FromSeconds(0),
+                    Status = UiHealthStatus.Unhealthy
+                });
 
         return uiReport;
     }
@@ -461,26 +490,38 @@ public static class UiResponseWriter
     /// <param name="httpContext"></param>
     /// <param name="report"></param>
     /// <returns></returns>
-    public static async Task WriteHealthCheckUiResponse(HttpContext httpContext, HealthReport report)
+    public static async Task WriteHealthCheckUiResponse(
+        HttpContext httpContext,
+        HealthReport report)
     {
         if (report != null)
         {
             httpContext.Response.ContentType = ConstantsHeader.Json;
 
-            var uiReport = UiHealthReport
-                .CreateFrom(report);
+            var uiReport = UiHealthReport.CreateFrom(report);
 
-            await using var responseStream = new MemoryStream();
+            var responseStream = new MemoryStream();
+            await using (responseStream.ConfigureAwait(false))
+            {
+                if (uiReport.Status != UiHealthStatus.Healthy)
+                {
+                    httpContext.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                }
 
-            if (uiReport.Status != UiHealthStatus.Healthy)
-                httpContext.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                await JsonSerializer
+                    .SerializeAsync(responseStream, uiReport, Options.Value)
+                    .ConfigureAwait(false);
 
-            await JsonSerializer.SerializeAsync(responseStream, uiReport, Options.Value);
-            await httpContext.Response.BodyWriter.WriteAsync(responseStream.ToArray());
+                await httpContext
+                    .Response
+                    .BodyWriter
+                    .WriteAsync(responseStream.ToArray())
+                    .ConfigureAwait(false);
+            }
         }
         else
         {
-            await httpContext.Response.BodyWriter.WriteAsync(EmptyResponse);
+            await httpContext.Response.BodyWriter.WriteAsync(EmptyResponse).ConfigureAwait(false);
         }
     }
 
@@ -513,7 +554,10 @@ internal class TimeSpanConverter : JsonConverter<TimeSpan>
     /// <param name="typeToConvert"></param>
     /// <param name="options"></param>
     /// <returns></returns>
-    public override TimeSpan Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override TimeSpan Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options)
     {
         return default;
     }

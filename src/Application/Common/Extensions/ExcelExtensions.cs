@@ -13,7 +13,6 @@ using System.Threading.Tasks;
 using ClosedXML.Excel;
 using Microsoft.AspNetCore.Http;
 using NetCa.Application.Common.Exceptions;
-using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Extensions;
@@ -31,62 +30,71 @@ public static class ExcelExtensions
     /// <returns></returns>
     public static async Task<DataTable> FromXlsx(this IFormFile file, CancellationToken cancellationToken)
     {
-        await using var stream = new MemoryStream();
-        await file.CopyToAsync(stream, cancellationToken);
-
-        using var wb = new XLWorkbook(stream);
-
+        var stream = new MemoryStream();
         var dataTable = new DataTable();
-        var firstRow = true;
 
-        foreach (var row in wb.Worksheet(1).Rows())
+        await using (stream.ConfigureAwait(false))
         {
-            if (row.IsEmpty())
-                row.Cells().Clear();
+            await file.CopyToAsync(stream, cancellationToken).ConfigureAwait(false);
 
-            if (!row.Cells().Any())
-                break;
+            using var wb = new XLWorkbook(stream);
+            var firstRow = true;
 
-            if (firstRow)
+            foreach (var row in wb.Worksheet(1).Rows())
             {
-                foreach (var cell in row.Cells())
+                if (row.IsEmpty())
                 {
-                    dataTable.Columns.Add(cell.Value.ToString());
+                    row.Cells().Clear();
                 }
 
-                firstRow = false;
-            }
-            else
-            {
-                dataTable.Rows.Add();
-                var i = 0;
-
-                for (var j = 1; j <= dataTable.Columns.Count; j++)
+                if (!row.Cells().Any())
                 {
-                    var activeCell = $"{(char)(ConstantsPagination.CustomRuleAsciiAlphabet + j)}{dataTable.Rows.Count + 1}";
+                    break;
+                }
 
-                    var combinePattern = ConstantsRegex.Pattern.Replace(
-                        "{pattern}",
-                        ConstantsRegex.Char + ConstantsRegex.Numeric + " " + ConstantsRegex.Symbol);
-                    var pattern = new Regex(combinePattern);
-
-                    if (!string.IsNullOrWhiteSpace(row.Cells(activeCell).Select(x => x).FirstOrDefault()?.Value.ToString()))
+                if (firstRow)
+                {
+                    foreach (var cell in row.Cells())
                     {
-                        var isMatch = pattern.IsMatch(
-                            row.Cells(activeCell).Select(x => x).FirstOrDefault()?.Value.ToString() ?? string.Empty);
-
-                        if (!isMatch)
-                            throw new BadRequestException($"Only character [{ConstantsRegex.Char}], numeric [{ConstantsRegex.Numeric}], and symbol [{ConstantsRegex.Symbol}] can be accepted in cell {activeCell}");
+                        dataTable.Columns.Add(cell.Value.ToString());
                     }
 
-                    dataTable.Rows[^1][i] = row.Cells(activeCell).Select(x => x).FirstOrDefault()?.Value.ToString() ?? string.Empty;
+                    firstRow = false;
+                }
+                else
+                {
+                    dataTable.Rows.Add();
+                    var i = 0;
 
-                    i++;
+                    for (var j = 1; j <= dataTable.Columns.Count; j++)
+                    {
+                        var activeCell = $"{(char)(ConstantsPagination.CustomRuleAsciiAlphabet + j)}{dataTable.Rows.Count + 1}";
+
+                        var combinePattern = ConstantsRegex.Pattern.Replace(
+                            "{pattern}",
+                            ConstantsRegex.Char + ConstantsRegex.Numeric + " " + ConstantsRegex.Symbol);
+                        var pattern = new Regex(combinePattern);
+
+                        if (!string.IsNullOrWhiteSpace(row.Cells(activeCell).Select(x => x).FirstOrDefault()?.Value.ToString()))
+                        {
+                            var isMatch = pattern.IsMatch(
+                                row.Cells(activeCell).Select(x => x).FirstOrDefault()?.Value.ToString() ?? string.Empty);
+
+                            if (!isMatch)
+                            {
+                                throw new BadRequestException($"Only character [{ConstantsRegex.Char}], numeric [{ConstantsRegex.Numeric}], and symbol [{ConstantsRegex.Symbol}] can be accepted in cell {activeCell}");
+                            }
+                        }
+
+                        dataTable.Rows[^1][i] = row.Cells(activeCell).Select(x => x).FirstOrDefault()?.Value.ToString() ?? string.Empty;
+
+                        i++;
+                    }
                 }
             }
-        }
 
-        stream.Close();
+            stream.Close();
+        }
 
         return dataTable;
     }

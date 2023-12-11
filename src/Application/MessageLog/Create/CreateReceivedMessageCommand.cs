@@ -15,47 +15,41 @@ public class CreateReceivedMessageCommand : IRequest<Unit>
     /// Gets or sets Message
     /// </summary>
     public ReceivedMessageBroker Message { get; set; }
+}
 
+/// <summary>
+/// Handling CreateReceivedMessageCommand
+/// </summary>
+/// <remarks>
+/// Initializes a new instance of the <see cref="CreateReceivedMessageCommandHandler"/> class.
+/// </remarks>
+/// <param name="_context">Set context to perform CRUD into Database</param>
+/// <param name="_logger">Set logger to perform logging</param>
+public class CreateReceivedMessageCommandHandler(
+    IApplicationDbContext _context,
+    ILogger<CreateReceivedMessageCommandHandler> _logger
+) : IRequestHandler<CreateReceivedMessageCommand, Unit>
+{
     /// <summary>
-    /// Handling CreateReceivedMessageCommand
+    /// Handle Create Received Message Command
     /// </summary>
-    public class CreateReceivedMessageCommandHandler : IRequestHandler<CreateReceivedMessageCommand, Unit>
+    /// <param name="request">
+    /// The encapsulated request body
+    /// </param>
+    /// <param name="cancellationToken">
+    /// The cancellation token to perform cancel the operation
+    /// </param>
+    /// <returns></returns>
+    public async Task<Unit> Handle(
+        CreateReceivedMessageCommand request,
+        CancellationToken cancellationToken)
     {
-        private readonly IApplicationDbContext _context;
-        private readonly ILogger _logger;
+        _context.ReceivedMessageBroker.Add(request.Message);
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CreateReceivedMessageCommandHandler"/> class.
-        /// </summary>
-        /// <param name="context">Set context to perform CRUD into Database</param>
-        /// <param name="logger">Set logger to perform logging</param>
-        public CreateReceivedMessageCommandHandler(
-            IApplicationDbContext context,
-            ILogger<CreateReceivedMessageCommandHandler> logger)
-        {
-            _context = context;
-            _logger = logger;
-        }
+        await _context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        /// <summary>
-        /// Handle Create Received Message Command
-        /// </summary>
-        /// <param name="request">
-        /// The encapsulated request body
-        /// </param>
-        /// <param name="cancellationToken">
-        /// The cancellation token to perform cancel the operation
-        /// </param>
-        /// <returns></returns>
-        public async Task<Unit> Handle(CreateReceivedMessageCommand request, CancellationToken cancellationToken)
-        {
-            _context.ReceivedMessageBroker.Add(request.Message);
+        _logger.LogDebug("Save received message success");
 
-            await _context.SaveChangesAsync(cancellationToken);
-
-            _logger.LogDebug("Save received message success");
-
-            return Unit.Value;
-        }
+        return Unit.Value;
     }
 }

@@ -43,7 +43,11 @@ public class ProducerService : IProducerService
     /// <param name="logger"></param>
     /// <param name="redisService"></param>
     /// <param name="appSetting"></param>
-    public ProducerService(IServiceProvider serviceProvider, ILogger<ProducerService> logger, IRedisService redisService, AppSetting appSetting)
+    public ProducerService(
+        IServiceProvider serviceProvider,
+        ILogger<ProducerService> logger,
+        IRedisService redisService,
+        AppSetting appSetting)
     {
         _logger = logger;
         _appSetting = appSetting;
@@ -91,63 +95,96 @@ public class ProducerService : IProducerService
 
         try
         {
-            var connectionString = _appSetting.Messaging.AzureEventHubs
-                .Find(x => x.Topics.Exists(y => y.Value.NullSafeToLower() == topic.NullSafeToLower()))?
-                .ConnectionString;
+            var connectionString = _appSetting
+                .Messaging
+                .AzureEventHubs
+                .Find(
+                    x => x.Topics.Exists(y => y.Value.NullSafeToLower() == topic.NullSafeToLower()))
+                ?.ConnectionString;
 
             if (string.IsNullOrEmpty(connectionString))
             {
-                _logger.LogError("Failed to produce message with connection string empty or not found '{Topic}': ", topic);
+                _logger.LogError(
+                    "Failed to produce message with connection string empty or not found '{Topic}': ",
+                    topic);
                 return false;
             }
 
-            await using var producerClient = new EventHubProducerClient(connectionString, topic, _options);
-            var data = new EventData(Encoding.UTF8.GetBytes(message));
+            var producerClient = new EventHubProducerClient(connectionString, topic, _options);
+            await using (producerClient.ConfigureAwait(false))
+            {
+                var data = new EventData(Encoding.UTF8.GetBytes(message));
 
-            using var eventBatch = await producerClient.CreateBatchAsync();
-            eventBatch.TryAdd(data);
-            await producerClient.SendAsync(eventBatch);
+                using var eventBatch = await producerClient
+                    .CreateBatchAsync()
+                    .ConfigureAwait(false);
+                eventBatch.TryAdd(data);
+                await producerClient.SendAsync(eventBatch).ConfigureAwait(false);
 
-            result = true;
+                result = true;
 
-            _logger.LogDebug("Sent to topic: {Topic}, partition: {Partition}, offset: {Offset}, message: \n {Message}", topic, data.PartitionKey, data.Offset, message);
+                _logger.LogDebug(
+                    "Sent to topic: {Topic}, partition: {Partition}, offset: {Offset}, message: \n {Message}",
+                    topic,
+                    data.PartitionKey,
+                    data.Offset,
+                    message);
+            }
 
             try
             {
                 if (_saveToDb)
-                    await SaveMessageToDb(topic, message, true);
+                {
+                    await SaveMessageToDb(topic, message, true).ConfigureAwait(false);
+                }
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Failed to save produce message with topic '{Topic}': {Message}", topic, e.Message);
+                _logger.LogError(
+                    e,
+                    "Failed to save produce message with topic '{Topic}': {Message}",
+                    topic,
+                    e.Message);
             }
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Failed to produce message with topic '{Topic}': {Message}", topic, e.Message);
+            _logger.LogError(
+                e,
+                "Failed to produce message with topic '{Topic}': {Message}",
+                topic,
+                e.Message);
 
             try
             {
-                var redisMessage = new MessageBrokerDto
-                {
-                    Name = topic,
-                    Value = message
-                };
+                var redisMessage = new MessageBrokerDto { Name = topic, Value = message };
 
-                var value = JsonConvert.SerializeObject(redisMessage, JsonExtensions.SerializerSettings());
-                await _redisService.ListRightPushAsync(ConstantsRedis.SubKeyProduceMessage, value);
+                var value = JsonConvert.SerializeObject(
+                    redisMessage,
+                    JsonExtensions.SerializerSettings());
+                await _redisService
+                    .ListRightPushAsync(ConstantsRedis.SubKeyProduceMessage, value)
+                    .ConfigureAwait(false);
             }
             catch (Exception ex1)
             {
-                _logger.LogError(ex1, "Failed to save message with topic '{Topic}' to Redis: {Message}", topic, ex1.Message);
+                _logger.LogError(
+                    ex1,
+                    "Failed to save message with topic '{Topic}' to Redis: {Message}",
+                    topic,
+                    ex1.Message);
 
                 try
                 {
-                    await SaveMessageToDb(topic, message);
+                    await SaveMessageToDb(topic, message).ConfigureAwait(false);
                 }
                 catch (Exception ex2)
                 {
-                    _logger.LogError(ex2, "Failed to save message with topic '{Topic}' to database: {Message}", topic, ex2.Message);
+                    _logger.LogError(
+                        ex2,
+                        "Failed to save message with topic '{Topic}' to database: {Message}",
+                        topic,
+                        ex2.Message);
                 }
             }
         }
@@ -166,6 +203,8 @@ public class ProducerService : IProducerService
             IsSend = isSend
         };
 
-        await _mediator.Send(new CreateSendMessageCommand { MessageBroker = record });
+        await _mediator
+            .Send(new CreateSendMessageCommand { MessageBroker = record })
+            .ConfigureAwait(false);
     }
 }

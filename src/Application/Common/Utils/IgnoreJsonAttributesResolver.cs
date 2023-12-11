@@ -1,4 +1,10 @@
-﻿using System;
+﻿// -----------------------------------------------------------------------------------
+// IgnoreJsonAttributesResolver.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
+using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;

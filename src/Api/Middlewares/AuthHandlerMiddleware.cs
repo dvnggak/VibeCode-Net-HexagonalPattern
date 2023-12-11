@@ -22,25 +22,17 @@ namespace NetCa.Api.Middlewares;
 /// <summary>
 /// AuthHandlerMiddleware
 /// </summary>
-public class AuthHandlerMiddleware
+/// <remarks>
+/// Initializes a new instance of the <see cref="AuthHandlerMiddleware"/> class.
+/// </remarks>
+/// <param name="_next"></param>
+/// <param name="_appSetting"></param>
+/// <param name="_logger"></param>
+public class AuthHandlerMiddleware(
+    RequestDelegate _next,
+    AppSetting _appSetting,
+    ILogger<AuthHandlerMiddleware> _logger)
 {
-    private readonly RequestDelegate _next;
-    private readonly AppSetting _appSetting;
-    private readonly ILogger<AuthHandlerMiddleware> _logger;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AuthHandlerMiddleware"/> class.
-    /// </summary>
-    /// <param name="next"></param>
-    /// <param name="appSetting"></param>
-    /// <param name="logger"></param>
-    public AuthHandlerMiddleware(RequestDelegate next, AppSetting appSetting, ILogger<AuthHandlerMiddleware> logger)
-    {
-        _next = next;
-        _appSetting = appSetting;
-        _logger = logger;
-    }
-
     /// <summary>
     /// Invoke
     /// </summary>
@@ -48,29 +40,30 @@ public class AuthHandlerMiddleware
     /// <returns></returns>
     public async Task Invoke(HttpContext context)
     {
-        var whitelistPathSegment = _appSetting
-            .AuthorizationServer
-            .WhiteListPathSegment?.Split(",").ToList() ?? new List<string>();
-        var requiredCheck = !whitelistPathSegment.Any(item => context.Request.Path.StartsWithSegments(item));
+        var whitelistPathSegment =
+            _appSetting.AuthorizationServer.WhiteListPathSegment?.Split(",").ToList() ?? [];
+        var requiredCheck = !whitelistPathSegment.Exists(
+            item => context.Request.Path.StartsWithSegments(item));
 
         if (requiredCheck)
         {
             _logger.LogDebug("Authenticating");
-            var auth = await CheckAuthAsync(context);
+            var auth = await CheckAuthAsync(context).ConfigureAwait(false);
             if (!auth.Succeeded)
             {
-                await context.ChallengeAsync();
+                await context.ChallengeAsync().ConfigureAwait(false);
                 return;
             }
         }
 
-        await _next(context);
+        await _next(context).ConfigureAwait(false);
     }
 
     private static async Task<AuthenticateResult> CheckAuthAsync(HttpContext context)
     {
         var auth = context.RequestServices.GetRequiredService<IAuthenticationService>();
-        return await auth.AuthenticateAsync(context, scheme: JwtBearerDefaults.AuthenticationScheme);
+        return await auth.AuthenticateAsync(context, scheme: JwtBearerDefaults.AuthenticationScheme)
+            .ConfigureAwait(false);
     }
 }
 
@@ -86,6 +79,7 @@ public static class AuthHandlerMiddlewareExtensions
     public static void UseAuthHandler(this IApplicationBuilder builder)
     {
         builder.UseAuthentication();
+        builder.UseAuthorization();
         builder.UseMiddleware<AuthHandlerMiddleware>();
     }
 
@@ -119,11 +113,13 @@ public static class AuthHandlerMiddlewareExtensions
 
         services.AddAuthorization(options =>
         {
-            var policy = appSetting.AuthorizationServer.Policy ?? new List<Policy>();
+            var policy = appSetting.AuthorizationServer.Policy ?? [];
             policy.ForEach(p =>
             {
                 if (p != null)
+                {
                     options.AddPolicy(p.Name, pol => pol.Requirements.Add(new Permission(p.Name)));
+                }
             });
         });
 
@@ -154,7 +150,7 @@ public class AuthorizationPolicyProvider : DefaultAuthorizationPolicyProvider
     {
         SemaphoreSlim.Wait();
 
-        var policy = await base.GetPolicyAsync(policyName);
+        var policy = await base.GetPolicyAsync(policyName).ConfigureAwait(false);
 
         if (policy == null)
         {

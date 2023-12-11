@@ -2,6 +2,10 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 namespace NetCa.Domain.Constants;
+
+/// <summary>
+/// ConstantsEngineSystem
+/// </summary>
 public abstract class ConstantsEngineSystem
 {
     /// <summary>

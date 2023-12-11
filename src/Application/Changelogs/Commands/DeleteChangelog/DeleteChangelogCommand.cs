@@ -17,27 +17,19 @@ public class DeleteChangelogCommand : IRequest<bool>
     /// <summary>
     /// Handling DeleteChangelogCommand
     /// </summary>
-    public class DeleteChangelogCommandHandler : IRequestHandler<DeleteChangelogCommand, bool>
+    /// <remarks>
+    /// Initializes a new instance of the <see cref="DeleteChangelogCommandHandler"/> class.
+    /// </remarks>
+    /// <param name="_context">Set context to perform CRUD into Database</param>
+    /// <param name="_logger">Set logger to perform logging</param>
+    /// <param name="_appSetting">Set dateTime to get Application Setting</param>
+    /// <returns></returns>
+    public class DeleteChangelogCommandHandler(
+        IApplicationDbContext _context,
+        ILogger<DeleteChangelogCommandHandler> _logger,
+        AppSetting _appSetting
+    ) : IRequestHandler<DeleteChangelogCommand, bool>
     {
-        private readonly IApplicationDbContext _context;
-        private readonly ILogger _logger;
-        private readonly AppSetting _appSetting;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DeleteChangelogCommandHandler"/> class.
-        /// </summary>
-        /// <param name="context">Set context to perform CRUD into Database</param>
-        /// <param name="logger">Set logger to perform logging</param>
-        /// <param name="appSetting">Set dateTime to get Application Setting</param>
-        /// <returns></returns>
-        public DeleteChangelogCommandHandler(
-            IApplicationDbContext context, ILogger<DeleteChangelogCommandHandler> logger, AppSetting appSetting)
-        {
-            _context = context;
-            _logger = logger;
-            _appSetting = appSetting;
-        }
-
         /// <summary>
         /// Handle
         /// </summary>
@@ -48,19 +40,23 @@ public class DeleteChangelogCommand : IRequest<bool>
         /// The cancellation token to perform cancel the operation
         /// </param>
         /// <returns>A bool true or false</returns>
-        public async Task<bool> Handle(DeleteChangelogCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(
+            DeleteChangelogCommand request,
+            CancellationToken cancellationToken)
         {
-            bool status = false;
+            var status = false;
 
             try
             {
-                int lifeTime = _appSetting.DataLifetime.Changelog;
+                var lifeTime = _appSetting.DataLifetime.Changelog;
 
                 var date = DateTime.Now.AddDays(-lifeTime);
 
-                await _context.Changelogs
+                await _context
+                    .Changelogs
                     .Where(x => date > x.ChangeDate)
-                    .DeleteAsync(cancellationToken);
+                    .DeleteAsync(cancellationToken)
+                    .ConfigureAwait(false);
 
                 status = true;
             }

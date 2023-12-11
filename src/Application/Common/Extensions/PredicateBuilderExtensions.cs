@@ -103,7 +103,7 @@ public static class PredicateBuilderExtensions
 
         private ParameterRebinder(Dictionary<ParameterExpression, ParameterExpression> map)
         {
-            this.map = map ?? new Dictionary<ParameterExpression, ParameterExpression>();
+            this.map = map ?? [];
         }
 
         /// <summary>
@@ -119,8 +119,10 @@ public static class PredicateBuilderExtensions
 
         protected override Expression VisitParameter(ParameterExpression node)
         {
-            if (map.TryGetValue(node, out ParameterExpression replacement))
+            if (map.TryGetValue(node, out var replacement))
+            {
                 node = replacement;
+            }
 
             return base.VisitParameter(node);
         }

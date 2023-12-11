@@ -89,7 +89,9 @@ public class HttpHandler : DelegatingHandler
         if (UsingCircuitBreaker || UsingWaitRetry)
         {
             if (UsingCircuitBreaker)
+            {
                 _circuitBreaker ??= GetCircuitBreakerPolicy(ExceptionAllowed, DurationOfBreak, HandleType);
+            }
 
             if (UsingWaitRetry)
             {
@@ -101,13 +103,13 @@ public class HttpHandler : DelegatingHandler
                     Polly.Policy.WrapAsync(_circuitBreaker, retryPolicy) :
                     Polly.Policy.WrapAsync(retryPolicy);
 
-                return await policy.ExecuteAsync(() => base.SendAsync(request, cancellationToken));
+                return await policy.ExecuteAsync(() => base.SendAsync(request, cancellationToken)).ConfigureAwait(false);
             }
 
-            return await _circuitBreaker.ExecuteAsync(() => base.SendAsync(request, cancellationToken));
+            return await _circuitBreaker.ExecuteAsync(() => base.SendAsync(request, cancellationToken)).ConfigureAwait(false);
         }
 
-        return await base.SendAsync(request, cancellationToken);
+        return await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     private static PolicyBuilder<HttpResponseMessage> GetPolicyBuilder(Func<Exception, bool> action)
@@ -127,7 +129,9 @@ public class HttpHandler : DelegatingHandler
         return GetPolicyBuilder(ex =>
         {
             if (ex.InnerException is TimeoutException)
+            {
                 return true;
+            }
 
             return ex switch
             {
@@ -145,7 +149,9 @@ public class HttpHandler : DelegatingHandler
         return GetPolicyBuilder(ex =>
         {
             if (ex.GetType() == handleType)
+            {
                 return true;
+            }
 
             return ex switch
             {

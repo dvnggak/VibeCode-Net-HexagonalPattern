@@ -22,21 +22,31 @@ public static class QuartzService
     /// <param name="jobName"></param>
     /// <param name="appSetting"></param>
     /// <exception cref="Exception">Exception</exception>
-    public static void AddJobAndTrigger(this IServiceCollectionQuartzConfigurator quartz, string jobName, AppSetting appSetting)
+    public static void AddJobAndTrigger(
+        this IServiceCollectionQuartzConfigurator quartz,
+        string jobName,
+        AppSetting appSetting)
     {
         var job = appSetting.BackgroundJob.Jobs.Find(x => x.Name.Equals(jobName));
         var type = Type.GetType($"{appSetting.App.Namespace}.Infrastructure.Jobs.{jobName}");
 
         if (job == null || type == null)
-            throw new ArgumentNullException($"No Quartz.NET Cron schedule found for {jobName} in configuration");
+        {
+            throw new ArgumentNullException(
+                $"No Quartz.NET Cron schedule found for {jobName} in configuration");
+        }
 
         if (job is { IsEnable: false })
+        {
             return;
+        }
 
         if ((job.Parameters?.Count ?? 0) > 0)
         {
             for (byte i = 0; i < job.Parameters.Count; i++)
+            {
                 quartz.AddJob(type, job, appSetting, i, job.Parameters[i]);
+            }
         }
         else
         {
@@ -69,10 +79,7 @@ public static class QuartzService
 
         if (parameter != null)
         {
-            var jobDataMap = new JobDataMap
-            {
-                { "parameter", parameter }
-            };
+            var jobDataMap = new JobDataMap { { "parameter", parameter } };
 
             quartz.AddJob(type, jobKey, configure => configure.SetJobData(jobDataMap));
         }
@@ -81,19 +88,25 @@ public static class QuartzService
             quartz.AddJob(type, jobKey);
         }
 
-        var trigger = job.IsParallel && appSetting.BackgroundJob.UsePersistentStore ?
-            $"{jobNameWithIndex}:{appSetting.BackgroundJob.HostName}" :
-            jobNameWithIndex;
+        var trigger =
+            job.IsParallel && appSetting.BackgroundJob.UsePersistentStore
+                ? $"{jobNameWithIndex}:{appSetting.BackgroundJob.HostName}"
+                : jobNameWithIndex;
         trigger = $"{trigger}_Trigger";
 
-        quartz.AddTrigger(opts => opts
-            .ForJob(jobKey)
-            .WithDescription(job.Description)
-            .WithIdentity(trigger, group)
-            .WithCronSchedule(job.Schedule, x =>
-            {
-                if (job.IgnoreMisfire)
-                    x.WithMisfireHandlingInstructionDoNothing();
-            }));
+        quartz.AddTrigger(
+            opts =>
+                opts.ForJob(jobKey)
+                    .WithDescription(job.Description)
+                    .WithIdentity(trigger, group)
+                    .WithCronSchedule(
+                        job.Schedule,
+                        x =>
+                        {
+                            if (job.IgnoreMisfire)
+                            {
+                                x.WithMisfireHandlingInstructionDoNothing();
+                            }
+                        }));
     }
 }

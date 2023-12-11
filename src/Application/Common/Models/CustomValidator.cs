@@ -22,7 +22,7 @@ public static class CustomValidator
         {
             if (unValidatedGuid != Guid.Empty && unValidatedGuid != null)
             {
-                return Guid.TryParse(unValidatedGuid.ToString(), out Guid v);
+                return Guid.TryParse(unValidatedGuid.ToString(), out var v);
             }
 
             return ignoreNull;

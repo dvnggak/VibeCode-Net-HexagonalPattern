@@ -42,7 +42,11 @@ public class RateLimitPolicyAttribute : Attribute
         set
         {
             if (value < 1)
-                throw new ArgumentException("Number Of Executions must be higher than 1.", nameof(value));
+            {
+                throw new ArgumentException(
+                    "Number Of Executions must be higher than 1.",
+                    nameof(value));
+            }
 
             _numberOfAllowedExecutions = value;
         }
@@ -58,7 +62,11 @@ public class RateLimitPolicyAttribute : Attribute
         set
         {
             if (value < 1)
-                throw new ArgumentException("Duration limit must be higher than 1 second.", nameof(value));
+            {
+                throw new ArgumentException(
+                    "Duration limit must be higher than 1 second.",
+                    nameof(value));
+            }
 
             _durationLimit = value;
         }
@@ -74,7 +82,9 @@ public class RateLimitPolicyAttribute : Attribute
         set
         {
             if (value < 1)
+            {
                 throw new ArgumentException("Burst value must be higher than 1.", nameof(value));
+            }
 
             _burst = value;
         }
@@ -87,24 +97,20 @@ public class RateLimitPolicyAttribute : Attribute
 /// </summary>
 /// <typeparam name="TRequest"></typeparam>
 /// <typeparam name="TResponse"></typeparam>
-public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+/// <remarks>
+/// Initializes a new instance of the <see cref="RateLimitPolicyBehavior{TRequest, TResponse}"/> class.
+/// </remarks>
+/// <param name="appSetting"></param>
+/// <param name="_environment"></param>
+public class RateLimitPolicyBehavior<TRequest, TResponse>(
+    AppSetting appSetting,
+    IWebHostEnvironment _environment
+) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    private readonly RateLimit _rateLimitPolicy;
-    private readonly IWebHostEnvironment _environment;
+    private readonly RateLimit _rateLimitPolicy = appSetting.ResiliencyPolicy.RateLimit;
 
     private AsyncRateLimitPolicy<TResponse> _rateLimit;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="RateLimitPolicyBehavior{TRequest, TResponse}"/> class.
-    /// </summary>
-    /// <param name="appSetting"></param>
-    /// <param name="environment"></param>
-    public RateLimitPolicyBehavior(AppSetting appSetting, IWebHostEnvironment environment)
-    {
-        _rateLimitPolicy = appSetting.ResiliencyPolicy.RateLimit;
-        _environment = environment;
-    }
 
     /// <summary>
     /// Handle
@@ -114,22 +120,34 @@ public class RateLimitPolicyBehavior<TRequest, TResponse> : IPipelineBehavior<TR
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     public async Task<TResponse> Handle(
-        TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+        TRequest request,
+        RequestHandlerDelegate<TResponse> next,
+        CancellationToken cancellationToken)
     {
         if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
-            return await next();
+        {
+            return await next().ConfigureAwait(false);
+        }
 
         var rateLimitAttr = typeof(TRequest).GetCustomAttribute<RateLimitPolicyAttribute>();
 
-        if ((rateLimitAttr != null && !rateLimitAttr.Enabled) ||
-            (rateLimitAttr == null && !_rateLimitPolicy.Enabled))
-            return await next();
+        if (
+            (rateLimitAttr != null && !rateLimitAttr.Enabled)
+            || (rateLimitAttr == null && !_rateLimitPolicy.Enabled)
+        )
+        {
+            return await next().ConfigureAwait(false);
+        }
 
-        _rateLimit ??= Polly.Policy.RateLimitAsync<TResponse>(
-            rateLimitAttr?.NumberOfAllowedExecutions ?? _rateLimitPolicy.NumberOfAllowedExecutions,
-            TimeSpan.FromSeconds(rateLimitAttr?.DurationLimit ?? _rateLimitPolicy.DurationLimit),
-            rateLimitAttr?.Burst ?? _rateLimitPolicy.Burst);
+        _rateLimit ??= Polly
+            .Policy
+            .RateLimitAsync<TResponse>(
+                rateLimitAttr?.NumberOfAllowedExecutions
+                    ?? _rateLimitPolicy.NumberOfAllowedExecutions,
+                TimeSpan.FromSeconds(
+                    rateLimitAttr?.DurationLimit ?? _rateLimitPolicy.DurationLimit),
+                rateLimitAttr?.Burst ?? _rateLimitPolicy.Burst);
 
-        return await _rateLimit.ExecuteAsync(() => next());
+        return await _rateLimit.ExecuteAsync(() => next()).ConfigureAwait(false);
     }
 }

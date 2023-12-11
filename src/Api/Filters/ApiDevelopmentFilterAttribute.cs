@@ -37,8 +37,12 @@ public class ApiDevelopmentFilterAttribute : ActionFilterAttribute
         logger.LogDebug("Accessing {Ctrl} {Action}", ctrl, action);
 
         if (!env)
-            await next();
+        {
+            await next().ConfigureAwait(false);
+        }
         else
+        {
             context.Result = new NotFoundResult();
+        }
     }
 }

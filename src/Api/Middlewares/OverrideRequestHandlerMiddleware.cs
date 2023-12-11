@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Interfaces;
-using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 
 namespace NetCa.Api.Middlewares;
@@ -55,7 +54,7 @@ public class OverrideRequestHandlerMiddleware
 
             if (!string.IsNullOrEmpty(requestIfNoneMatch))
             {
-                var encodedEntity = await _redisService.GetAsync(requestIfNoneMatch);
+                var encodedEntity = await _redisService.GetAsync(requestIfNoneMatch).ConfigureAwait(false);
                 if (!string.IsNullOrEmpty(encodedEntity))
                 {
                     const int code = (int)HttpStatusCode.NotModified;
@@ -65,7 +64,7 @@ public class OverrideRequestHandlerMiddleware
             }
         }
 
-        await _next(context);
+        await _next(context).ConfigureAwait(false);
     }
 }
 

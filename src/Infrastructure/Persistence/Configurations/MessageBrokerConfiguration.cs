@@ -1,3 +1,9 @@
+// -----------------------------------------------------------------------------------
+// MessageBrokerConfiguration.cs 2023
+// Copyright DAD RnD. All rights reserved.
+// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NetCa.Domain.Entities;

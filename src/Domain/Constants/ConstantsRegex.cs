@@ -2,6 +2,10 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 namespace NetCa.Domain.Constants;
+
+/// <summary>
+/// ConstantsRegex
+/// </summary>
 public abstract class ConstantsRegex
 {
     /// <summary>
@@ -23,5 +27,4 @@ public abstract class ConstantsRegex
     /// RegexSymbol
     /// </summary>
     public const string Symbol = @"\&()@_:;/.-";
-
 }

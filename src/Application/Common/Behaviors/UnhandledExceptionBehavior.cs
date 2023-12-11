@@ -20,22 +20,19 @@ namespace NetCa.Application.Common.Behaviors;
 /// </summary>
 /// <typeparam name="TRequest"></typeparam>
 /// <typeparam name="TResponse"></typeparam>
-public class UnhandledExceptionBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+/// <remarks>
+/// Initializes a new instance of the <see cref="UnhandledExceptionBehavior{TRequest, TResponse}"/> class.
+/// </remarks>
+/// <param name="logger"></param>
+/// <param name="appSetting"></param>
+public class UnhandledExceptionBehavior<TRequest, TResponse>(
+    ILogger<TRequest> logger,
+    AppSetting appSetting
+) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    private readonly ILogger<TRequest> _logger;
-    private readonly AppSetting _appSetting;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="UnhandledExceptionBehavior{TRequest, TResponse}"/> class.
-    /// </summary>
-    /// <param name="logger"></param>
-    /// <param name="appSetting"></param>
-    public UnhandledExceptionBehavior(ILogger<TRequest> logger, AppSetting appSetting)
-    {
-        _logger = logger;
-        _appSetting = appSetting;
-    }
+    private readonly ILogger<TRequest> _logger = logger;
+    private readonly AppSetting _appSetting = appSetting;
 
     /// <summary>
     /// Handle
@@ -45,11 +42,13 @@ public class UnhandledExceptionBehavior<TRequest, TResponse> : IPipelineBehavior
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     public async Task<TResponse> Handle(
-        TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+        TRequest request,
+        RequestHandlerDelegate<TResponse> next,
+        CancellationToken cancellationToken)
     {
         try
         {
-            return await next();
+            return await next().ConfigureAwait(false);
         }
         catch (Exception ex)
         {
