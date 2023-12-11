@@ -92,6 +92,7 @@ public class BulkheadPolicyBehavior<TRequest, TResponse>(
 ) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
+    private readonly string _env = appSetting.Environment;
     private readonly Bulkhead _bulkHeadPolicy = appSetting.ResiliencyPolicy.Bulkhead;
     private readonly string _requestName = typeof(TRequest).Name;
 
@@ -119,6 +120,7 @@ public class BulkheadPolicyBehavior<TRequest, TResponse>(
         if (
             (bulkHeadAttr != null && !bulkHeadAttr.Enabled)
             || (bulkHeadAttr == null && !_bulkHeadPolicy.Enabled)
+            || !_env.Equals(ConstantsEnvironment.IsProduction)
         )
         {
             return await next().ConfigureAwait(false);

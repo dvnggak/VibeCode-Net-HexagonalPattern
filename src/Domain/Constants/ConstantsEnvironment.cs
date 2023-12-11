@@ -14,6 +14,11 @@ public abstract class ConstantsEnvironment
     public const string NameTest = "Test";
 
     /// <summary>
+    /// IsProduction
+    /// </summary>
+    public const string IsProduction = "Production";
+
+    /// <summary>
     /// ApplicationName
     /// </summary>
     public const string ApplicationName = "NetCa.Api";

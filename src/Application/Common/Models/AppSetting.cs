@@ -57,6 +57,11 @@ public record AppSetting
     public ResiliencyPolicy ResiliencyPolicy { get; set; } = new ();
 
     /// <summary>
+    /// Gets or sets Environment
+    /// </summary>
+    public string Environment { get; set; } = "Development";
+
+    /// <summary>
     /// Gets or sets connectionStrings
     /// </summary>
     /// <returns></returns>
