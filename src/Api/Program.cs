@@ -18,6 +18,7 @@ using Serilog;
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Host.UseSerilog((hostingContext, loggerConfiguration) =>
 {
     loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration);
@@ -26,14 +27,16 @@ builder.Host.UseSerilog((hostingContext, loggerConfiguration) =>
 builder.Configuration.AddJsonFile("appsettings.json", optional: true, true);
 builder.Configuration.AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, false);
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, true);
+
 builder.Configuration.AddEnvironmentVariables();
 builder.Configuration.AddCommandLine(args);
 
 var appSetting = builder.Configuration.Get<AppSetting>();
 
-builder.Services.AddApiServices(builder.Environment, builder.WebHost, appSetting);
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Environment, appSetting);
+builder.Services.AddApiServices(builder.Environment, builder.WebHost, appSetting);
+
 builder.Services.AddMvc(options => options.EnableEndpointRouting = false);
 
 var app = builder.Build();
@@ -45,6 +48,7 @@ if (app.Environment.IsDevelopment())
     app.UseMigrationsHandler(app.Environment, appSetting);
     app.UseDeveloperExceptionPage();
     app.UseMigrationsEndPoint();
+
     RegisteredServicesPage(app, builder.Services);
 
     var option = new RewriteOptions();
@@ -58,8 +62,7 @@ else
 }
 
 app.UseHealthCheck();
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseHttpsRedirection();
 app.UseResponseCompression();
 
 if (!appSetting.IsEnableDetailError)
@@ -91,7 +94,6 @@ else
 }
 
 app.UseOverrideRequestHandler();
-
 app.UseOverrideResponseHandler();
 
 app.UseOpenApi(x =>

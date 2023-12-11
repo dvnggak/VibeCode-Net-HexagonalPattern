@@ -16,19 +16,12 @@ namespace NetCa.Api.Middlewares;
 /// <summary>
 /// AuthHandlerMiddlewareLocal
 /// </summary>
-public class AuthHandlerMiddlewareLocal
+/// <remarks>
+/// Initializes a new instance of the <see cref="AuthHandlerMiddlewareLocal"/> class.
+/// </remarks>
+/// <param name="_next"></param>
+public class AuthHandlerMiddlewareLocal(RequestDelegate _next)
 {
-    private readonly RequestDelegate _next;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AuthHandlerMiddlewareLocal"/> class.
-    /// </summary>
-    /// <param name="next"></param>
-    public AuthHandlerMiddlewareLocal(RequestDelegate next)
-    {
-        _next = next;
-    }
-
     /// <summary>
     /// Invoke
     /// </summary>
@@ -52,6 +45,7 @@ public static class AuthHandlerMiddlewareLocalExtensions
     public static void UseLocalAuthHandler(this IApplicationBuilder builder)
     {
         builder.UseAuthentication();
+        builder.UseAuthorization();
         builder.UseMiddleware<AuthHandlerMiddlewareLocal>();
     }
 

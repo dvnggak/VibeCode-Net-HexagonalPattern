@@ -24,6 +24,7 @@ using Newtonsoft.Json.Serialization;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using Serilog;
+using ZymLabs.NSwag.FluentValidation;
 
 namespace NetCa.Api;
 
@@ -39,7 +40,8 @@ public static class DependencyInjection
     /// <param name="environment"></param>
     /// <param name="webHost"></param>
     /// <param name="appSetting"></param>
-    public static void AddApiServices(
+    /// <returns></returns>
+    public static IServiceCollection AddApiServices(
         this IServiceCollection services,
         IWebHostEnvironment environment,
         ConfigureWebHostBuilder webHost,
@@ -65,10 +67,14 @@ public static class DependencyInjection
         services.AddApplicationInsightsTelemetry();
         services.AddDatabaseDeveloperPageExceptionFilter();
         services.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
+
         services.AddSingleton(appSetting);
+
         services.AddDistributedMemoryCache();
         services.AddMemoryCache();
+
         services.AddHttpContextAccessor();
+
         services.AddScoped<ApiDevelopmentFilterAttribute>();
         services.AddScoped<ApiAuthenticationFilterAttribute>();
         services.AddScoped<ApiAuthorizeFilterAttribute>();
@@ -81,6 +87,14 @@ public static class DependencyInjection
         {
             services.AddPermissions(appSetting);
         }
+
+        services.AddScoped(provider =>
+        {
+            var validationRules = provider.GetService<IEnumerable<FluentValidationRule>>();
+            var loggerFactory = provider.GetService<ILoggerFactory>();
+
+            return new FluentValidationSchemaProcessor(provider, validationRules, loggerFactory);
+        });
 
         services.AddMvcCore();
 
@@ -140,7 +154,6 @@ public static class DependencyInjection
             });
 
         services
-            .AddFluentValidationClientsideAdapters()
             .AddValidatorsFromAssemblyContaining<IApplicationDbContext>()
             .AddFluentValidationClientsideAdapters();
 
@@ -172,40 +185,52 @@ public static class DependencyInjection
             options.SuppressModelStateInvalidFilter = true;
         });
 
-        services.AddOpenApiDocument(configure =>
-        {
-            if (environment.IsProduction())
+        services.AddOpenApiDocument(
+            (configure, sp) =>
             {
-                configure.OperationProcessors.Insert(0, new MyControllerProcessor());
-            }
-
-            configure.Title = appSetting.App.Title;
-            configure.Description = appSetting.App.Description;
-            configure.Version = appSetting.App.Version;
-            configure.AllowNullableBodyParameters = false;
-            configure.AddSecurity(
-                "JWT",
-                Enumerable.Empty<string>(),
-                new OpenApiSecurityScheme
+                if (environment.IsProduction())
                 {
-                    Type = OpenApiSecuritySchemeType.ApiKey,
-                    Name = "Authorization",
-                    In = OpenApiSecurityApiKeyLocation.Header,
-                    Description = "Type into the text box: Bearer {your JWT token}."
-                });
+                    configure.OperationProcessors.Insert(0, new MyControllerProcessor());
+                }
 
-            configure.OperationProcessors.Add(new AspNetCoreOperationSecurityScopeProcessor("JWT"));
-            configure.PostProcess = document =>
-            {
-                document.Info.Contact = new OpenApiContact
+                configure.Title = appSetting.App.Title;
+                configure.Description = appSetting.App.Description;
+                configure.Version = appSetting.App.Version;
+                configure.AllowNullableBodyParameters = false;
+
+                configure.AddSecurity(
+                    "JWT",
+                    Enumerable.Empty<string>(),
+                    new OpenApiSecurityScheme
+                    {
+                        Type = OpenApiSecuritySchemeType.ApiKey,
+                        Name = "Authorization",
+                        In = OpenApiSecurityApiKeyLocation.Header,
+                        Description = "Type into the text box: Bearer {your JWT token}."
+                    });
+
+                configure
+                    .OperationProcessors
+                    .Add(new AspNetCoreOperationSecurityScopeProcessor("JWT"));
+
+                configure.PostProcess = document =>
                 {
-                    Name = appSetting.App.AppContact.Company,
-                    Email = appSetting.App.AppContact.Email,
-                    Url = appSetting.App.AppContact.Uri
+                    document.Info.Contact = new OpenApiContact
+                    {
+                        Name = appSetting.App.AppContact.Company,
+                        Email = appSetting.App.AppContact.Email,
+                        Url = appSetting.App.AppContact.Uri
+                    };
                 };
-            };
-        });
 
-        services.AddEndpointsApiExplorer();
+                // Add the fluent validations schema processor
+                var fluentValidationSchemaProcessor = sp.CreateScope()
+                    .ServiceProvider
+                    .GetRequiredService<FluentValidationSchemaProcessor>();
+
+                configure.SchemaSettings.SchemaProcessors.Add(fluentValidationSchemaProcessor);
+            });
+
+        return services;
     }
 }

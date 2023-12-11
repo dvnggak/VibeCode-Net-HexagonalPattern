@@ -22,28 +22,17 @@ namespace NetCa.Api.Middlewares;
 /// <summary>
 /// AuthHandlerMiddleware
 /// </summary>
-public class AuthHandlerMiddleware
+/// <remarks>
+/// Initializes a new instance of the <see cref="AuthHandlerMiddleware"/> class.
+/// </remarks>
+/// <param name="_next"></param>
+/// <param name="_appSetting"></param>
+/// <param name="_logger"></param>
+public class AuthHandlerMiddleware(
+    RequestDelegate _next,
+    AppSetting _appSetting,
+    ILogger<AuthHandlerMiddleware> _logger)
 {
-    private readonly RequestDelegate _next;
-    private readonly AppSetting _appSetting;
-    private readonly ILogger<AuthHandlerMiddleware> _logger;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AuthHandlerMiddleware"/> class.
-    /// </summary>
-    /// <param name="next"></param>
-    /// <param name="appSetting"></param>
-    /// <param name="logger"></param>
-    public AuthHandlerMiddleware(
-        RequestDelegate next,
-        AppSetting appSetting,
-        ILogger<AuthHandlerMiddleware> logger)
-    {
-        _next = next;
-        _appSetting = appSetting;
-        _logger = logger;
-    }
-
     /// <summary>
     /// Invoke
     /// </summary>
@@ -90,6 +79,7 @@ public static class AuthHandlerMiddlewareExtensions
     public static void UseAuthHandler(this IApplicationBuilder builder)
     {
         builder.UseAuthentication();
+        builder.UseAuthorization();
         builder.UseMiddleware<AuthHandlerMiddleware>();
     }
 
