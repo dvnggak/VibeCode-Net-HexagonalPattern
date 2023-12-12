@@ -110,7 +110,10 @@ public class BulkheadPolicyBehavior<TRequest, TResponse>(
         RequestHandlerDelegate<TResponse> next,
         CancellationToken cancellationToken)
     {
-        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
+        if (
+            _environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest)
+            || !_env.Equals(ConstantsEnvironment.IsProduction)
+        )
         {
             return await next().ConfigureAwait(false);
         }
@@ -120,7 +123,6 @@ public class BulkheadPolicyBehavior<TRequest, TResponse>(
         if (
             (bulkHeadAttr != null && !bulkHeadAttr.Enabled)
             || (bulkHeadAttr == null && !_bulkHeadPolicy.Enabled)
-            || !_env.Equals(ConstantsEnvironment.IsProduction)
         )
         {
             return await next().ConfigureAwait(false);
