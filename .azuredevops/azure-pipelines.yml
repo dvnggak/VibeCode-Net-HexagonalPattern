@@ -96,7 +96,8 @@ stages:
             export STORAGE_CONNECTION_UCP="$(STORAGE-CONNECTION-UCP-DEV)" &&
             export REDIS_CONNECTION="$(REDIS-CONNECTION-DEV)" &&
             export APIM_SECRET="$(APIM-SECRET-DEV)" &&
-            export INSIGHT_KEY="$(INSIGHT-KEY-DEV)"
+            export INSIGHT_KEY="$(INSIGHT-KEY-DEV)" &&
+            export ENVIRONMENT="Development"
           VARIABLES:
             - group: AKS
             - name: name-space
@@ -156,7 +157,8 @@ stages:
             export STORAGE_CONNECTION_UCP="$(STORAGE-CONNECTION-UCP-TEST)" &&
             export REDIS_CONNECTION="$(REDIS-CONNECTION-TEST)" &&
             export APIM_SECRET="$(APIM-SECRET-TEST)" &&
-            export INSIGHT_KEY="$(INSIGHT-KEY-TEST)"
+            export INSIGHT_KEY="$(INSIGHT-KEY-TEST)" &&
+            export ENVIRONMENT="Test"
           VARIABLES:
             - group: AKS
             - name: name-space
@@ -215,7 +217,8 @@ stages:
             export STORAGE_CONNECTION_UCP="$(STORAGE-CONNECTION-UCP-PROD)" &&
             export REDIS_CONNECTION="$(REDIS-CONNECTION-PROD)" &&
             export APIM_SECRET="$(APIM-SECRET-PROD)" &&
-            export INSIGHT_KEY="$(INSIGHT-KEY-PROD)"
+            export INSIGHT_KEY="$(INSIGHT-KEY-PROD)" &&
+            export ENVIRONMENT="Production"
           VARIABLES:
             - group: AKS
             - name: name-space

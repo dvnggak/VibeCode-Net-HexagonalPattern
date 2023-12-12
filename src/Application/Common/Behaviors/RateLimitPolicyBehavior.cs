@@ -108,6 +108,7 @@ public class RateLimitPolicyBehavior<TRequest, TResponse>(
 ) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
+    private readonly string _env = appSetting.Environment;
     private readonly RateLimit _rateLimitPolicy = appSetting.ResiliencyPolicy.RateLimit;
 
     private AsyncRateLimitPolicy<TResponse> _rateLimit;
@@ -124,7 +125,10 @@ public class RateLimitPolicyBehavior<TRequest, TResponse>(
         RequestHandlerDelegate<TResponse> next,
         CancellationToken cancellationToken)
     {
-        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
+        if (
+            _environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest)
+            || !_env.Equals(ConstantsEnvironment.IsProduction)
+        )
         {
             return await next().ConfigureAwait(false);
         }
