@@ -23,7 +23,7 @@ public abstract record BaseAuditableEntity : BaseEntity
     /// Gets or sets createdDate
     /// </summary>
     /// <value></value>
-    public DateTime? CreatedDate { get; set; }
+    public DateTimeOffset? CreatedDate { get; set; }
 
     /// <summary>
     /// Gets or sets updatedBy
@@ -35,7 +35,7 @@ public abstract record BaseAuditableEntity : BaseEntity
     /// Gets or sets updatedDate
     /// </summary>
     /// <value></value>
-    public DateTime? UpdatedDate { get; set; }
+    public DateTimeOffset? UpdatedDate { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether isActive

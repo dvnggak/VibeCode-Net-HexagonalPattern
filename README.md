@@ -1,4 +1,4 @@
- # NetCa
+# NetCa
 
 ## Technologies
 * .NET 8

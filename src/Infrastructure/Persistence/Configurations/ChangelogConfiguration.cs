@@ -50,7 +50,6 @@ public class ChangelogConfiguration : IEntityTypeConfiguration<Changelog>
             .HasMaxLength(150);
 
         builder.Property(e => e.ChangeDate)
-            .HasColumnType("timestamp")
             .HasDefaultValueSql("now()");
     }
 }

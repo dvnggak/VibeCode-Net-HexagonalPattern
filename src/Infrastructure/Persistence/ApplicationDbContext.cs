@@ -31,7 +31,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     private readonly IUserAuthorizationService _userAuthorizationService;
     private readonly IMediator _mediator;
     private readonly AuditableEntitySaveChangesInterceptor _auditableEntitySaveChangesInterceptor;
-    private readonly IDateTime _dateTime;
+    private readonly TimeProvider _dateTime;
 
     /// <summary>
     /// Gets or sets AuditState
@@ -57,7 +57,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         IUserAuthorizationService userAuthorizationService,
         IMediator mediator,
         AuditableEntitySaveChangesInterceptor auditableEntitySaveChangesInterceptor,
-        IDateTime dateTime,
+        TimeProvider dateTime,
         AppSetting appSetting)
         : base(options)
     {
@@ -237,7 +237,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             var changelogEntry = new ChangelogEntry
             {
                 ChangeBy = username,
-                ChangeDate = _dateTime.UtcNow,
+                ChangeDate = _dateTime.GetUtcNow(),
                 TableName = tableName
             };
 
@@ -409,7 +409,7 @@ public class ChangelogEntry
     /// Gets or sets changeDate
     /// </summary>
     /// <value></value>
-    public DateTime ChangeDate { get; set; }
+    public DateTimeOffset ChangeDate { get; set; }
 
     /// <summary>
     /// Gets keyValues

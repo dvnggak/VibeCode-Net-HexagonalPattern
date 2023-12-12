@@ -64,7 +64,7 @@ public static class DependencyInjection
 
         services.AddTransient<IApplicationDbContext>(provider => provider.GetService<ApplicationDbContext>());
         services.AddScoped<ApplicationDbContextInitializer>();
-        services.AddTransient<IDateTime, DateTimeService>();
+        services.AddSingleton(TimeProvider.System);
 
         services.AddScoped<IUserAuthorizationService, UserAuthorizationService>();
         services.AddSingleton<IAuthorizationHandler, UserAuthorizationHandlerService>();

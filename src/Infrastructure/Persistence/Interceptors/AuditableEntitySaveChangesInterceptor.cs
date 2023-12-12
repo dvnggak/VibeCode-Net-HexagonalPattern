@@ -19,24 +19,16 @@ namespace NetCa.Infrastructure.Persistence.Interceptors;
 /// <summary>
 /// AuditableEntitySaveChangesInterceptor
 /// </summary>
-public class AuditableEntitySaveChangesInterceptor : SaveChangesInterceptor
+/// <remarks>
+/// Initializes a new instance of the <see cref="AuditableEntitySaveChangesInterceptor"/> class.
+/// </remarks>
+/// <param name="_currentUserService"></param>
+/// <param name="_dateTime"></param>
+public class AuditableEntitySaveChangesInterceptor(
+    IUserAuthorizationService _currentUserService,
+    TimeProvider _dateTime
+) : SaveChangesInterceptor
 {
-    private readonly IUserAuthorizationService _currentUserService;
-    private readonly IDateTime _dateTime;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AuditableEntitySaveChangesInterceptor"/> class.
-    /// </summary>
-    /// <param name="currentUserService"></param>
-    /// <param name="dateTime"></param>
-    public AuditableEntitySaveChangesInterceptor(
-        IUserAuthorizationService currentUserService,
-        IDateTime dateTime)
-    {
-        _currentUserService = currentUserService;
-        _dateTime = dateTime;
-    }
-
     /// <summary>
     /// SavingChanges
     /// </summary>
@@ -89,12 +81,12 @@ public class AuditableEntitySaveChangesInterceptor : SaveChangesInterceptor
                 case EntityState.Added:
                     entity.Id = entity.Id == Guid.Empty ? Guid.NewGuid() : entity.Id;
                     entity.CreatedBy ??= username;
-                    entity.CreatedDate ??= _dateTime.UtcNow;
+                    entity.CreatedDate ??= _dateTime.GetUtcNow();
                     entity.IsActive ??= true;
                     break;
                 case EntityState.Modified:
                     entity.UpdatedBy = username;
-                    entity.UpdatedDate = _dateTime.UtcNow;
+                    entity.UpdatedDate = _dateTime.GetUtcNow();
                     break;
             }
         }
