@@ -1,9 +1,9 @@
  # NetCa
 
 ## Technologies
-* .NET 6
-* ASP .NET 6
-* Entity Framework Core 6
+* .NET 8
+* ASP .NET 8
+* Entity Framework Core 8
 * [DDD and CQRS Patterns](https://docs.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/)
 
 ## Getting Started
