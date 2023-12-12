@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NetCa.Domain.Common;
 
-namespace NetCa.Infrastructure.Persistence.Configurations;
+namespace NetCa.Infrastructure.Data.Configurations;
 
 /// <summary>
 /// AuditTableConfiguration

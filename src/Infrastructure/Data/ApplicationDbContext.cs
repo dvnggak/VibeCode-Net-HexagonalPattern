@@ -17,11 +17,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Domain.Entities;
+using NetCa.Infrastructure.Data.Interceptors;
 using NetCa.Infrastructure.Extensions;
-using NetCa.Infrastructure.Persistence.Interceptors;
 using Newtonsoft.Json;
 
-namespace NetCa.Infrastructure.Persistence;
+namespace NetCa.Infrastructure.Data;
 
 /// <summary>
 /// ApplicationDbContext
@@ -30,7 +30,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 {
     private readonly IUserAuthorizationService _userAuthorizationService;
     private readonly IMediator _mediator;
-    private readonly AuditableEntitySaveChangesInterceptor _auditableEntitySaveChangesInterceptor;
+    private readonly AuditableEntityInterceptor _auditableEntityInterceptor;
     private readonly TimeProvider _dateTime;
 
     /// <summary>
@@ -49,21 +49,21 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <param name="options"></param>
     /// <param name="userAuthorizationService"></param>
     /// <param name="mediator"></param>
-    /// <param name="auditableEntitySaveChangesInterceptor"></param>
+    /// <param name="auditableEntityInterceptor"></param>
     /// <param name="dateTime"></param>
     /// <param name="appSetting"></param>
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options,
         IUserAuthorizationService userAuthorizationService,
         IMediator mediator,
-        AuditableEntitySaveChangesInterceptor auditableEntitySaveChangesInterceptor,
+        AuditableEntityInterceptor auditableEntityInterceptor,
         TimeProvider dateTime,
         AppSetting appSetting)
         : base(options)
     {
         _userAuthorizationService = userAuthorizationService;
         _mediator = mediator;
-        _auditableEntitySaveChangesInterceptor = auditableEntitySaveChangesInterceptor;
+        _auditableEntityInterceptor = auditableEntityInterceptor;
         _dateTime = dateTime;
         AppSetting = appSetting;
 
@@ -154,7 +154,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <param name="optionsBuilder"></param>
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.AddInterceptors(_auditableEntitySaveChangesInterceptor);
+        optionsBuilder.AddInterceptors(_auditableEntityInterceptor);
     }
 
     /// <summary>

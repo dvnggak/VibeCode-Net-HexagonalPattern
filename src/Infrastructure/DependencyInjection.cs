@@ -9,12 +9,13 @@ using System.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
-using NetCa.Infrastructure.Persistence;
-using NetCa.Infrastructure.Persistence.Interceptors;
+using NetCa.Infrastructure.Data;
+using NetCa.Infrastructure.Data.Interceptors;
 using NetCa.Infrastructure.Services;
 using NetCa.Infrastructure.Services.Cache;
 using NetCa.Infrastructure.Services.Messages;
@@ -34,10 +35,12 @@ public static class DependencyInjection
     /// <param name="services"></param>
     /// <param name="environment"></param>
     /// <param name="appSetting"></param>
-    public static void AddInfrastructureServices(
+    /// <returns></returns>
+    public static IServiceCollection AddInfrastructureServices(
         this IServiceCollection services, IWebHostEnvironment environment, AppSetting appSetting)
     {
-        services.AddScoped<AuditableEntitySaveChangesInterceptor>();
+        services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
+        services.AddScoped<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
 
         services.AddEntityFrameworkNpgsql()
             .AddDbContext<ApplicationDbContext>(
@@ -78,7 +81,7 @@ public static class DependencyInjection
 
         if (!appSetting.BackgroundJob.IsEnable)
         {
-            return;
+            return services;
         }
 
         services.Configure<QuartzOptions>(options =>
@@ -147,5 +150,7 @@ public static class DependencyInjection
         });
 
         services.AddQuartzServer(q => q.WaitForJobsToComplete = true);
+
+        return services;
     }
 }

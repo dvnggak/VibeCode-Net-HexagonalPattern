@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------------
-// AuditableEntitySaveChangesInterceptor.cs 2023
+// AuditableEntityInterceptor.cs 2023
 // Copyright DAD RnD. All rights reserved.
 // DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
@@ -14,17 +14,17 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Domain.Common;
 
-namespace NetCa.Infrastructure.Persistence.Interceptors;
+namespace NetCa.Infrastructure.Data.Interceptors;
 
 /// <summary>
-/// AuditableEntitySaveChangesInterceptor
+/// AuditableEntityInterceptor
 /// </summary>
 /// <remarks>
-/// Initializes a new instance of the <see cref="AuditableEntitySaveChangesInterceptor"/> class.
+/// Initializes a new instance of the <see cref="AuditableEntityInterceptor"/> class.
 /// </remarks>
 /// <param name="_currentUserService"></param>
 /// <param name="_dateTime"></param>
-public class AuditableEntitySaveChangesInterceptor(
+public class AuditableEntityInterceptor(
     IUserAuthorizationService _currentUserService,
     TimeProvider _dateTime
 ) : SaveChangesInterceptor

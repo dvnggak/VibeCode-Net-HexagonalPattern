@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
-using NetCa.Infrastructure.Persistence;
-using NetCa.Infrastructure.Persistence.Interceptors;
+using NetCa.Infrastructure.Data;
+using NetCa.Infrastructure.Data.Interceptors;
 
 namespace NetCa.Application.IntegrationTests;
 
