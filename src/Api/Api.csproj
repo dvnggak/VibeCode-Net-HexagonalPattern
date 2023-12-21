@@ -10,10 +10,12 @@
 
   <PropertyGroup Condition=" '$(RunConfiguration)' == 'Api' " />
   <ItemGroup>
+    <PackageReference Include="AspNetCore.HealthChecks.AzureStorage" />
     <PackageReference Include="AspNetCore.HealthChecks.AzureServiceBus" />
     <PackageReference Include="AspNetCore.HealthChecks.Network" />
     <PackageReference Include="AspNetCore.HealthChecks.NpgSql" />
     <PackageReference Include="AspNetCore.HealthChecks.Redis" />
+    <PackageReference Include="AspNetCore.HealthChecks.Azure.Messaging.EventHubs" />
     <PackageReference Include="FluentValidation.AspNetCore" />
     <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />

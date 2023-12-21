@@ -12,6 +12,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using Azure.Messaging.EventHubs.Producer;
 using HealthChecks.Network;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -55,15 +56,19 @@ public static class AddHealthCheckHandler
 
         foreach (var eventHub in appSetting.Messaging.AzureEventHubs)
         {
+            services.AddHealthChecks()
+                .AddAzureBlobStorage(
+                    connectionString: eventHub.StorageAccount,
+                    name: $"{ConstantsHealthCheck.StorageAccountEventHub}_{eventHub.Name}",
+                    failureStatus: HealthStatus.Degraded,
+                    timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
+
             foreach (var topic in eventHub.Topics)
             {
-                services
-                    .AddHealthChecks()
+                services.AddHealthChecks()
                     .AddAzureEventHub(
-                        eventHub.ConnectionString,
-                        topic.Value,
-                        null,
-                        $"{ConstantsHealthCheck.EventHub}_{eventHub.Name}_{topic.Name}",
+                        clientFactory: _ => new EventHubProducerClient(eventHub.ConnectionString, topic.Value),
+                        name: $"{ConstantsHealthCheck.EventHub}_{eventHub.Name}_{topic.Name}",
                         HealthStatus.Degraded,
                         timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
             }

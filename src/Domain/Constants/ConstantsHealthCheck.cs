@@ -59,6 +59,11 @@ public abstract class ConstantsHealthCheck
     public const string EventHub = "EventHub";
 
     /// <summary>
+    /// DefaultHealthCheckStorageAccountEventHub
+    /// </summary>
+    public const string StorageAccountEventHub = "StorageAccountEventHub";
+
+    /// <summary>
     /// DefaultHealthCheckEventHubName
     /// </summary>
     public const string EventHubName = "EventHub";
