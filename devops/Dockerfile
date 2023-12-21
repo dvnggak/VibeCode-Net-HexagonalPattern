@@ -28,13 +28,15 @@ ENV DOTNET_TC_QuickJitForLoops=1
 ENV DOTNET_EnableDiagnostics=0
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 
-# Copy to runtime image
-WORKDIR /app
-COPY --from=base /app .
-
 # Change to non-root privilege
-RUN useradd -u 1234 default
-USER default
+RUN useradd --create-home -u 1001 ut-dad
+
+# Copy to runtime image
+ENV HOME=/home/ut-dad
+WORKDIR $HOME/
+COPY --from=base . .
+
+USER ut-dad
 
 EXPOSE 8080
 

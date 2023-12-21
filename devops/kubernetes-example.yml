@@ -54,15 +54,15 @@ spec:
           name: netca
           resources:
             requests:
-              memory: 256Mi
-              cpu: 250m
+              memory: 128Mi
+              cpu: 100m
             limits:
               memory: 512Mi
               cpu: 500m
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
-            runAsUser: 1234
+            runAsUser: 1001
             runAsNonRoot: true
             capabilities:
               drop: ["ALL"]

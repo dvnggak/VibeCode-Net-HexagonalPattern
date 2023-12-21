@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NetCa.Domain.Common;
 
-namespace NetCa.Infrastructure.Persistence.Configurations;
+namespace NetCa.Infrastructure.Data.Configurations;
 
 /// <summary>
 /// AuditTableConfiguration
@@ -40,7 +40,6 @@ public abstract class AuditTableConfiguration<TBase> : IEntityTypeConfiguration<
             .HasMaxLength(150);
 
         builder.Property(e => e.CreatedDate)
-            .HasColumnType("timestamp")
             .HasDefaultValueSql("now()");
 
         builder.Property(e => e.UpdatedBy)
@@ -48,7 +47,6 @@ public abstract class AuditTableConfiguration<TBase> : IEntityTypeConfiguration<
             .HasMaxLength(150);
 
         builder.Property(e => e.UpdatedDate)
-            .HasColumnType("timestamp")
             .HasDefaultValueSql("now()");
 
         builder.HasIndex(b => b.IsActive);

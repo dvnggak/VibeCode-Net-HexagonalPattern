@@ -20,7 +20,8 @@ public static class DependencyInjection
     /// AddApplicationServices
     /// </summary>
     /// <param name="services"></param>
-    public static void AddApplicationServices(this IServiceCollection services)
+    /// <returns></returns>
+    public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
         var assembly = typeof(DependencyInjection).Assembly;
 
@@ -55,5 +56,7 @@ public static class DependencyInjection
             .UsingRegistrationStrategy(RegistrationStrategy.Skip)
             .AsImplementedInterfaces()
             .WithTransientLifetime());
+
+        return services;
     }
 }
