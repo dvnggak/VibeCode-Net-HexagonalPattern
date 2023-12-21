@@ -550,7 +550,7 @@ public static class UiResponseWriter
 /// <summary>
 /// TimeSpanConverter
 /// </summary>
-internal class TimeSpanConverter : JsonConverter<TimeSpan>
+internal sealed class TimeSpanConverter : JsonConverter<TimeSpan>
 {
     /// <summary>
     /// Read

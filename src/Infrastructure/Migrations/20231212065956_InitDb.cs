@@ -3,10 +3,12 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace NetCa.Infrastructure.Persistence.Migrations;
+namespace NetCa.Infrastructure.Migrations;
 
+/// <inheritdoc />
 public partial class InitDb : Migration
 {
+    /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.CreateTable(
@@ -20,7 +22,7 @@ public partial class InitDb : Migration
                 NewValues = table.Column<string>(type: "text", nullable: true),
                 OldValues = table.Column<string>(type: "text", nullable: true),
                 ChangeBy = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: true),
-                ChangeDate = table.Column<DateTime>(type: "timestamp", defaultValueSql: "now()")
+                ChangeDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", defaultValueSql: "now()")
             },
             constraints: table =>
             {
@@ -66,6 +68,7 @@ public partial class InitDb : Migration
             });
     }
 
+    /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.DropTable(

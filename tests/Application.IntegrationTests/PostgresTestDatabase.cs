@@ -2,7 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System.Data.Common;
-using NetCa.Infrastructure.Persistence;
+using NetCa.Infrastructure.Data;
 using Npgsql;
 using Respawn;
 

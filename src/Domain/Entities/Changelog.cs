@@ -59,5 +59,5 @@ public record Changelog
     /// Gets or sets changeDate
     /// </summary>
     /// <value></value>
-    public DateTime ChangeDate { get; set; }
+    public DateTimeOffset ChangeDate { get; set; }
 }

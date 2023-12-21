@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using NetCa.Application.Common.Models;
-using NetCa.Infrastructure.Persistence;
+using NetCa.Infrastructure.Data;
 using Serilog;
 
 namespace NetCa.Api.Handlers;

@@ -1,6 +1,6 @@
 using NetCa.Application.MessageLog.Delete;
 using NetCa.Domain.Entities;
-using NetCa.Infrastructure.Persistence;
+using NetCa.Infrastructure.Data;
 using static NetCa.Application.IntegrationTests.Testing;
 
 namespace NetCa.Application.IntegrationTests.MessageLog.Command;

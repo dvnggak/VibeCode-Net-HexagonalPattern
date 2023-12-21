@@ -1,6 +1,6 @@
 using NetCa.Application.Changelogs.Commands.DeleteChangelog;
 using NetCa.Domain.Entities;
-using NetCa.Infrastructure.Persistence;
+using NetCa.Infrastructure.Data;
 using static NetCa.Application.IntegrationTests.Testing;
 
 namespace NetCa.Application.IntegrationTests.Changelogs.Command;
