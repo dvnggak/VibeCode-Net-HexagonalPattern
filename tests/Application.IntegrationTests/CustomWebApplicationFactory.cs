@@ -1,13 +1,13 @@
 ﻿using System.IO;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 using NetCa.Infrastructure.Data;
-using NetCa.Infrastructure.Data.Interceptors;
 
 namespace NetCa.Application.IntegrationTests;
 
@@ -28,6 +28,8 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     /// <param name="builder"/>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
         builder.ConfigureServices(
             (_, services) =>
             {
@@ -104,15 +106,12 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                     });
 
                 services
-                    .RemoveAll<AuditableEntityInterceptor>()
-                    .AddScoped<AuditableEntityInterceptor>();
-
-                services
-                    .RemoveAll<ApplicationDbContext>()
+                    .RemoveAll<DbContextOptions<ApplicationDbContext>>()
                     .AddEntityFrameworkNpgsql()
                     .AddDbContext<ApplicationDbContext>(
                         (provider, optionsBuilder) =>
                             optionsBuilder
+                                .AddInterceptors(provider.GetServices<ISaveChangesInterceptor>())
                                 .UseInternalServiceProvider(provider)
                                 .UseNpgsql(
                                     AppSetting.ConnectionStrings.DefaultConnection,

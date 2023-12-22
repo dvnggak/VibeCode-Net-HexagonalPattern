@@ -2,6 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System.Data.Common;
+using MediatR;
+using NetCa.Application.Common.Interfaces;
 using NetCa.Infrastructure.Data;
 using Npgsql;
 using Respawn;
@@ -28,16 +30,30 @@ public class PostgresTestDatabase : ITestDatabase
         {
             _connection = new NpgsqlConnection(AppSetting.ConnectionStrings.DefaultConnection);
 
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseNpgsql(
+                    AppSetting.ConnectionStrings.DefaultConnection,
+                    x =>
+                    {
+                        x.MigrationsAssembly(
+                            typeof(ApplicationDbContext).Assembly.FullName);
+                        x.CommandTimeout(
+                            AppSetting.DatabaseSettings.CommandTimeout);
+                        x.EnableRetryOnFailure(
+                            AppSetting.DatabaseSettings.MaxRetryCount,
+                            TimeSpan.FromSeconds(
+                                AppSetting.DatabaseSettings.MaxRetryDelay),
+                            null);
+                    })
+                .Options;
+
             using var scope = ScopeFactory.CreateScope();
 
-            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var userAuth = scope.ServiceProvider.GetService<IUserAuthorizationService>();
+            var mediator = scope.ServiceProvider.GetService<IMediator>();
+            var timeProvider = scope.ServiceProvider.GetService<TimeProvider>();
 
-            context.AppSetting = AppSetting;
-
-            foreach (var state in AppSetting.DatabaseSettings.AuditState)
-            {
-                context.AuditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
-            }
+            var context = new ApplicationDbContext(options, userAuth, mediator, timeProvider, AppSetting);
 
             await context.Database.MigrateAsync().ConfigureAwait(false);
 
