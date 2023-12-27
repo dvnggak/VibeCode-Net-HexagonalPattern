@@ -17,7 +17,6 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Domain.Entities;
-using NetCa.Infrastructure.Data.Interceptors;
 using NetCa.Infrastructure.Extensions;
 using Newtonsoft.Json;
 
