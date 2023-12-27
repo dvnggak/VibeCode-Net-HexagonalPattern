@@ -2,12 +2,10 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using JsonApiSerializer;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.AspNetCore.Mvc.Versioning;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -38,43 +36,24 @@ public static class DependencyInjection
     /// </summary>
     /// <param name="services"></param>
     /// <param name="environment"></param>
-    /// <param name="webHost"></param>
     /// <param name="appSetting"></param>
     /// <returns></returns>
     public static IServiceCollection AddApiServices(
         this IServiceCollection services,
         IWebHostEnvironment environment,
-        ConfigureWebHostBuilder webHost,
         AppSetting appSetting)
     {
         AppLoggingExtensions.LoggerFactory = services
             .BuildServiceProvider()
             .GetService<ILoggerFactory>();
 
-        webHost.UseKestrel(option =>
-        {
-            option.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(
-                appSetting.Kestrel.KeepAliveTimeoutInM);
-            option.Limits.MinRequestBodyDataRate = new MinDataRate(
-                appSetting.Kestrel.MinRequestBodyDataRate.BytesPerSecond,
-                TimeSpan.FromSeconds(appSetting.Kestrel.MinRequestBodyDataRate.GracePeriod));
-            option.Limits.MinResponseDataRate = new MinDataRate(
-                appSetting.Kestrel.MinResponseDataRate.BytesPerSecond,
-                TimeSpan.FromSeconds(appSetting.Kestrel.MinResponseDataRate.GracePeriod));
-            option.AddServerHeader = false;
-        });
-
         services.AddApplicationInsightsTelemetry();
         services.AddDatabaseDeveloperPageExceptionFilter();
         services.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
-
         services.AddSingleton(appSetting);
-
         services.AddDistributedMemoryCache();
         services.AddMemoryCache();
-
         services.AddHttpContextAccessor();
-
         services.AddScoped<ApiDevelopmentFilterAttribute>();
         services.AddScoped<ApiAuthenticationFilterAttribute>();
         services.AddScoped<ApiAuthorizeFilterAttribute>();
@@ -109,8 +88,7 @@ public static class DependencyInjection
             {
                 var serializerSettings = new JsonApiSerializerSettings
                 {
-                    NullValueHandling = NullValueHandling.Include,
-                    DateTimeZoneHandling = DateTimeZoneHandling.Utc
+                    NullValueHandling = NullValueHandling.Include, DateTimeZoneHandling = DateTimeZoneHandling.Utc
                 };
 
                 var jsonApiFormatter = new NewtonsoftJsonOutputFormatter(
@@ -180,10 +158,7 @@ public static class DependencyInjection
             options.DefaultApiVersion = new ApiVersion(1, 0);
         });
 
-        services.Configure<ApiBehaviorOptions>(options =>
-        {
-            options.SuppressModelStateInvalidFilter = true;
-        });
+        services.Configure<ApiBehaviorOptions>(options => { options.SuppressModelStateInvalidFilter = true; });
 
         services.AddOpenApiDocument(
             (configure, sp) =>

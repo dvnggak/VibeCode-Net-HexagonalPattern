@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using FluentAssertions;
 using NetCa.Domain.Common;
 using NUnit.Framework;
 
@@ -19,7 +20,7 @@ public class ValueObjectTests
         var point1 = new Point(1, 2);
         var point2 = new Point(2, 1);
 
-        Assert.Equals(point1.Equals(point2), false);
+        point1.Should().NotBe(point2);
     }
 
     /// <summary>
@@ -31,7 +32,7 @@ public class ValueObjectTests
         var point1 = new Point(1, 2);
         var point2 = new Point(1, 2);
 
-        Assert.Equals(point1.Equals(point2), true);
+        point1.Should().Be(point2);
     }
 
     private class Point(int X, int Y) : ValueObject

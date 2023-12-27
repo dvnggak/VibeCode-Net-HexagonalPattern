@@ -15,6 +15,7 @@ using static Testing;
 /// </summary>
 public class PostgresTestDatabase : ITestDatabase
 {
+    private readonly ApplicationDbContext _context = Context;
     private DbConnection _connection = null!;
     private Respawner _respawner = null!;
 
@@ -28,18 +29,7 @@ public class PostgresTestDatabase : ITestDatabase
         {
             _connection = new NpgsqlConnection(AppSetting.ConnectionStrings.DefaultConnection);
 
-            using var scope = ScopeFactory.CreateScope();
-
-            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
-            context.AppSetting = AppSetting;
-
-            foreach (var state in AppSetting.DatabaseSettings.AuditState)
-            {
-                context.AuditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
-            }
-
-            await context.Database.MigrateAsync().ConfigureAwait(false);
+            await _context.Database.MigrateAsync().ConfigureAwait(false);
 
             await _connection.OpenAsync().ConfigureAwait(false);
 

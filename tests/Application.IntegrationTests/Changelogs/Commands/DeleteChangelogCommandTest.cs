@@ -3,13 +3,15 @@ using NetCa.Domain.Entities;
 using NetCa.Infrastructure.Data;
 using static NetCa.Application.IntegrationTests.Testing;
 
-namespace NetCa.Application.IntegrationTests.Changelogs.Command;
+namespace NetCa.Application.IntegrationTests.Changelogs.Commands;
 
 /// <summary>
 /// DeleteChangelogCommandTest
 /// </summary>
 public class DeleteChangelogCommandTest : BaseTestFixture
 {
+    private readonly ApplicationDbContext _context = Context;
+
     /// <summary>
     /// ShouldDeleteChangelog
     /// </summary>
@@ -21,18 +23,15 @@ public class DeleteChangelogCommandTest : BaseTestFixture
     [TestCase("2100-01-01", false)]
     public async Task ShouldDeleteChangelog(DateTime changeDate, bool shouldDelete)
     {
-        using var scope = ScopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
         var query = new DeleteChangelogCommand();
 
         var id = Guid.NewGuid();
 
-        context.Changelogs.Add(new Changelog { Id = id, ChangeDate = changeDate });
+        _context.Changelogs.Add(new Changelog { Id = id, ChangeDate = changeDate });
 
-        await context.SaveChangesAsync().ConfigureAwait(false);
+        await _context.SaveChangesAsync().ConfigureAwait(false);
 
-        var test = await context
+        var test = await _context
             .Changelogs
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id.Equals(id))
@@ -42,7 +41,7 @@ public class DeleteChangelogCommandTest : BaseTestFixture
 
         (await SendAsync(query).ConfigureAwait(false)).Should().BeTrue();
 
-        test = await context
+        test = await _context
             .Changelogs
             .FirstOrDefaultAsync(x => x.Id.Equals(id))
             .ConfigureAwait(false);

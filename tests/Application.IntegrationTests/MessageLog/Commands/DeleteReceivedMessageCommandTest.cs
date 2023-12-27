@@ -3,13 +3,15 @@ using NetCa.Domain.Entities;
 using NetCa.Infrastructure.Data;
 using static NetCa.Application.IntegrationTests.Testing;
 
-namespace NetCa.Application.IntegrationTests.MessageLog.Command;
+namespace NetCa.Application.IntegrationTests.MessageLog.Commands;
 
 /// <summary>
 /// DeleteReceivedMessageCommandTest
 /// </summary>
 public class DeleteReceivedMessageCommandTest : BaseTestFixture
 {
+    private readonly ApplicationDbContext _context = Context;
+
     /// <summary>
     /// ShouldDeleteReceivedMessage
     /// </summary>
@@ -21,22 +23,19 @@ public class DeleteReceivedMessageCommandTest : BaseTestFixture
     [TestCase("2100-01-01", false)]
     public async Task ShouldDeleteReceivedMessage(DateTime changeDate, bool shouldDelete)
     {
-        using var scope = ScopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
         var query = new DeleteReceivedMessageCommand();
 
         var id = Guid.NewGuid();
 
-        context.ReceivedMessageBroker.Add(new ReceivedMessageBroker
+        _context.ReceivedMessageBroker.Add(new ReceivedMessageBroker
         {
             Id = id,
             TimeIn = changeDate
         });
 
-        await context.SaveChangesAsync().ConfigureAwait(false);
+        await _context.SaveChangesAsync().ConfigureAwait(false);
 
-        var test = await context.ReceivedMessageBroker
+        var test = await _context.ReceivedMessageBroker
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
@@ -44,7 +43,7 @@ public class DeleteReceivedMessageCommandTest : BaseTestFixture
 
         (await SendAsync(query).ConfigureAwait(false)).Should().BeTrue();
 
-        test = await context.ReceivedMessageBroker
+        test = await _context.ReceivedMessageBroker
             .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
         if (shouldDelete)

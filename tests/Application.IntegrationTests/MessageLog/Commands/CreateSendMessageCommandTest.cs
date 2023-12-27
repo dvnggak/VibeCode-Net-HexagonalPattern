@@ -3,13 +3,15 @@ using NetCa.Domain.Entities;
 using NetCa.Infrastructure.Data;
 using static NetCa.Application.IntegrationTests.Testing;
 
-namespace NetCa.Application.IntegrationTests.MessageLog.Command;
+namespace NetCa.Application.IntegrationTests.MessageLog.Commands;
 
 /// <summary>
 /// CreateSendMessageCommandTest
 /// </summary>
 public class CreateSendMessageCommandTest : BaseTestFixture
 {
+    private readonly ApplicationDbContext _context = Context;
+
     /// <summary>
     /// ShouldCreateSendMessage
     /// </summary>
@@ -17,19 +19,13 @@ public class CreateSendMessageCommandTest : BaseTestFixture
     [Test]
     public async Task ShouldCreateSendMessage()
     {
-        using var scope = ScopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
         var id = Guid.NewGuid();
 
-        var query = new CreateSendMessageCommand
-        {
-            MessageBroker = new MessageBroker { Id = id }
-        };
+        var query = new CreateSendMessageCommand { MessageBroker = new MessageBroker { Id = id } };
 
         await SendAsync(query).ConfigureAwait(false);
 
-        var test = await context.MessageBroker
+        var test = await _context.MessageBroker
             .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
         test.Should().NotBeNull();

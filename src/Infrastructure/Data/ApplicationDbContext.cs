@@ -16,8 +16,6 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
-using NetCa.Domain.Entities;
-using NetCa.Infrastructure.Data.Interceptors;
 using NetCa.Infrastructure.Extensions;
 using Newtonsoft.Json;
 
@@ -30,18 +28,13 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 {
     private readonly IUserAuthorizationService _userAuthorizationService;
     private readonly IMediator _mediator;
-    private readonly AuditableEntityInterceptor _auditableEntityInterceptor;
     private readonly TimeProvider _dateTime;
+    private readonly AppSetting _appSetting;
 
     /// <summary>
     /// Gets or sets AuditState
     /// </summary>
-    public List<EntityState> AuditState { get; set; } = [];
-
-    /// <summary>
-    /// Gets or sets AppSetting
-    /// </summary>
-    public AppSetting AppSetting { get; set; }
+    private List<EntityState> AuditState { get; set; } = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApplicationDbContext"/> class.
@@ -49,25 +42,22 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <param name="options"></param>
     /// <param name="userAuthorizationService"></param>
     /// <param name="mediator"></param>
-    /// <param name="auditableEntityInterceptor"></param>
     /// <param name="dateTime"></param>
     /// <param name="appSetting"></param>
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options,
         IUserAuthorizationService userAuthorizationService,
         IMediator mediator,
-        AuditableEntityInterceptor auditableEntityInterceptor,
         TimeProvider dateTime,
         AppSetting appSetting)
         : base(options)
     {
         _userAuthorizationService = userAuthorizationService;
         _mediator = mediator;
-        _auditableEntityInterceptor = auditableEntityInterceptor;
         _dateTime = dateTime;
-        AppSetting = appSetting;
+        _appSetting = appSetting;
 
-        foreach (var state in AppSetting.DatabaseSettings.AuditState)
+        foreach (var state in _appSetting.DatabaseSettings.AuditState)
         {
             AuditState.Add((EntityState)Enum.Parse(typeof(EntityState), state));
         }
@@ -87,6 +77,11 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// Gets or sets ReceivedMessageBroker
     /// </summary>
     public DbSet<ReceivedMessageBroker> ReceivedMessageBroker { get; set; }
+
+    /// <summary>
+    /// Gets or sets TodoItems
+    /// </summary>
+    public DbSet<TodoItem> TodoItems { get; set; }
 
     /// <summary>
     /// AsNoTracking
@@ -149,15 +144,6 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     }
 
     /// <summary>
-    /// OnConfiguring
-    /// </summary>
-    /// <param name="optionsBuilder"></param>
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        optionsBuilder.AddInterceptors(_auditableEntityInterceptor);
-    }
-
-    /// <summary>
     /// Execute using EF Core resiliency strategy
     /// </summary>
     /// <param name="action"></param>
@@ -195,12 +181,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
     private List<ChangelogEntry> OnBeforeSaveChanges()
     {
-        var ignoreTable = new List<string>
-        {
-            nameof(Changelog),
-            nameof(MessageBroker),
-            nameof(ReceivedMessageBroker)
-        };
+        var ignoreTable = new List<string> { nameof(Changelog), nameof(MessageBroker), nameof(ReceivedMessageBroker) };
 
         ChangeTracker.DetectChanges();
         var changelogEntries = new List<ChangelogEntry>();
@@ -218,7 +199,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             var tableName = entry.Metadata.GetTableName();
 
             var enableAuditChangelog =
-                AppSetting.DatabaseSettings.EnableAuditChangelog
+                _appSetting.DatabaseSettings.EnableAuditChangelog
                 && !ignoreTable.Contains(tableName)
                 && AuditState.Distinct().Contains(entry.State);
 
@@ -236,9 +217,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
             var changelogEntry = new ChangelogEntry
             {
-                ChangeBy = username,
-                ChangeDate = _dateTime.GetUtcNow(),
-                TableName = tableName
+                ChangeBy = username, ChangeDate = _dateTime.GetUtcNow(), TableName = tableName
             };
 
             changelogEntries.Add(changelogEntry);

@@ -8,7 +8,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using NetCa.Domain.Entities;
 
 namespace NetCa.Application.Common.Interfaces;
 
@@ -21,6 +20,7 @@ public interface IApplicationDbContext
     public DbSet<Changelog> Changelogs { get; set; }
     public DbSet<MessageBroker> MessageBroker { get; set; }
     public DbSet<ReceivedMessageBroker> ReceivedMessageBroker { get; set; }
+    public DbSet<TodoItem> TodoItems { get; set; }
 #pragma warning restore
 
     /// <summary>
