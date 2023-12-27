@@ -1,8 +1,10 @@
 ﻿using System.Globalization;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Rewrite;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -21,21 +23,34 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Host.UseSerilog((hostingContext, loggerConfiguration) =>
 {
+    // This is configuration serilog option using abstraction app setting
     loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration);
 });
 
 builder.Configuration.AddJsonFile("appsettings.json", optional: true, true);
 builder.Configuration.AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, false);
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, true);
-
 builder.Configuration.AddEnvironmentVariables();
 builder.Configuration.AddCommandLine(args);
 
 var appSetting = builder.Configuration.Get<AppSetting>();
 
+builder.WebHost.UseKestrel(option =>
+{
+    option.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(
+        appSetting.Kestrel.KeepAliveTimeoutInM);
+    option.Limits.MinRequestBodyDataRate = new MinDataRate(
+        appSetting.Kestrel.MinRequestBodyDataRate.BytesPerSecond,
+        TimeSpan.FromSeconds(appSetting.Kestrel.MinRequestBodyDataRate.GracePeriod));
+    option.Limits.MinResponseDataRate = new MinDataRate(
+        appSetting.Kestrel.MinResponseDataRate.BytesPerSecond,
+        TimeSpan.FromSeconds(appSetting.Kestrel.MinResponseDataRate.GracePeriod));
+    option.AddServerHeader = false;
+});
+
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Environment, appSetting);
-builder.Services.AddApiServices(builder.Environment, builder.WebHost, appSetting);
+builder.Services.AddApiServices(builder.Environment, appSetting);
 
 builder.Services.AddMvc(options => options.EnableEndpointRouting = false);
 
@@ -146,9 +161,12 @@ void RegisteredServicesPage(IApplicationBuilder appBuilder, IServiceCollection s
     }));
 }
 
-/// <summary>
-/// Program
-/// </summary>
-public partial class Program
+namespace NetCa.Api
 {
+    /// <summary>
+    /// Program
+    /// </summary>
+    public partial class Program
+    {
+    }
 }

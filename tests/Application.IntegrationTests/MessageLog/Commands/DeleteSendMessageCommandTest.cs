@@ -3,13 +3,15 @@ using NetCa.Domain.Entities;
 using NetCa.Infrastructure.Data;
 using static NetCa.Application.IntegrationTests.Testing;
 
-namespace NetCa.Application.IntegrationTests.MessageLog.Command;
+namespace NetCa.Application.IntegrationTests.MessageLog.Commands;
 
 /// <summary>
 /// DeleteSendMessageCommandTest
 /// </summary>
 public class DeleteSendMessageCommandTest : BaseTestFixture
 {
+    private readonly ApplicationDbContext _context = Context;
+
     /// <summary>
     /// ShouldDeleteSendMessage
     /// </summary>
@@ -21,22 +23,19 @@ public class DeleteSendMessageCommandTest : BaseTestFixture
     [TestCase("2100-01-01", false)]
     public async Task ShouldDeleteSendMessage(DateTime changeDate, bool shouldDelete)
     {
-        using var scope = ScopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
         var query = new DeleteSendMessageCommand();
 
         var id = Guid.NewGuid();
 
-        context.MessageBroker.Add(new MessageBroker
+        _context.MessageBroker.Add(new MessageBroker
         {
             Id = id,
             StoredDate = changeDate
         });
 
-        await context.SaveChangesAsync().ConfigureAwait(false);
+        await _context.SaveChangesAsync().ConfigureAwait(false);
 
-        var test = await context.MessageBroker
+        var test = await _context.MessageBroker
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
@@ -44,7 +43,7 @@ public class DeleteSendMessageCommandTest : BaseTestFixture
 
         (await SendAsync(query).ConfigureAwait(false)).Should().BeTrue();
 
-        test = await context.MessageBroker
+        test = await _context.MessageBroker
             .FirstOrDefaultAsync(x => x.Id.Equals(id)).ConfigureAwait(false);
 
         if (shouldDelete)

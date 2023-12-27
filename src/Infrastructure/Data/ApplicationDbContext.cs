@@ -16,7 +16,6 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
-using NetCa.Domain.Entities;
 using NetCa.Infrastructure.Extensions;
 using Newtonsoft.Json;
 
@@ -78,6 +77,11 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// Gets or sets ReceivedMessageBroker
     /// </summary>
     public DbSet<ReceivedMessageBroker> ReceivedMessageBroker { get; set; }
+
+    /// <summary>
+    /// Gets or sets TodoItems
+    /// </summary>
+    public DbSet<TodoItem> TodoItems { get; set; }
 
     /// <summary>
     /// AsNoTracking
@@ -177,12 +181,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
     private List<ChangelogEntry> OnBeforeSaveChanges()
     {
-        var ignoreTable = new List<string>
-        {
-            nameof(Changelog),
-            nameof(MessageBroker),
-            nameof(ReceivedMessageBroker)
-        };
+        var ignoreTable = new List<string> { nameof(Changelog), nameof(MessageBroker), nameof(ReceivedMessageBroker) };
 
         ChangeTracker.DetectChanges();
         var changelogEntries = new List<ChangelogEntry>();
@@ -218,9 +217,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
             var changelogEntry = new ChangelogEntry
             {
-                ChangeBy = username,
-                ChangeDate = _dateTime.GetUtcNow(),
-                TableName = tableName
+                ChangeBy = username, ChangeDate = _dateTime.GetUtcNow(), TableName = tableName
             };
 
             changelogEntries.Add(changelogEntry);

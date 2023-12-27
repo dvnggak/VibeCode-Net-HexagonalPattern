@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Threading;
 using MediatR;
 using Microsoft.AspNetCore.Mvc.Testing;
+using NetCa.Api;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
@@ -31,14 +32,19 @@ public class Testing
     public static Mock<IUserAuthorizationService> AuthMock { get; set; }
 
     /// <summary>
-    /// Gets ScopeFactory
+    /// Gets or sets ScopeFactory
     /// </summary>
-    public static IServiceScopeFactory ScopeFactory { get; private set; }
+    public static IServiceScopeFactory ScopeFactory { get; set; }
 
     /// <summary>
     /// Gets or sets AppSetting
     /// </summary>
     public static AppSetting AppSetting { get; set; }
+
+    /// <summary>
+    /// Gets or sets Context
+    /// </summary>
+    public static ApplicationDbContext Context { get; set; }
 
     /// <summary>
     /// RunBeforeAnyTests
@@ -52,6 +58,30 @@ public class Testing
             _factory = new CustomWebApplicationFactory();
 
             ScopeFactory = _factory.Services.GetRequiredService<IServiceScopeFactory>();
+
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseNpgsql(
+                    AppSetting.ConnectionStrings.DefaultConnection,
+                    x =>
+                    {
+                        x.MigrationsAssembly(
+                            typeof(ApplicationDbContext).Assembly.FullName);
+                        x.CommandTimeout(
+                            AppSetting.DatabaseSettings.CommandTimeout);
+                        x.EnableRetryOnFailure(
+                            AppSetting.DatabaseSettings.MaxRetryCount,
+                            TimeSpan.FromSeconds(
+                                AppSetting.DatabaseSettings.MaxRetryDelay),
+                            null);
+                    })
+                .Options;
+
+            var provider = ScopeFactory.CreateScope().ServiceProvider;
+            var userAuth = provider.GetRequiredService<IUserAuthorizationService>();
+            var mediator = provider.GetRequiredService<IMediator>();
+            var timeProvider = TimeProvider.System;
+
+            Context = new ApplicationDbContext(options, userAuth, mediator, timeProvider, AppSetting);
 
             _database = await TestDatabaseFactory.CreateAsync(AppSetting).ConfigureAwait(false);
         }
@@ -84,12 +114,9 @@ public class Testing
     public static async Task AddAsync<TEntity>(TEntity entity)
         where TEntity : class
     {
-        using var scope = ScopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Context.Add(entity);
 
-        context.Add(entity);
-
-        await context.SaveChangesAsync().ConfigureAwait(false);
+        await Context.SaveChangesAsync().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -101,10 +128,7 @@ public class Testing
     public static async Task<TEntity> FindAsync<TEntity>(params object[] keyValues)
         where TEntity : class
     {
-        using var scope = ScopeFactory.CreateScope();
-
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        return await context.FindAsync<TEntity>(keyValues).ConfigureAwait(false);
+        return await Context.FindAsync<TEntity>(keyValues).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -115,11 +139,7 @@ public class Testing
     public static async Task<int> CountAsync<TEntity>()
         where TEntity : class
     {
-        using var scope = ScopeFactory.CreateScope();
-
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
-        return await context.Set<TEntity>().CountAsync().ConfigureAwait(false);
+        return await Context.Set<TEntity>().CountAsync().ConfigureAwait(false);
     }
 
     #region MockingData

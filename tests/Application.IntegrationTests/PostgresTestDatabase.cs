@@ -2,8 +2,6 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System.Data.Common;
-using MediatR;
-using NetCa.Application.Common.Interfaces;
 using NetCa.Infrastructure.Data;
 using Npgsql;
 using Respawn;
@@ -17,6 +15,7 @@ using static Testing;
 /// </summary>
 public class PostgresTestDatabase : ITestDatabase
 {
+    private readonly ApplicationDbContext _context = Context;
     private DbConnection _connection = null!;
     private Respawner _respawner = null!;
 
@@ -30,32 +29,7 @@ public class PostgresTestDatabase : ITestDatabase
         {
             _connection = new NpgsqlConnection(AppSetting.ConnectionStrings.DefaultConnection);
 
-            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-                .UseNpgsql(
-                    AppSetting.ConnectionStrings.DefaultConnection,
-                    x =>
-                    {
-                        x.MigrationsAssembly(
-                            typeof(ApplicationDbContext).Assembly.FullName);
-                        x.CommandTimeout(
-                            AppSetting.DatabaseSettings.CommandTimeout);
-                        x.EnableRetryOnFailure(
-                            AppSetting.DatabaseSettings.MaxRetryCount,
-                            TimeSpan.FromSeconds(
-                                AppSetting.DatabaseSettings.MaxRetryDelay),
-                            null);
-                    })
-                .Options;
-
-            using var scope = ScopeFactory.CreateScope();
-
-            var userAuth = scope.ServiceProvider.GetService<IUserAuthorizationService>();
-            var mediator = scope.ServiceProvider.GetService<IMediator>();
-            var timeProvider = scope.ServiceProvider.GetService<TimeProvider>();
-
-            var context = new ApplicationDbContext(options, userAuth, mediator, timeProvider, AppSetting);
-
-            await context.Database.MigrateAsync().ConfigureAwait(false);
+            await _context.Database.MigrateAsync().ConfigureAwait(false);
 
             await _connection.OpenAsync().ConfigureAwait(false);
 
