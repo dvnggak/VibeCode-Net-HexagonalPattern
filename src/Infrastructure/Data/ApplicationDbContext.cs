@@ -30,7 +30,6 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 {
     private readonly IUserAuthorizationService _userAuthorizationService;
     private readonly IMediator _mediator;
-    private readonly AuditableEntityInterceptor _auditableEntityInterceptor;
     private readonly TimeProvider _dateTime;
 
     /// <summary>
@@ -49,21 +48,18 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     /// <param name="options"></param>
     /// <param name="userAuthorizationService"></param>
     /// <param name="mediator"></param>
-    /// <param name="auditableEntityInterceptor"></param>
     /// <param name="dateTime"></param>
     /// <param name="appSetting"></param>
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options,
         IUserAuthorizationService userAuthorizationService,
         IMediator mediator,
-        AuditableEntityInterceptor auditableEntityInterceptor,
         TimeProvider dateTime,
         AppSetting appSetting)
         : base(options)
     {
         _userAuthorizationService = userAuthorizationService;
         _mediator = mediator;
-        _auditableEntityInterceptor = auditableEntityInterceptor;
         _dateTime = dateTime;
         AppSetting = appSetting;
 
@@ -146,15 +142,6 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(DependencyInjection).Assembly);
 
         base.OnModelCreating(modelBuilder);
-    }
-
-    /// <summary>
-    /// OnConfiguring
-    /// </summary>
-    /// <param name="optionsBuilder"></param>
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        optionsBuilder.AddInterceptors(_auditableEntityInterceptor);
     }
 
     /// <summary>

@@ -46,6 +46,7 @@ public static class DependencyInjection
             .AddDbContext<ApplicationDbContext>(
                 (provider, options) =>
                     options
+                        .AddInterceptors(provider.GetService<ISaveChangesInterceptor>())
                         .UseInternalServiceProvider(provider)
                         .UseNpgsql(
                             appSetting.ConnectionStrings.DefaultConnection,
