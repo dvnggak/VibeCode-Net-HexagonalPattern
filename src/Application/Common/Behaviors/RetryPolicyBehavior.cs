@@ -14,7 +14,6 @@ using NetCa.Application.Common.Exceptions;
 using NetCa.Domain.Constants;
 using Polly;
 using Polly.Contrib.WaitAndRetry;
-using NotFoundException = NetCa.Application.Common.Exceptions.NotFoundException;
 using ValidationException = NetCa.Application.Common.Exceptions.ValidationException;
 
 namespace NetCa.Application.Common.Behaviors;
