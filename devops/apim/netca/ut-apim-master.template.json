@@ -53,9 +53,7 @@
       "name": "dadUmsNamedValuesTemplate",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2018-05-01",
-      "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'backendsTemplate')]"
-      ]
+      "dependsOn": []
     },
     {
       "properties": {
@@ -112,9 +110,6 @@
           },
           "BackEndUrl": {
             "value": "[parameters('BackEndUrl')]"
-          },
-          "PmmUrl": {
-            "value": "[parameters('PmmUrl')]"
           }
         }
       },
@@ -146,6 +141,7 @@
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2018-05-01",
       "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'dadUmsNamedValuesTemplate')]",
         "[resourceId('Microsoft.Resources/deployments', 'productsTemplate')]"
       ]
     },
@@ -175,6 +171,7 @@
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2018-05-01",
       "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'namedValuesTemplate')]",
         "[resourceId('Microsoft.Resources/deployments', 'productsTemplate')]",
         "[resourceId('Microsoft.Resources/deployments', 'backendsTemplate')]"
       ]
