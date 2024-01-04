@@ -16,7 +16,7 @@ FROM utseadadrndnpacr.azurecr.io/dotnet/8-jammy:latest AS final
 # Copy to runtime image
 ENV HOME=/home/ut-dad
 WORKDIR $HOME/
-COPY --from=base ./app .
+COPY --from=base /src/app .
 
 EXPOSE 8080
 

@@ -38,7 +38,7 @@ RUN useradd --create-home -u 1001 ut-dad
 # Copy to runtime image
 ENV HOME=/home/ut-dad
 WORKDIR $HOME/
-COPY --from=base ./app .
+COPY --from=base /src/app .
 
 # Change to non-root privilege
 USER ut-dad
