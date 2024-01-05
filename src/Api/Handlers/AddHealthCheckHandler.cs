@@ -138,7 +138,7 @@ public class SystemCpuHealthCheck : IHealthCheck
 
         var data = new Dictionary<string, object> { { "Cpu_Usage", cpuUsageTotal } };
 
-        var result = new HealthCheckResult(HealthStatus.Healthy, null, null, data);
+        var result = new HealthCheckResult(HealthStatus.Healthy, data: data);
 
         return await Task.FromResult(result).ConfigureAwait(false);
     }
@@ -175,7 +175,7 @@ public class SystemMemoryHealthCheck : IHealthCheck
             { "Free_MB", metrics.Free }
         };
 
-        var result = new HealthCheckResult(status, null, null, data);
+        var result = new HealthCheckResult(status, data: data);
 
         return await Task.FromResult(result).ConfigureAwait(false);
     }
@@ -225,7 +225,7 @@ public class UmsHealthCheck : IHealthCheck
             status = HealthStatus.Degraded;
         }
 
-        var result = new HealthCheckResult(status, null, null);
+        var result = new HealthCheckResult(status);
 
         return await Task.FromResult(result).ConfigureAwait(false);
     }

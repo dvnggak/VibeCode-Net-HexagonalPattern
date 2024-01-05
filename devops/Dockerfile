@@ -8,7 +8,7 @@ ARG SUFFIX_VERSION=
 # Build app from sdk image
 WORKDIR /src
 COPY . .
-RUN dotnet publish "NetCa.sln" -c Release -o /app /p:VersionPrefix=${MAJOR_MINOR}.${PATCH} /p:VersionSuffix=${SUFFIX_VERSION}
+RUN dotnet publish "NetCa.sln" -c Release -o ./app /p:VersionPrefix=${MAJOR_MINOR}.${PATCH} /p:VersionSuffix=${SUFFIX_VERSION}
 
 #Part 2
 FROM mcr.microsoft.com/dotnet/aspnet:8.0-jammy AS final
@@ -38,7 +38,7 @@ RUN useradd --create-home -u 1001 ut-dad
 # Copy to runtime image
 ENV HOME=/home/ut-dad
 WORKDIR $HOME/
-COPY --from=base . .
+COPY --from=base /src/app .
 
 # Change to non-root privilege
 USER ut-dad

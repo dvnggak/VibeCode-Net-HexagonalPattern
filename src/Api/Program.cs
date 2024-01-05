@@ -54,6 +54,16 @@ builder.Services.AddApiServices(builder.Environment, appSetting);
 
 builder.Services.AddMvc(options => options.EnableEndpointRouting = false);
 
+if (!appSetting.IsEnableDetailError)
+{
+    Log.Debug("Activate exception middleware");
+    builder.Services.AddExceptionHandler<CustomExceptionHandler>();
+}
+else
+{
+    Log.Warning("Enable detail error response");
+}
+
 var app = builder.Build();
 
 app.UseCorsOriginHandler(appSetting);
@@ -79,16 +89,6 @@ else
 app.UseHealthCheck();
 app.UseHttpsRedirection();
 app.UseResponseCompression();
-
-if (!appSetting.IsEnableDetailError)
-{
-    Log.Debug("Activate exception middleware");
-    app.UseCustomExceptionHandler();
-}
-else
-{
-    Log.Warning("Enable detail error response");
-}
 
 if (appSetting.IsEnableAuth)
 {
@@ -125,6 +125,8 @@ app.UseSwaggerUi(settings =>
     settings.Path = "/swagger";
     settings.EnableTryItOut = true;
 });
+
+app.UseExceptionHandler(options => { });
 
 app.UseMvc();
 

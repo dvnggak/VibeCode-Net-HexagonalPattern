@@ -18,7 +18,6 @@ using Polly.Bulkhead;
 using Polly.CircuitBreaker;
 using Polly.RateLimit;
 using Polly.Timeout;
-using NotFoundException = NetCa.Application.Common.Exceptions.NotFoundException;
 using ValidationException = NetCa.Application.Common.Exceptions.ValidationException;
 
 namespace NetCa.Application.Common.Behaviors;

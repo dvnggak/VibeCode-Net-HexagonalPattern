@@ -101,26 +101,6 @@ public static class DependencyInjection
                 options.OutputFormatters.Insert(0, jsonApiFormatter);
 
                 options.EnableEndpointRouting = false;
-
-                options.Filters.Add<ApiExceptionFilterAttribute>();
-                options
-                    .Filters
-                    .Add(
-                        new ProducesResponseTypeAttribute(
-                            typeof(object),
-                            (int)System.Net.HttpStatusCode.Unauthorized));
-                options
-                    .Filters
-                    .Add(
-                        new ProducesResponseTypeAttribute(
-                            typeof(object),
-                            (int)System.Net.HttpStatusCode.Forbidden));
-                options
-                    .Filters
-                    .Add(
-                        new ProducesResponseTypeAttribute(
-                            typeof(object),
-                            (int)System.Net.HttpStatusCode.InternalServerError));
             })
             .AddNewtonsoftJson(options =>
             {
