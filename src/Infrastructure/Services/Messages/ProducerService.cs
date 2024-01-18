@@ -18,7 +18,6 @@ using NetCa.Application.Common.Models;
 using NetCa.Application.Dtos;
 using NetCa.Application.MessageLog.Create;
 using NetCa.Domain.Constants;
-using NetCa.Domain.Entities;
 using Newtonsoft.Json;
 
 namespace NetCa.Infrastructure.Services.Messages;

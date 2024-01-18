@@ -21,7 +21,6 @@ using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Application.MessageLog.Create;
 using NetCa.Domain.Constants;
-using NetCa.Domain.Entities;
 using NetCa.Domain.Enums;
 using Timeout = System.Threading.Timeout;
 
