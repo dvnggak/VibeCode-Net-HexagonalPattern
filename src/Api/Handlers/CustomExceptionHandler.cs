@@ -44,7 +44,6 @@ public class CustomExceptionHandler : IExceptionHandler
             { typeof(BulkheadRejectedException), HandleServiceUnavailableException },
             { typeof(BrokenCircuitException), HandleServiceUnavailableException },
             { typeof(RateLimitRejectedException), HandleTooManyRequestsException },
-            { typeof(NullReferenceException), HandleNullReferenceException }
         };
     }
 
@@ -62,7 +61,8 @@ public class CustomExceptionHandler : IExceptionHandler
             return true;
         }
 
-        return false;
+        await HandleInternalServerError(httpContext, exception).ConfigureAwait(false);
+        return true;
     }
 
     private async Task HandleValidationException(HttpContext httpContext, Exception ex)
@@ -183,7 +183,7 @@ public class CustomExceptionHandler : IExceptionHandler
             .ConfigureAwait(false);
     }
 
-    private async Task HandleNullReferenceException(HttpContext httpContext, Exception ex)
+    private async Task HandleInternalServerError(HttpContext httpContext, Exception ex)
     {
         const int code = StatusCodes.Status500InternalServerError;
         var result = JsonApiExtensions.ToJsonApi(
