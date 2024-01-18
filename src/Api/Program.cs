@@ -16,6 +16,7 @@ using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 using NSwag;
 using Serilog;
+using Serilog.Filters;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
@@ -25,6 +26,7 @@ builder.Host.UseSerilog((hostingContext, loggerConfiguration) =>
 {
     // This is configuration serilog option using abstraction app setting
     loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration);
+    loggerConfiguration.Filter.ByExcluding(Matching.FromSource<Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware>());
 });
 
 builder.Configuration.AddJsonFile("appsettings.json", optional: true, true);
