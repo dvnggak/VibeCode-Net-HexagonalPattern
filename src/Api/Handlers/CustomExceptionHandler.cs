@@ -73,7 +73,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsJsonAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
             .ConfigureAwait(false);
     }
 
@@ -91,7 +91,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsJsonAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
             .ConfigureAwait(false);
     }
 
@@ -109,7 +109,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsJsonAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
             .ConfigureAwait(false);
     }
 
@@ -125,7 +125,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsJsonAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
             .ConfigureAwait(false);
     }
 
@@ -141,7 +141,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsJsonAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
             .ConfigureAwait(false);
     }
 
@@ -157,7 +157,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsJsonAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
             .ConfigureAwait(false);
     }
 
@@ -173,7 +173,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsJsonAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
             .ConfigureAwait(false);
     }
 }
