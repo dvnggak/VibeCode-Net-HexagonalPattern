@@ -12,7 +12,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using NetCa.Application.Common.Interfaces;
-using NetCa.Domain.Common;
 
 namespace NetCa.Infrastructure.Data.Interceptors;
 

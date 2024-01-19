@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Interfaces;
-using NetCa.Domain.Entities;
 
 namespace NetCa.Application.MessageLog.Create;
 

@@ -18,7 +18,6 @@ using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
-using NetCa.Domain.Entities;
 using NetCa.Domain.Enums;
 using Polly.Bulkhead;
 using Polly.CircuitBreaker;

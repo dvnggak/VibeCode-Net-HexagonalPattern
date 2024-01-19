@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NetCa.Domain.Constants;
-using NetCa.Domain.Entities;
 
 namespace NetCa.Application.Common.Models;
 

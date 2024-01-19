@@ -8,7 +8,7 @@ ARG SUFFIX_VERSION=
 # Build app from sdk image
 WORKDIR /src
 COPY . .
-RUN dotnet publish "NetCa.sln" -c Release -o ./app /p:VersionPrefix=${MAJOR_MINOR}.${PATCH} /p:VersionSuffix=${SUFFIX_VERSION}
+RUN dotnet publish "NetCa.sln" -c Release -o ./app /p:VersionPrefix=$MAJOR_MINOR.$PATCH /p:VersionSuffix=$SUFFIX_VERSION
 
 #Part 2
 FROM mcr.microsoft.com/dotnet/aspnet:8.0-jammy AS final
