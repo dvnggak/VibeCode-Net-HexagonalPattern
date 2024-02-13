@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.Linq;
 using System.Threading.Tasks;
 using JsonApiSerializer;
@@ -32,13 +33,11 @@ public static class JsonApiExtensionPaginated
     /// <returns></returns>
     public static async Task<DocumentRootJson<List<T>>> CreateAsync<T>(
         IQueryable<T> source,
-        Meta meta,
+        dynamic meta,
         int pageNumber,
         int pageSize)
     {
-        return await JsonApiExtensions
-            .ToJsonApiProjectTo(source, meta, pageNumber, pageSize)
-            .ConfigureAwait(false);
+        return await JsonApiExtensions.ToJsonApiProjectTo(source, meta, pageNumber, pageSize);
     }
 }
 
@@ -58,7 +57,7 @@ public static class JsonApiExtensions
     /// <returns></returns>
     public static async Task<DocumentRootJson<List<T>>> ToJsonApiProjectTo<T>(
         IQueryable<T> data,
-        Meta meta,
+        dynamic meta,
         int pageNumber = 1,
         int pageSize = 1)
     {
@@ -73,14 +72,14 @@ public static class JsonApiExtensions
         var nextPageNumber = hasNextPage ? pageNumber + 1 : totalPages;
         var previousPageNumber = hasPreviousPage ? pageNumber - 1 : 1;
 
-        meta.Add("totalItems", totalItems);
-        meta.Add("pageNumber", pageNumber);
-        meta.Add("pageSize", pageSize);
-        meta.Add("totalPages", totalPages);
-        meta.Add("hasPreviousPage", hasPreviousPage);
-        meta.Add("hasNextPage", hasNextPage);
-        meta.Add("nextPageNumber", nextPageNumber);
-        meta.Add("previousPageNumber", previousPageNumber);
+        meta.totalItems = totalItems;
+        meta.pageNumber = pageNumber;
+        meta.pageSize = pageSize;
+        meta.totalPages = totalPages;
+        meta.hasPreviousPage = hasPreviousPage;
+        meta.hasNextPage = hasNextPage;
+        meta.nextPageNumber = nextPageNumber;
+        meta.previousPageNumber = previousPageNumber;
 
         return new DocumentRootJson<List<T>>
         {
@@ -102,8 +101,8 @@ public static class JsonApiExtensions
     /// <returns></returns>
     public static DocumentRootJson<T> ToJsonApiPaginated<T>(
         T data,
-        Meta meta,
-        int totalItems = 1,
+        dynamic meta,
+        int totalItems = 0,
         int pageNumber = 1,
         int pageSize = 1)
     {
@@ -120,14 +119,14 @@ public static class JsonApiExtensions
         var nextPageNumber = hasNextPage ? pageNumber + 1 : totalPages;
         var previousPageNumber = hasPreviousPage ? pageNumber - 1 : 1;
 
-        meta.Add("totalItems", totalItems);
-        meta.Add("pageNumber", pageNumber);
-        meta.Add("pageSize", pageSize);
-        meta.Add("totalPages", totalPages);
-        meta.Add("hasPreviousPage", hasPreviousPage);
-        meta.Add("hasNextPage", hasNextPage);
-        meta.Add("nextPageNumber", nextPageNumber);
-        meta.Add("previousPageNumber", previousPageNumber);
+        meta.totalItems = totalItems;
+        meta.pageNumber = pageNumber;
+        meta.pageSize = pageSize;
+        meta.totalPages = totalPages;
+        meta.hasPreviousPage = hasPreviousPage;
+        meta.hasNextPage = hasNextPage;
+        meta.nextPageNumber = nextPageNumber;
+        meta.previousPageNumber = previousPageNumber;
 
         return new DocumentRootJson<T>
         {
@@ -148,7 +147,7 @@ public static class JsonApiExtensions
         return new DocumentRootJson<T>
         {
             Data = data,
-            Meta = [],
+            Meta = new Meta(),
             Status = new Status()
         };
     }
@@ -165,7 +164,7 @@ public static class JsonApiExtensions
         return new DocumentRootJson<T>
         {
             Data = data,
-            Meta = [],
+            Meta = new Meta(),
             Status = status
         };
     }
@@ -218,7 +217,7 @@ public class DocumentRootJson<TData> : IDocumentRoot<TData>
     /// </summary>
     /// <value></value>
     [JsonProperty(NullValueHandling = NullValueHandling.Ignore, Order = 1)]
-    public Meta Meta { get; set; } = [];
+    public dynamic Meta { get; set; } = new ExpandoObject();
 
     /// <summary>
     /// Gets or sets responseTime in ms
