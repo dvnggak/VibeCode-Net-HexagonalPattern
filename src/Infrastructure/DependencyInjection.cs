@@ -39,6 +39,9 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructureServices(
         this IServiceCollection services, IWebHostEnvironment environment, AppSetting appSetting)
     {
+        services.AddDistributedMemoryCache();
+        services.AddMemoryCache();
+
         services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
         services.AddScoped<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
 

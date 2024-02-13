@@ -51,8 +51,6 @@ public static class DependencyInjection
         services.AddDatabaseDeveloperPageExceptionFilter();
         services.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
         services.AddSingleton(appSetting);
-        services.AddDistributedMemoryCache();
-        services.AddMemoryCache();
         services.AddHttpContextAccessor();
         services.AddScoped<ApiDevelopmentFilterAttribute>();
         services.AddScoped<ApiAuthenticationFilterAttribute>();
