@@ -1,6 +1,7 @@
 using System.Threading;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Exceptions;
 using NetCa.Application.Common.Extensions;
 using NetCa.Domain.Constants;
@@ -23,11 +24,15 @@ public class CustomExceptionHandler : IExceptionHandler
     private readonly JsonSerializerSettings _jsonSettings =
         JsonExtensions.ErrorSerializerSettings();
 
+    private readonly ILogger<CustomExceptionHandler> _logger;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="CustomExceptionHandler"/> class.
     /// </summary>
-    public CustomExceptionHandler()
+    /// <param name="logger"></param>
+    public CustomExceptionHandler(ILogger<CustomExceptionHandler> logger)
     {
+        _logger = logger;
         // Register known exception types and handlers.
         _exceptionHandlers = new ()
         {
@@ -56,7 +61,8 @@ public class CustomExceptionHandler : IExceptionHandler
             return true;
         }
 
-        return false;
+        await HandleInternalServerError(httpContext, exception).ConfigureAwait(false);
+        return true;
     }
 
     private async Task HandleValidationException(HttpContext httpContext, Exception ex)
@@ -175,5 +181,23 @@ public class CustomExceptionHandler : IExceptionHandler
             .Response
             .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
             .ConfigureAwait(false);
+    }
+
+    private async Task HandleInternalServerError(HttpContext httpContext, Exception ex)
+    {
+        const int code = StatusCodes.Status500InternalServerError;
+        var result = JsonApiExtensions.ToJsonApi(
+            new object(),
+            new Status { Code = code, Desc = ex.Message });
+
+        httpContext.Response.ContentType = ConstantsHeader.Json;
+        httpContext.Response.StatusCode = code;
+
+        await httpContext
+            .Response
+            .WriteAsJsonAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .ConfigureAwait(false);
+
+        _logger.LogError(ex, "Internal Server Error: {source} - {message}", ex.Source, ex.Message);
     }
 }
