@@ -3,7 +3,7 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0-jammy AS base
 
 ARG MAJOR_MINOR=0.1
 ARG PATCH=0
-ARG SUFFIX_VERSION=
+ARG SUFFIX_VERSION=-DEV
 
 # Build app from sdk image
 WORKDIR /src
@@ -37,12 +37,10 @@ RUN useradd --create-home -u 1001 ut-dad
 
 # Copy to runtime image
 ENV HOME=/home/ut-dad
-WORKDIR $HOME/
+WORKDIR $HOME/app
 COPY --from=base /src/app .
 
 # Change to non-root privilege
 USER ut-dad
-
-EXPOSE 8080
 
 ENTRYPOINT ["dotnet", "NetCa.Api.dll"]
