@@ -4,9 +4,9 @@
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsUserAttribute
+/// UserAttributeConstants
 /// </summary>
-public abstract class ConstantsUserAttribute
+public abstract class UserAttributeConstants
 {
     /// <summary>
     /// ClientId

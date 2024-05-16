@@ -165,7 +165,7 @@ public class Testing
     /// MockEmail
     /// </summary>
     /// <param name="email"/>
-    public static void MockEmail(string email = ConstantsSystem.Email)
+    public static void MockEmail(string email = SystemConstants.Email)
     {
         var mock = MockData.GetUserEmailInfo();
         mock.Email = email;
@@ -212,10 +212,10 @@ public class Testing
 
         var dict = new Dictionary<string, List<string>>
         {
-            { ConstantsUserAttribute.CustomerName, customerCode },
-            { ConstantsUserAttribute.PlantFieldName, plantCode },
-            { ConstantsUserAttribute.CustomerSiteFieldName, customerSiteCode },
-            { ConstantsUserAttribute.ABCFieldName, abc }
+            { UserAttributeConstants.CustomerName, customerCode },
+            { UserAttributeConstants.PlantFieldName, plantCode },
+            { UserAttributeConstants.CustomerSiteFieldName, customerSiteCode },
+            { UserAttributeConstants.ABCFieldName, abc }
         };
 
         AuthMock

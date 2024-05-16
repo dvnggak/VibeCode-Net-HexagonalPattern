@@ -74,7 +74,7 @@ public class CustomExceptionHandler : IExceptionHandler
             new object(),
             new Status { Code = code, Desc = exception.Errors });
 
-        httpContext.Response.ContentType = ConstantsHeader.Json;
+        httpContext.Response.ContentType = HeaderConstants.Json;
         httpContext.Response.StatusCode = code;
 
         await httpContext
@@ -92,7 +92,7 @@ public class CustomExceptionHandler : IExceptionHandler
             new object(),
             new Status { Code = code, Desc = exception.Message });
 
-        httpContext.Response.ContentType = ConstantsHeader.Json;
+        httpContext.Response.ContentType = HeaderConstants.Json;
         httpContext.Response.StatusCode = code;
 
         await httpContext
@@ -110,7 +110,7 @@ public class CustomExceptionHandler : IExceptionHandler
             new object(),
             new Status { Code = code, Desc = exception.Message });
 
-        httpContext.Response.ContentType = ConstantsHeader.Json;
+        httpContext.Response.ContentType = HeaderConstants.Json;
         httpContext.Response.StatusCode = code;
 
         await httpContext
@@ -126,7 +126,7 @@ public class CustomExceptionHandler : IExceptionHandler
             new object(),
             new Status { Code = code, Desc = "Unauthorize" });
 
-        httpContext.Response.ContentType = ConstantsHeader.Json;
+        httpContext.Response.ContentType = HeaderConstants.Json;
         httpContext.Response.StatusCode = code;
 
         await httpContext
@@ -142,7 +142,7 @@ public class CustomExceptionHandler : IExceptionHandler
             new object(),
             new Status { Code = code, Desc = "Forbidden" });
 
-        httpContext.Response.ContentType = ConstantsHeader.Json;
+        httpContext.Response.ContentType = HeaderConstants.Json;
         httpContext.Response.StatusCode = code;
 
         await httpContext
@@ -158,7 +158,7 @@ public class CustomExceptionHandler : IExceptionHandler
             new object(),
             new Status { Code = code, Desc = ex.Message });
 
-        httpContext.Response.ContentType = ConstantsHeader.Json;
+        httpContext.Response.ContentType = HeaderConstants.Json;
         httpContext.Response.StatusCode = code;
 
         await httpContext
@@ -174,7 +174,7 @@ public class CustomExceptionHandler : IExceptionHandler
             new object(),
             new Status { Code = code, Desc = ex.Message });
 
-        httpContext.Response.ContentType = ConstantsHeader.Json;
+        httpContext.Response.ContentType = HeaderConstants.Json;
         httpContext.Response.StatusCode = code;
 
         await httpContext
@@ -190,7 +190,7 @@ public class CustomExceptionHandler : IExceptionHandler
             new object(),
             new Status { Code = code, Desc = ex.Message });
 
-        httpContext.Response.ContentType = ConstantsHeader.Json;
+        httpContext.Response.ContentType = HeaderConstants.Json;
         httpContext.Response.StatusCode = code;
 
         await httpContext

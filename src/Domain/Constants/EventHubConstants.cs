@@ -6,9 +6,9 @@ using System.Collections.Generic;
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsEventHub
+/// EventHubConstants
 /// </summary>
-public abstract class ConstantsEventHub
+public abstract class EventHubConstants
 {
     /// <summary>
     /// ConsumerList

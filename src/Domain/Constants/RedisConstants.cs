@@ -4,9 +4,9 @@
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsRedis
+/// RedisConstants
 /// </summary>
-public abstract class ConstantsRedis
+public abstract class RedisConstants
 {
     /// <summary>
     /// RedisSubKeyConsumeMessage

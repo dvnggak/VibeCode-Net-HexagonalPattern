@@ -30,7 +30,7 @@ namespace NetCa.Api.Handlers;
 /// </summary>
 public static class AddHealthCheckHandler
 {
-    private const string _healthQuery = ConstantsHealthCheck.Query;
+    private const string _healthQuery = HealthCheckConstants.Query;
 
     /// <summary>
     /// AddHealthCheck
@@ -39,38 +39,38 @@ public static class AddHealthCheckHandler
     /// <param name="appSetting"></param>
     public static void AddHealthCheck(this IServiceCollection services, AppSetting appSetting)
     {
-        services.AddHealthChecks().AddCheck<SystemCpuHealthCheck>(ConstantsHealthCheck.CpuUsage);
+        services.AddHealthChecks().AddCheck<SystemCpuHealthCheck>(HealthCheckConstants.CpuUsage);
         services
             .AddHealthChecks()
-            .AddCheck<SystemMemoryHealthCheck>(ConstantsHealthCheck.MemoryUsage);
-        services.AddHealthChecks().AddCheck<UmsHealthCheck>(ConstantsHealthCheck.UmsName);
+            .AddCheck<SystemMemoryHealthCheck>(HealthCheckConstants.MemoryUsage);
+        services.AddHealthChecks().AddCheck<UmsHealthCheck>(HealthCheckConstants.UmsName);
 
         services
             .AddHealthChecks()
             .AddNpgSql(
                 appSetting.ConnectionStrings.DefaultConnection,
-                name: ConstantsHealthCheck.DatabaseName,
+                name: HealthCheckConstants.DatabaseName,
                 healthQuery: _healthQuery,
                 failureStatus: HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds));
 
         foreach (var eventHub in appSetting.Messaging.AzureEventHubs)
         {
             services.AddHealthChecks()
                 .AddAzureBlobStorage(
                     connectionString: eventHub.StorageAccount,
-                    name: $"{ConstantsHealthCheck.StorageAccountEventHub}_{eventHub.Name}",
+                    name: $"{HealthCheckConstants.StorageAccountEventHub}_{eventHub.Name}",
                     failureStatus: HealthStatus.Degraded,
-                    timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
+                    timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds));
 
             foreach (var topic in eventHub.Topics)
             {
                 services.AddHealthChecks()
                     .AddAzureEventHub(
                         clientFactory: _ => new EventHubProducerClient(eventHub.ConnectionString, topic.Value),
-                        name: $"{ConstantsHealthCheck.EventHub}_{eventHub.Name}_{topic.Name}",
+                        name: $"{HealthCheckConstants.EventHub}_{eventHub.Name}_{topic.Name}",
                         HealthStatus.Degraded,
-                        timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
+                        timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds));
             }
         }
 
@@ -78,9 +78,9 @@ public static class AddHealthCheckHandler
             .AddHealthChecks()
             .AddRedis(
                 appSetting.Redis.Server,
-                ConstantsHealthCheck.RedisName,
+                HealthCheckConstants.RedisName,
                 HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds));
 
         var gateWay = new Uri(appSetting.AuthorizationServer.Gateway);
         void GateWaySetup(TcpHealthCheckOptions x) => x.AddHost(gateWay.Host, 443);
@@ -88,9 +88,9 @@ public static class AddHealthCheckHandler
             .AddHealthChecks()
             .AddTcpHealthCheck(
                 GateWaySetup,
-                ConstantsHealthCheck.GateWayName,
+                HealthCheckConstants.GateWayName,
                 HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(ConstantsHealthCheck.TimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds));
     }
 
     /// <summary>
@@ -163,7 +163,7 @@ public class SystemMemoryHealthCheck : IHealthCheck
         var percentUsed = 100 * metrics.Used / metrics.Total;
 
         var status = HealthStatus.Healthy;
-        if (percentUsed > ConstantsHealthCheck.PercentageUsedDegraded)
+        if (percentUsed > HealthCheckConstants.PercentageUsedDegraded)
         {
             status = HealthStatus.Degraded;
         }
@@ -501,7 +501,7 @@ public static class UiResponseWriter
     {
         if (report != null)
         {
-            httpContext.Response.ContentType = ConstantsHeader.Json;
+            httpContext.Response.ContentType = HeaderConstants.Json;
 
             var uiReport = UiHealthReport.CreateFrom(report);
 

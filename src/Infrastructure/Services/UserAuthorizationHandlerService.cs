@@ -84,7 +84,7 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
         var user = context.User;
         var userId = user.Claims.FirstOrDefault(i => i.Type == ClaimTypes.NameIdentifier)?.Value;
         var clientId = user.Claims
-            .FirstOrDefault(i => i.Type == ConstantsUserAttribute.ClientId)
+            .FirstOrDefault(i => i.Type == UserAttributeConstants.ClientId)
             ?.Value;
 
         var url = $"api/authorize/{userId}/{clientId}/{requirement.PermissionName}";

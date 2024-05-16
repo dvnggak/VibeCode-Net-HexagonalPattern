@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------------
-// Queryable.cs 2023
+// Queryable.cs 2024
 // Copyright DAD RnD. All rights reserved.
 // DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
@@ -37,22 +37,24 @@ public static class Queryable
 
         _type = typeof(T);
 
-        source = Filter(source, queryModel.GetFiltersParsed() ?? []);
+        source = Filter(source, queryModel.GetFiltersParsed());
 
         source = Sort(source, queryModel.GetSortsParsed());
 
         if (queryModel.PageNumber < 1)
         {
-            queryModel.PageNumber = ConstantsPagination.DefaultPageNumber;
+            queryModel.PageNumber = PaginationConstants.DefaultPageNumber;
         }
 
-        if (queryModel.PageSize > 0)
+        if (queryModel.PageSize < 1)
         {
-            source = Limit(
-                source,
-                queryModel.PageNumber ?? ConstantsPagination.DefaultPageNumber,
-                queryModel.PageSize ?? ConstantsPagination.DefaultPageSize);
+            queryModel.PageSize = PaginationConstants.DefaultPageSize;
         }
+
+        source = Limit(
+            source,
+            queryModel.PageNumber ?? PaginationConstants.DefaultPageNumber,
+            queryModel.PageSize ?? PaginationConstants.DefaultPageSize);
 
         return source;
     }
@@ -72,7 +74,7 @@ public static class Queryable
 
         _type = typeof(T);
 
-        source = Filter(source, queryModel.GetFiltersParsed() ?? []);
+        source = Filter(source, queryModel.GetFiltersParsed());
 
         source = Sort(source, queryModel.GetSortsParsed());
 
@@ -92,7 +94,7 @@ public static class Queryable
 
         _type = typeof(T);
 
-        source = Filter(source, queryModel.GetFiltersParsed() ?? []);
+        source = Filter(source, queryModel.GetFiltersParsed());
 
         return source;
     }
@@ -107,11 +109,46 @@ public static class Queryable
 
                 if (!string.IsNullOrEmpty(where))
                 {
-                    var values = filter.Select(f => f.Value).ToArray();
+                    var values = filter.ToArray();
+                    var index = 0;
 
-                    Logger.LogDebug("Filter {Type} with {Where} {Values}", _type, where, values);
+                    foreach (var item in values)
+                    {
+                        if (
+                            item.Operator.Contains('>')
+                            || item.Operator.Contains(">=")
+                            || item.Operator.Contains('<')
+                            || item.Operator.Contains("<=")
+                        )
+                        {
+                            if (
+                                DateTimeOffset.TryParse(
+                                    item.Value.ToString(),
+                                    CultureInfo.InvariantCulture,
+                                    out _)
+                            )
+                            {
+                                var date = DateTimeOffset
+                                    .Parse(
+                                        item.Value.ToString() ?? string.Empty,
+                                        CultureInfo.InvariantCulture)
+                                    .ToUniversalTime();
 
-                    source = source.Where(where, values);
+                                values[index].Value = date.ToString(
+                                    ExcelReportConstants.DateFormat,
+                                    CultureInfo.InvariantCulture);
+                            }
+
+                            index++;
+                            continue;
+                        }
+
+                        index++;
+                    }
+
+                    var result = values.Select(f => f.Value.ToString()?.ToLower()).ToArray();
+                    Logger.LogDebug("Filter {Type} with {Where} {Values}", _type, where, result);
+                    source = source.Where(where, result);
                 }
             }
         }
@@ -155,11 +192,12 @@ public static class Queryable
 
     private static IQueryable<T> Limit<T>(IQueryable<T> source, int pageNumber, int pageSize)
     {
-        var skip = pageSize * (pageNumber - 1);
+        Logger.LogDebug(
+            "Try to skip {Skip} and take {PageSize}",
+            pageSize * (pageNumber - 1),
+            pageSize.ToString(CultureInfo.InvariantCulture));
 
-        Logger.LogDebug("Try to skip {Skip} and take {PageSize}", skip, pageSize.ToString(CultureInfo.InvariantCulture));
-
-        return source.Skip(skip).Take(pageSize);
+        return source.Skip(pageSize * (pageNumber - 1)).Take(pageSize);
     }
 
     private static readonly IDictionary<string, string> Operators = new Dictionary<string, string>
@@ -208,7 +246,12 @@ public static class Queryable
         {
             if (filter.Operator != null)
             {
-                return TransformLogic(Operators[filter.Operator.ToLower()], logic, filter, index);
+                return TransformLogic(
+                    Operators[filter.Operator.ToLower()],
+                    logic,
+                    filter,
+                    index,
+                    filter.Value.ToString());
             }
         }
         catch (Exception e)
@@ -226,64 +269,59 @@ public static class Queryable
         string comparison,
         string logic,
         FilterQuery filter,
-        int index)
+        int index,
+        string value)
     {
-        if (filter.Operator == "doesnotcontain")
+        var parameter =
+            index > 0 ? "{0} ({1} != null && {1}.{2}(@{3}))" : "({0} != null && {0}.{1}(@{2}))";
+
+        if (new List<string> { "doesnotcontain", "!@=" }.Contains(filter.Operator))
         {
-            if (index > 0)
+            parameter =
+                index > 0
+                    ? "{0} ({1} != null && !{1}.{2}(@{3}))"
+                    : "({0} != null && !{0}.{1}(@{2}))";
+        }
+
+        if (!new List<string> { "StartsWith", "EndsWith", "Contains" }.Contains(comparison))
+        {
+            parameter =
+                index > 0
+                    ? "{0} ({1} != null && {1}.ToLower() {2} @{3})"
+                    : "({0} != null && {0}.ToLower() {1} @{2})";
+
+            if (
+                int.TryParse(value, out _)
+                || double.TryParse(value, out _)
+                || float.TryParse(value, out _)
+                || bool.TryParse(value, out _)
+            )
             {
-                return string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{0} ({1} != null && !{1}.ToString().{2}(@{3}))",
-                    logic,
-                    filter.Field,
-                    comparison,
-                    index.ToString(CultureInfo.InvariantCulture));
+                parameter =
+                    index > 0
+                        ? "{0} ({1} != null && {1} {2} @{3})"
+                        : "({0} != null && {0} {1} @{2})";
             }
-
-            return string.Format(
-                CultureInfo.InvariantCulture,
-                "({0} != null && !{0}.ToString().{1}(@{2}))",
-                filter.Field,
-                comparison,
-                index.ToString(CultureInfo.InvariantCulture));
+            else if (DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, out _))
+            {
+                parameter = index > 0 ? "{0} ({1} {2} @{3})" : "({0}{1} @{2})";
+            }
         }
 
-        if (comparison != "StartsWith" && comparison != "EndsWith" && comparison != "Contains")
-        {
-            return index > 0
-                ? string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{0} ({1} != null && {1}.ToLower() {2} @{3})",
-                    logic,
-                    filter.Field,
-                    comparison,
-                    index)
-                : string.Format(
-                    CultureInfo.InvariantCulture,
-                    "({0} != null && {0}.ToLower() {1} @{2})",
-                    filter.Field,
-                    comparison,
-                    index);
-        }
-
-        if (index > 0)
-        {
-            return string.Format(
+        return index > 0
+            ? string.Format(
                 CultureInfo.InvariantCulture,
-                "{0} ({1} != null && {1}.ToString().ToLower().{2}(@{3}))",
+                parameter,
                 logic,
                 filter.Field,
                 comparison,
-                index.ToString(CultureInfo.InvariantCulture));
-        }
-
-        return string.Format(
-            CultureInfo.InvariantCulture,
-            "({0} != null && {0}.ToString().ToLower().{1}(@{2}))",
-            filter.Field,
-            comparison,
-            index.ToString(CultureInfo.InvariantCulture));
+                index)
+            : string.Format(
+                CultureInfo.InvariantCulture,
+                parameter,
+                filter.Field,
+                comparison,
+                index);
     }
 
     /// <summary>
@@ -295,7 +333,7 @@ public static class Queryable
     /// <returns></returns>
     private static IQueryable<T> Sort<T>(this IQueryable<T> source, IReadOnlyCollection<Sort> sort)
     {
-        if (sort == null || !sort.Any())
+        if (sort == null || sort.Count == 0)
         {
             return source;
         }

@@ -55,7 +55,7 @@ public class ProducerDbJob : BaseJob<ProducerDbJob>
             var entity = await db.MessageBroker
                 .Where(x => !x.IsSend)
                 .OrderBy(x => x.StoredDate)
-                .Take(ConstantsProcess.DefaultTotalMaxProcess)
+                .Take(ProcessConstants.DefaultTotalMaxProcess)
                 .AsNoTracking()
                 .ToListAsync(context.CancellationToken).ConfigureAwait(false);
 

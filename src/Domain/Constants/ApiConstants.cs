@@ -4,9 +4,9 @@
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsApi
+/// ApiConstants
 /// </summary>
-public abstract class ConstantsApi
+public abstract class ApiConstants
 {
     /// <summary>
     /// ApiErrorDescription

@@ -66,12 +66,12 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
         var dataMap = context.JobDetail.JobDataMap;
         var topicName = !dataMap.IsEmpty ? dataMap["parameter"] as string : string.Empty;
 
-        if (!ConstantsEventHub.ConsumerJobList.ContainsKey(topicName))
+        if (!EventHubConstants.ConsumerJobList.ContainsKey(topicName))
         {
             return;
         }
 
-        var topicData = ConstantsEventHub.ConsumerJobList[topicName];
+        var topicData = EventHubConstants.ConsumerJobList[topicName];
         var topic = _appSetting.GetTopicValue(topicData.Item1, topicName);
 
         Logger.LogInformation("Process consume message from Redis with topic '{Topic}'", topic);
@@ -90,7 +90,7 @@ public class ConsumerRedisJob : BaseJob<ConsumerRedisJob>
 
                 try
                 {
-                    var value = await _redisService.ListLeftPopAsync(ConstantsRedis.SubKeyConsumeMessage, topic).ConfigureAwait(false);
+                    var value = await _redisService.ListLeftPopAsync(RedisConstants.SubKeyConsumeMessage, topic).ConfigureAwait(false);
 
                     if (value == null)
                     {

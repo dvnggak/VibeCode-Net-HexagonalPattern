@@ -61,7 +61,7 @@ public class DispatchDomainEventsInterceptor(IMediator _mediator) : SaveChangesI
         var entities = context
             .ChangeTracker
             .Entries<BaseEntity>()
-            .Where(e => e.Entity.DomainEvents.Any())
+            .Where(e => e.Entity.DomainEvents.Count != 0)
             .Select(e => e.Entity);
 
         var domainEvents = entities.SelectMany(e => e.DomainEvents).ToList();

@@ -4,9 +4,9 @@
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsSystem
+/// SystemConstants
 /// </summary>
-public abstract class ConstantsSystem
+public abstract class SystemConstants
 {
     /// <summary>
     /// SystemName

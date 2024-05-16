@@ -51,8 +51,8 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                     .AddSingleton(
                         Mock.Of<IWebHostEnvironment>(
                             x =>
-                                x.EnvironmentName == ConstantsEnvironment.NameTest
-                                && x.ApplicationName == ConstantsEnvironment.ApplicationName));
+                                x.EnvironmentName == EnvironmentConstants.NameTest
+                                && x.ApplicationName == EnvironmentConstants.ApplicationName));
 
                 services.AddLogging();
 
@@ -65,7 +65,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                         AuthMock
                             .Setup(x => x.GetAuthorizedUser())
                             .Returns(MockData.GetAuthorizedUser());
-                        AuthMock.Setup(x => x.GetUserNameSystem()).Returns(ConstantsSystem.Name);
+                        AuthMock.Setup(x => x.GetUserNameSystem()).Returns(SystemConstants.Name);
 
                         return AuthMock.Object;
                     });

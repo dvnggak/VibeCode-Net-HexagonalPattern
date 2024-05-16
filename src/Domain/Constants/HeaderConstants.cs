@@ -4,9 +4,9 @@
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsHeader
+/// HeaderConstants
 /// </summary>
-public abstract class ConstantsHeader
+public abstract class HeaderConstants
 {
     /// <summary>
     /// OcpApimSubscriptionKey

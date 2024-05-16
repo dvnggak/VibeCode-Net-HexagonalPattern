@@ -27,16 +27,16 @@ public static class CompressionHandler
         {
             var mimeTypes = new[]
             {
-                ConstantsHeader.JsonVndApi,
-                ConstantsHeader.Pdf,
-                ConstantsHeader.TextPlain,
-                ConstantsHeader.ImageJpg,
-                ConstantsHeader.Json,
-                ConstantsHeader.OctetStream,
-                ConstantsHeader.ProblemJson,
-                ConstantsHeader.TextCsv,
-                ConstantsHeader.ExcelXls,
-                ConstantsHeader.ExcelXlsx
+                HeaderConstants.JsonVndApi,
+                HeaderConstants.Pdf,
+                HeaderConstants.TextPlain,
+                HeaderConstants.ImageJpg,
+                HeaderConstants.Json,
+                HeaderConstants.OctetStream,
+                HeaderConstants.ProblemJson,
+                HeaderConstants.TextCsv,
+                HeaderConstants.ExcelXls,
+                HeaderConstants.ExcelXlsx
             };
             options.EnableForHttps = true;
             options.MimeTypes = mimeTypes;

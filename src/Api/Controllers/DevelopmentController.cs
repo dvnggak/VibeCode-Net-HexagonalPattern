@@ -34,14 +34,31 @@ public class DevelopmentController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("permissions/{applicationId}")]
-    [Produces(ConstantsHeader.Json)]
-    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Permissions UMS")]
-    [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.BadRequest)]
-    [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Unauthorized)]
-    [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Forbidden)]
-    [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.InternalServerError)]
+    [Produces(HeaderConstants.Json)]
+    [SwaggerResponse(
+        HttpStatusCode.OK,
+        typeof(Unit),
+        Description = "Successfully to Create Permissions UMS")]
+    [SwaggerResponse(
+        HttpStatusCode.BadRequest,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.BadRequest)]
+    [SwaggerResponse(
+        HttpStatusCode.Unauthorized,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.Unauthorized)]
+    [SwaggerResponse(
+        HttpStatusCode.Forbidden,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.Forbidden)]
+    [SwaggerResponse(
+        HttpStatusCode.InternalServerError,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.InternalServerError)]
     public async Task<DocumentRootJson<ResponsePermissionUmsVm>> CreatePermissionsUms(
-        [BindRequired] Guid applicationId, [FromQuery][BindRequired] Guid serviceId, CancellationToken cancellationToken)
+        [BindRequired] Guid applicationId,
+        [FromQuery] [BindRequired] Guid serviceId,
+        CancellationToken cancellationToken)
     {
         var controllerActionList = ControllerExtension.GetControllerList();
 
@@ -63,14 +80,31 @@ public class DevelopmentController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("groups/{applicationId}")]
-    [Produces(ConstantsHeader.Json)]
-    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Groups UMS")]
-    [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.BadRequest)]
-    [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Unauthorized)]
-    [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Forbidden)]
-    [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.InternalServerError)]
+    [Produces(HeaderConstants.Json)]
+    [SwaggerResponse(
+        HttpStatusCode.OK,
+        typeof(Unit),
+        Description = "Successfully to Create Groups UMS")]
+    [SwaggerResponse(
+        HttpStatusCode.BadRequest,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.BadRequest)]
+    [SwaggerResponse(
+        HttpStatusCode.Unauthorized,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.Unauthorized)]
+    [SwaggerResponse(
+        HttpStatusCode.Forbidden,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.Forbidden)]
+    [SwaggerResponse(
+        HttpStatusCode.InternalServerError,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.InternalServerError)]
     public async Task<DocumentRootJson<ResponseGroupRoleUmsVm>> CreateGroupsUms(
-        [BindRequired] Guid applicationId, [FromQuery][BindRequired] Guid serviceId, CancellationToken cancellationToken)
+        [BindRequired] Guid applicationId,
+        [FromQuery] [BindRequired] Guid serviceId,
+        CancellationToken cancellationToken)
     {
         var controllerActionList = ControllerExtension.GetControllerList();
 
@@ -91,14 +125,30 @@ public class DevelopmentController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("roles/{applicationId}")]
-    [Produces(ConstantsHeader.Json)]
-    [SwaggerResponse(HttpStatusCode.OK, typeof(Unit), Description = "Successfully to Create Roles UMS")]
-    [SwaggerResponse(HttpStatusCode.BadRequest, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.BadRequest)]
-    [SwaggerResponse(HttpStatusCode.Unauthorized, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Unauthorized)]
-    [SwaggerResponse(HttpStatusCode.Forbidden, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.Forbidden)]
-    [SwaggerResponse(HttpStatusCode.InternalServerError, typeof(Unit), Description = ConstantsApi.ApiErrorDescription.InternalServerError)]
+    [Produces(HeaderConstants.Json)]
+    [SwaggerResponse(
+        HttpStatusCode.OK,
+        typeof(Unit),
+        Description = "Successfully to Create Roles UMS")]
+    [SwaggerResponse(
+        HttpStatusCode.BadRequest,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.BadRequest)]
+    [SwaggerResponse(
+        HttpStatusCode.Unauthorized,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.Unauthorized)]
+    [SwaggerResponse(
+        HttpStatusCode.Forbidden,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.Forbidden)]
+    [SwaggerResponse(
+        HttpStatusCode.InternalServerError,
+        typeof(Unit),
+        Description = ApiConstants.ApiErrorDescription.InternalServerError)]
     public async Task<DocumentRootJson<ResponseGroupRoleUmsVm>> CreateRolesUms(
-        [BindRequired] Guid applicationId, CancellationToken cancellationToken)
+        [BindRequired] Guid applicationId,
+        CancellationToken cancellationToken)
     {
         var controllerActionList = ControllerExtension.GetControllerList();
 

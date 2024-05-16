@@ -6,9 +6,9 @@ using System.Collections.Generic;
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsProcess
+/// ProcessConstants
 /// </summary>
-public abstract class ConstantsProcess
+public abstract class ProcessConstants
 {
     /// <summary>
     /// DefaultTotalMaxProcess

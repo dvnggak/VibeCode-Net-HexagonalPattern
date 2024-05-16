@@ -49,7 +49,7 @@ public class CachingBehavior<TRequest, TResponse>(
         RequestHandlerDelegate<TResponse> next,
         CancellationToken cancellationToken)
     {
-        if (_environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest))
+        if (_environment.EnvironmentName.Equals(EnvironmentConstants.NameTest))
         {
             return await next().ConfigureAwait(false);
         }

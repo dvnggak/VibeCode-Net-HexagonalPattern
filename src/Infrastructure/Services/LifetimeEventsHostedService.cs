@@ -32,7 +32,7 @@ public class LifetimeEventsHostedService : IHostedService
     private readonly string _appName;
     private readonly bool _isEnable;
 
-    private const string ImgWarning = ConstantsMsTeam.ImageWarning;
+    private const string ImgWarning = MsTeamConstants.ImageWarning;
     private MsTeamTemplate _tmpl = null!;
 
     /// <summary>
@@ -158,7 +158,7 @@ public class LifetimeEventsHostedService : IHostedService
 
     private void OnStarted()
     {
-        const string message = ConstantsMsTeam.ActivitySubtitleStart;
+        const string message = MsTeamConstants.ActivitySubtitleStart;
 
         _logger.LogDebug(message);
 
@@ -183,7 +183,7 @@ public class LifetimeEventsHostedService : IHostedService
         _tmpl = _tmpl with
         {
             Summary = $"{_appName} has started",
-            ThemeColor = ConstantsMsTeam.ThemeColorWarning,
+            ThemeColor = MsTeamConstants.ThemeColorWarning,
             Sections = sections
         };
 
@@ -192,7 +192,7 @@ public class LifetimeEventsHostedService : IHostedService
 
     private void OnStopping()
     {
-        const string message = ConstantsMsTeam.ActivitySubtitleStop;
+        const string message = MsTeamConstants.ActivitySubtitleStop;
 
         _logger.LogDebug("Try to stopping Application");
 
@@ -217,7 +217,7 @@ public class LifetimeEventsHostedService : IHostedService
         _tmpl = _tmpl with
         {
             Summary = $"{_appName} has stopping",
-            ThemeColor = ConstantsMsTeam.ThemeColorWarning,
+            ThemeColor = MsTeamConstants.ThemeColorWarning,
             Sections = sections
         };
 
