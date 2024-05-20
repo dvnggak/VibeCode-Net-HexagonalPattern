@@ -340,12 +340,12 @@ public class RedisService : BaseService, IRedisService
         {
             var expiry = TimeSpan.FromDays(_appSetting.Redis.DefaultExpiryInDays);
 
-            if (sub.ToLower().Equals(ConstantsRedis.SubKeyHttpRequest.ToLower()))
+            if (sub.ToLower().Equals(RedisConstants.SubKeyHttpRequest.ToLower()))
             {
                 expiry = TimeSpan.FromMinutes(_appSetting.Redis.RequestExpiryInMinutes);
             }
 
-            if (sub.ToLower().Equals(ConstantsRedis.SubKeyConsumeMessage.ToLower()))
+            if (sub.ToLower().Equals(RedisConstants.SubKeyConsumeMessage.ToLower()))
             {
                 expiry = TimeSpan.FromDays(_appSetting.Redis.MessageExpiryInDays);
             }

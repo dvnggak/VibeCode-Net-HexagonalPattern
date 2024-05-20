@@ -111,8 +111,8 @@ public class BulkheadPolicyBehavior<TRequest, TResponse>(
         CancellationToken cancellationToken)
     {
         if (
-            _environment.EnvironmentName.Equals(ConstantsEnvironment.NameTest)
-            || !_env.Equals(ConstantsEnvironment.IsProduction)
+            _environment.EnvironmentName.Equals(EnvironmentConstants.NameTest)
+            || !_env.Equals(EnvironmentConstants.IsProduction)
         )
         {
             return await next().ConfigureAwait(false);

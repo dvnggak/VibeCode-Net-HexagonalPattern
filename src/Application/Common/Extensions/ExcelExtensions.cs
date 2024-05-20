@@ -68,11 +68,11 @@ public static class ExcelExtensions
 
                     for (var j = 1; j <= dataTable.Columns.Count; j++)
                     {
-                        var activeCell = $"{(char)(ConstantsPagination.CustomRuleAsciiAlphabet + j)}{dataTable.Rows.Count + 1}";
+                        var activeCell = $"{(char)(PaginationConstants.CustomRuleAsciiAlphabet + j)}{dataTable.Rows.Count + 1}";
 
-                        var combinePattern = ConstantsRegex.Pattern.Replace(
+                        var combinePattern = RegexConstants.Pattern.Replace(
                             "{pattern}",
-                            ConstantsRegex.Char + ConstantsRegex.Numeric + " " + ConstantsRegex.Symbol);
+                            RegexConstants.Char + RegexConstants.Numeric + " " + RegexConstants.Symbol);
                         var pattern = new Regex(combinePattern);
 
                         if (!string.IsNullOrWhiteSpace(row.Cells(activeCell).Select(x => x).FirstOrDefault()?.Value.ToString()))
@@ -82,7 +82,7 @@ public static class ExcelExtensions
 
                             if (!isMatch)
                             {
-                                throw new BadRequestException($"Only character [{ConstantsRegex.Char}], numeric [{ConstantsRegex.Numeric}], and symbol [{ConstantsRegex.Symbol}] can be accepted in cell {activeCell}");
+                                throw new BadRequestException($"Only character [{RegexConstants.Char}], numeric [{RegexConstants.Numeric}], and symbol [{RegexConstants.Symbol}] can be accepted in cell {activeCell}");
                             }
                         }
 

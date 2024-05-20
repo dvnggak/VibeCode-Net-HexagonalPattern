@@ -6,7 +6,7 @@ namespace NetCa.Domain.Constants;
 /// <summary>
 /// ConstantsMsTeam
 /// </summary>
-public abstract class ConstantsMsTeam
+public abstract class MsTeamConstants
 {
     /// <summary>
     /// MsTeamsServiceName

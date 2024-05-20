@@ -50,7 +50,7 @@ public class OverrideRequestHandlerMiddleware
 
         if (context.Request.Path.StartsWithSegments("/api"))
         {
-            var requestIfNoneMatch = context.Request.Headers[ConstantsHeader.IfNoneMatch].ToString() ?? "";
+            var requestIfNoneMatch = context.Request.Headers[HeaderConstants.IfNoneMatch].ToString() ?? "";
 
             if (!string.IsNullOrEmpty(requestIfNoneMatch))
             {

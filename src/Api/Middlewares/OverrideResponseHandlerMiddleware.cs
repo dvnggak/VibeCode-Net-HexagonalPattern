@@ -86,7 +86,7 @@ public class OverrideResponseHandlerMiddleware
 
                 if (
                     statusCode != 200
-                    || !context.Response.ContentType.Contains(ConstantsHeader.Json)
+                    || !context.Response.ContentType.Contains(HeaderConstants.Json)
                 )
                 {
                     await memStream.CopyToAsync(originalBody).ConfigureAwait(false);
@@ -160,7 +160,7 @@ public class OverrideResponseHandlerMiddleware
         string responseBody)
     {
         var requestIfNoneMatch =
-            context.Request.Headers[ConstantsHeader.IfNoneMatch].ToString() ?? "";
+            context.Request.Headers[HeaderConstants.IfNoneMatch].ToString() ?? "";
         if (string.IsNullOrEmpty(requestIfNoneMatch))
         {
             return context;
@@ -173,9 +173,9 @@ public class OverrideResponseHandlerMiddleware
         }
 
         var key = await _redisService
-            .SaveSubAsync(ConstantsRedis.SubKeyHttpRequest, policy.Name, responseBody)
+            .SaveSubAsync(RedisConstants.SubKeyHttpRequest, policy.Name, responseBody)
             .ConfigureAwait(false);
-        context.Response.Headers[ConstantsHeader.ETag] = key;
+        context.Response.Headers[HeaderConstants.ETag] = key;
         return context;
     }
 

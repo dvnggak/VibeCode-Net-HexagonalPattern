@@ -67,7 +67,7 @@ public class GetTodoItemsQueryHandler : IRequestHandler<GetTodoItemsQuery, Docum
             todoItems,
             meta,
             countTodoItems,
-            request.PageNumber ?? ConstantsPagination.DefaultPageNumber,
-            request.PageSize ?? ConstantsPagination.DefaultPageSize);
+            request.PageNumber ?? PaginationConstants.DefaultPageNumber,
+            request.PageSize ?? PaginationConstants.DefaultPageSize);
     }
 }

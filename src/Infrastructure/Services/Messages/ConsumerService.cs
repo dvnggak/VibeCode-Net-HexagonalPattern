@@ -280,7 +280,7 @@ public class ConsumerService : BaseWorkerService
     {
         var tasks = new List<Task>();
 
-        foreach (var topicData in ConstantsEventHub.ConsumerJobList)
+        foreach (var topicData in EventHubConstants.ConsumerJobList)
         {
             tasks.Add(
                 Task.Run(
@@ -312,7 +312,7 @@ public class ConsumerService : BaseWorkerService
     private async Task SaveMessageToRedis(string topic, string value)
     {
         await _redisService
-            .ListRightPushAsync(ConstantsRedis.SubKeyConsumeMessage, value, topic)
+            .ListRightPushAsync(RedisConstants.SubKeyConsumeMessage, value, topic)
             .ConfigureAwait(false);
     }
 

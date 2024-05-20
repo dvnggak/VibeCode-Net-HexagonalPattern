@@ -33,11 +33,9 @@ public class MappingProfile : Profile
             .GetExportedTypes()
             .Where(
                 t =>
-                    t.GetInterfaces()
-                        .Any(
-                            i =>
-                                i.IsGenericType
-                                && i.GetGenericTypeDefinition() == typeof(IMapFrom<>)))
+                    Array.Exists(
+                        t.GetInterfaces(),
+                        i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IMapFrom<>)))
             .ToList();
 
         foreach (var type in types)

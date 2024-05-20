@@ -4,9 +4,9 @@
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsPagination
+/// PaginationConstants
 /// </summary>
-public abstract class ConstantsPagination
+public abstract class PaginationConstants
 {
     /// <summary>
     /// DefaultPageSize

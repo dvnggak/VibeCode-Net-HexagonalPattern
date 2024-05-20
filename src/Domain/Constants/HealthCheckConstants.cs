@@ -4,9 +4,9 @@
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsHealthCheck
+/// HealthCheckConstants
 /// </summary>
-public abstract class ConstantsHealthCheck
+public abstract class HealthCheckConstants
 {
     /// <summary>
     /// DefaultHealthCheckQuery

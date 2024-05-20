@@ -58,7 +58,7 @@ public class PerformanceBehavior<TRequest, TResponse>(
 
         var requestName = typeof(TRequest).Name;
         var user = _userAuthorizationService.GetAuthorizedUser();
-        var userName = user.UserName ?? ConstantsSystem.Name;
+        var userName = user.UserName ?? SystemConstants.Name;
 
         _logger.LogWarning(
             "{Namespace} Long Running Request: {Name} ({ElapsedMilliseconds} milliseconds) {@UserName} {@Request}",

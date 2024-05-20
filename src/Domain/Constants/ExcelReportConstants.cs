@@ -4,9 +4,9 @@
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsExcelReport
+/// ExcelReportConstants
 /// </summary>
-public abstract class ConstantsExcelReport
+public abstract class ExcelReportConstants
 {
     /// <summary>
     /// ExcelWorksheet

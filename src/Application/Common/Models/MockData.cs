@@ -24,16 +24,16 @@ public static class MockData
     public static Dictionary<string, List<string>> GetUserAttribute()
     {
         var result = new Dictionary<string, List<string>>();
-        var customers = new List<string> { ConstantsUserAttribute.All };
-        var plants = new List<string> { ConstantsUserAttribute.All };
-        var customerSites = new List<string> { ConstantsUserAttribute.All };
-        var workCenters = new List<string> { ConstantsUserAttribute.All };
-        var abcInds = new List<string> { ConstantsUserAttribute.All };
-        result.Add(ConstantsUserAttribute.CustomerName, customers);
-        result.Add(ConstantsUserAttribute.PlantFieldName, plants);
-        result.Add(ConstantsUserAttribute.CustomerSiteFieldName, customerSites);
-        result.Add(ConstantsUserAttribute.WorkCenterFieldName, workCenters);
-        result.Add(ConstantsUserAttribute.ABCFieldName, abcInds);
+        var customers = new List<string> { UserAttributeConstants.All };
+        var plants = new List<string> { UserAttributeConstants.All };
+        var customerSites = new List<string> { UserAttributeConstants.All };
+        var workCenters = new List<string> { UserAttributeConstants.All };
+        var abcInds = new List<string> { UserAttributeConstants.All };
+        result.Add(UserAttributeConstants.CustomerName, customers);
+        result.Add(UserAttributeConstants.PlantFieldName, plants);
+        result.Add(UserAttributeConstants.CustomerSiteFieldName, customerSites);
+        result.Add(UserAttributeConstants.WorkCenterFieldName, workCenters);
+        result.Add(UserAttributeConstants.ABCFieldName, abcInds);
         return result;
     }
 
@@ -127,10 +127,10 @@ public static class MockData
         return new AuthorizedUser
         {
             UserId = Guid.NewGuid(),
-            UserName = ConstantsSystem.Email,
-            UserFullName = ConstantsSystem.Name,
-            CustomerCode = ConstantsUserAttribute.All,
-            ClientId = ConstantsSystem.ClientId,
+            UserName = SystemConstants.Email,
+            UserFullName = SystemConstants.Name,
+            CustomerCode = UserAttributeConstants.All,
+            ClientId = SystemConstants.ClientId,
             RoleLevel = 0
         };
     }
@@ -143,9 +143,9 @@ public static class MockData
     {
         return new UserEmailInfo
         {
-            Email = ConstantsSystem.Email,
-            FirstName = ConstantsSystem.Name,
-            LastName = ConstantsSystem.Name
+            Email = SystemConstants.Email,
+            FirstName = SystemConstants.Name,
+            LastName = SystemConstants.Name
         };
     }
 

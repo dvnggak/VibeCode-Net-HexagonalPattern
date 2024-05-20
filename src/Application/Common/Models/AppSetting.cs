@@ -1,11 +1,10 @@
 // -----------------------------------------------------------------------------------
-// AppSetting.cs 2023
+// AppSetting.cs 2024
 // Copyright DAD RnD. All rights reserved.
 // DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System.Collections.Generic;
-using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Models;
 
@@ -545,7 +544,7 @@ public record Configuration
     /// Gets or sets max data
     /// </summary>
     /// <value></value>
-    public int MaxData { get; set; } = ConstantsEngineSystem.MaxData;
+    public int MaxData { get; set; } = 300;
 
     /// <summary>
     /// Gets or sets message To Process

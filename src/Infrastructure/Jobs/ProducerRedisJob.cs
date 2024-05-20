@@ -54,11 +54,11 @@ public class ProducerRedisJob : BaseJob<ProducerRedisJob>
         {
             Logger.LogDebug("Process produce message from Redis");
 
-            for (var i = 0; i < ConstantsProcess.DefaultTotalMaxProcess; i++)
+            for (var i = 0; i < ProcessConstants.DefaultTotalMaxProcess; i++)
             {
                 try
                 {
-                    var value = await _redisService.ListLeftPopAsync(ConstantsRedis.SubKeyProduceMessage).ConfigureAwait(false);
+                    var value = await _redisService.ListLeftPopAsync(RedisConstants.SubKeyProduceMessage).ConfigureAwait(false);
 
                     if (value == null)
                     {

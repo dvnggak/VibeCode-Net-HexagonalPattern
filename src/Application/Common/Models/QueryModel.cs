@@ -41,14 +41,14 @@ public class QueryModel
     /// </summary>
     /// <value>number of req page</value>
     /// <example>1</example>
-    public int? PageNumber { get; set; } = ConstantsPagination.DefaultPageNumber;
+    public int? PageNumber { get; set; } = PaginationConstants.DefaultPageNumber;
 
     /// <summary>
     /// Gets or sets limit data each page
     /// </summary>
     /// <value>limit data each page</value>
     /// <example>10</example>
-    public int? PageSize { get; set; } = ConstantsPagination.DefaultPageSize;
+    public int? PageSize { get; set; } = PaginationConstants.DefaultPageSize;
 
     /// <summary>
     /// Parsing Filters to list FilterQuery model
@@ -63,7 +63,7 @@ public class QueryModel
 
         var value = new List<FilterQuery>();
 
-        foreach (var filter in Regex.Split(Filters, ConstantsFilterAndSortSeparator.EscapedCommaPattern))
+        foreach (var filter in Regex.Split(Filters, FilterAndSortSeparatorConstants.EscapedCommaPattern))
         {
             if (string.IsNullOrWhiteSpace(filter))
             {
@@ -88,12 +88,12 @@ public class QueryModel
         var filterOpAndVal = filter[(filter.LastIndexOf(")", StringComparison.Ordinal) + 1) ..];
         var sub = filter.Replace(filterOpAndVal, "").Replace("(", "").Replace(")", "");
 
-        var subFilters = Regex.Split(sub, ConstantsFilterAndSortSeparator.EscapedPipePattern);
+        var subFilters = Regex.Split(sub, FilterAndSortSeparatorConstants.EscapedPipePattern);
 
         for (var i = 0; i < subFilters.Length; i++)
         {
             var filterSplit = filterOpAndVal
-                .Split(ConstantsFilterAndSortSeparator.Operators, StringSplitOptions.RemoveEmptyEntries)
+                .Split(FilterAndSortSeparatorConstants.Operators, StringSplitOptions.RemoveEmptyEntries)
                 .Select(t => t.Trim()).ToArray();
 
             string logic;
@@ -126,7 +126,7 @@ public class QueryModel
     private static void NotCheckStartWith(string filter, ICollection<FilterQuery> value)
     {
         var filterSplit = filter
-            .Split(ConstantsFilterAndSortSeparator.Operators, StringSplitOptions.RemoveEmptyEntries)
+            .Split(FilterAndSortSeparatorConstants.Operators, StringSplitOptions.RemoveEmptyEntries)
             .Select(t => t.Trim())
             .ToArray();
 
@@ -135,7 +135,7 @@ public class QueryModel
             var subFilters = Regex
                 .Split(
                     filterSplit[1][1..filterSplit[1].IndexOf(")", StringComparison.Ordinal)],
-                    ConstantsFilterAndSortSeparator.EscapedPipePattern);
+                    FilterAndSortSeparatorConstants.EscapedPipePattern);
 
             for (var i = 0; i < subFilters.Length; i++)
             {
@@ -157,13 +157,13 @@ public class QueryModel
                 value.Add(new FilterQuery
                 {
                     Field = filterSplit[0],
-                    Operator = Array.Find(ConstantsFilterAndSortSeparator.Operators, filter.Contains) ?? "==",
+                    Operator = Array.Find(FilterAndSortSeparatorConstants.Operators, filter.Contains) ?? "==",
                     Value = subFilters[i],
                     Logic = logic
                 });
 
                 Logger.LogDebug(
-                    "Filter = {F1} {Op} {Fs}", filterSplit[0], Array.Find(ConstantsFilterAndSortSeparator.Operators, filter.Contains) ?? "==", subFilters[i]);
+                    "Filter = {F1} {Op} {Fs}", filterSplit[0], Array.Find(FilterAndSortSeparatorConstants.Operators, filter.Contains) ?? "==", subFilters[i]);
             }
         }
         else
@@ -171,13 +171,13 @@ public class QueryModel
             value.Add(new FilterQuery
             {
                 Field = filterSplit[0],
-                Operator = Array.Find(ConstantsFilterAndSortSeparator.Operators, filter.Contains) ?? "==",
+                Operator = Array.Find(FilterAndSortSeparatorConstants.Operators, filter.Contains) ?? "==",
                 Value = filterSplit[1],
                 Logic = "AND"
             });
 
             Logger.LogDebug(
-                "Filter = {F1} {Op} {Fs}", filterSplit[0], Array.Find(ConstantsFilterAndSortSeparator.Operators, filter.Contains) ?? "==", filterSplit[1]);
+                "Filter = {F1} {Op} {Fs}", filterSplit[0], Array.Find(FilterAndSortSeparatorConstants.Operators, filter.Contains) ?? "==", filterSplit[1]);
         }
     }
 
@@ -194,7 +194,7 @@ public class QueryModel
 
         var value = new List<Sort>();
 
-        foreach (var sort in Regex.Split(Sorts, ConstantsFilterAndSortSeparator.EscapedCommaPattern))
+        foreach (var sort in Regex.Split(Sorts, FilterAndSortSeparatorConstants.EscapedCommaPattern))
         {
             if (string.IsNullOrWhiteSpace(sort))
             {

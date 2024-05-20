@@ -1,6 +1,7 @@
 # NetCa
 
 ## Technologies
+
 * .NET 8
 * ASP .NET 8
 * Entity Framework Core 8
@@ -12,8 +13,8 @@ The easiest way to get started is
 
 1. Install the latest [.NET SDK](https://dotnet.microsoft.com/download)
 2. run `git clone https://devops.unitedtractors.com/DefaultCollection/Mobile%20Web%20Development/_git/NetCa` to clone the project
-2. Navigate to `src/Api` and run `dotnet restore` to restore dependencies
-3. run `dotnet run` to launch the project
+3. Navigate to `src/Api` and run `dotnet restore` to restore dependencies
+4. run `dotnet run` to launch the project
 
 ### Domain
 
@@ -32,7 +33,7 @@ This layer contains classes for accessing external resources such as file system
 ### Persistance
 
 This layer is a group of files which is used to communicate between the application and DB.
-Fix issue on [ef core migrations](https://stackoverflow.com/questions/56862089/cannot-find-command-dotnet-ef) and [Migration in different assembly ](https://github.com/aspnet/EntityFrameworkCore/issues/5900)
+Fix issue on [ef core migrations](https://stackoverflow.com/questions/56862089/cannot-find-command-dotnet-ef) and [Migration in different assembly](https://github.com/aspnet/EntityFrameworkCore/issues/5900)
 
 ``` bash
 cd ../Persistance

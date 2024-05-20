@@ -32,7 +32,7 @@ public class CreateTodoItemCommandTest : BaseTestFixture
             Title = "Pencil",
             Description = "Pencil is writing purpose",
             StartDate = DateOnly.FromDateTime(DateTime.Today),
-            CreatedBy = ConstantsSystem.Name,
+            CreatedBy = SystemConstants.Name,
             CreatedDate = DateTimeOffset.Now,
             UpdatedBy = null,
             UpdatedDate = null,

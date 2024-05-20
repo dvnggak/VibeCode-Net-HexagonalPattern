@@ -4,22 +4,22 @@
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsEngineSystem
+/// EnvironmentConstants
 /// </summary>
-public abstract class ConstantsEngineSystem
+public abstract class EnvironmentConstants
 {
     /// <summary>
-    /// Max data
+    /// EnvironmentNameTest
     /// </summary>
-    public const int MaxData = 300;
+    public const string NameTest = "Test";
 
     /// <summary>
-    /// WaningMinPercentage
+    /// IsProduction
     /// </summary>
-    public const int WaningMinPercentage = 40;
+    public const string IsProduction = "Production";
 
     /// <summary>
-    /// WaningMaxPercentage
+    /// ApplicationName
     /// </summary>
-    public const int WaningMaxPercentage = 80;
+    public const string ApplicationName = "NetCa.Api";
 }

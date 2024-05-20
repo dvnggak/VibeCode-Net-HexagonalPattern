@@ -62,12 +62,12 @@ public class ConsumerDbJob : BaseJob<ConsumerDbJob>
         var dataMap = context.JobDetail.JobDataMap;
         var topicName = !dataMap.IsEmpty ? dataMap["parameter"] as string : string.Empty;
 
-        if (!ConstantsEventHub.ConsumerJobList.ContainsKey(topicName))
+        if (!EventHubConstants.ConsumerJobList.ContainsKey(topicName))
         {
             return;
         }
 
-        var topicData = ConstantsEventHub.ConsumerJobList[topicName];
+        var topicData = EventHubConstants.ConsumerJobList[topicName];
         var topic = _appSetting.GetTopicValue(topicData.Item1, topicName);
 
         Logger.LogInformation("Process consume message from database with topic '{Topic}'", topic);

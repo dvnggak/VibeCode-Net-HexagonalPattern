@@ -162,7 +162,7 @@ public class ProducerService : IProducerService
                     redisMessage,
                     JsonExtensions.SerializerSettings());
                 await _redisService
-                    .ListRightPushAsync(ConstantsRedis.SubKeyProduceMessage, value)
+                    .ListRightPushAsync(RedisConstants.SubKeyProduceMessage, value)
                     .ConfigureAwait(false);
             }
             catch (Exception ex1)

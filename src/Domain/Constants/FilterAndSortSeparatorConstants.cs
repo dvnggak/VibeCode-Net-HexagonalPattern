@@ -4,9 +4,9 @@
 namespace NetCa.Domain.Constants;
 
 /// <summary>
-/// ConstantsFilterAndSortSeparator
+/// FilterAndSortSeparatorConstants
 /// </summary>
-public abstract class ConstantsFilterAndSortSeparator
+public abstract class FilterAndSortSeparatorConstants
 {
     /// <summary>
     /// Comma Separator
