@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 using NetCa.Application.Common.Exceptions;
 using NetCa.Application.Common.Extensions;
 using NetCa.Domain.Constants;
-using Newtonsoft.Json;
 using Polly.Bulkhead;
 using Polly.CircuitBreaker;
 using Polly.RateLimit;
@@ -21,8 +20,6 @@ namespace NetCa.Api.Handlers;
 public class CustomExceptionHandler : IExceptionHandler
 {
     private readonly Dictionary<Type, Func<HttpContext, Exception, Task>> _exceptionHandlers;
-    private readonly JsonSerializerSettings _jsonSettings =
-        JsonExtensions.ErrorSerializerSettings();
 
     private readonly ILogger<CustomExceptionHandler> _logger;
 
@@ -79,7 +76,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsJsonAsync(result)
             .ConfigureAwait(false);
     }
 
@@ -97,7 +94,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsJsonAsync(result)
             .ConfigureAwait(false);
     }
 
@@ -115,7 +112,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsJsonAsync(result)
             .ConfigureAwait(false);
     }
 
@@ -131,7 +128,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsJsonAsync(result)
             .ConfigureAwait(false);
     }
 
@@ -147,7 +144,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsJsonAsync(result)
             .ConfigureAwait(false);
     }
 
@@ -163,7 +160,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsJsonAsync(result)
             .ConfigureAwait(false);
     }
 
@@ -179,7 +176,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsJsonAsync(result)
             .ConfigureAwait(false);
     }
 
@@ -195,7 +192,7 @@ public class CustomExceptionHandler : IExceptionHandler
 
         await httpContext
             .Response
-            .WriteAsJsonAsync(JsonConvert.SerializeObject(result, _jsonSettings))
+            .WriteAsJsonAsync(result)
             .ConfigureAwait(false);
 
         _logger.LogError(ex, "Internal Server Error: {source} - {message}", ex.Source, ex.Message);
