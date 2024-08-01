@@ -1,14 +1,10 @@
 ﻿// -----------------------------------------------------------------------------------
-// Convert.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
-using NetCa.Application.Common.Extensions;
 
 namespace NetCa.Application.Common.Utils;
 
@@ -24,7 +20,7 @@ public static class Convert
     /// <returns></returns>
     public static List<string> ConvertStringToArray(this string data)
     {
-        return data.Split(",").ToList();
+        return [.. data.Split(",")];
     }
 
     /// <summary>
@@ -90,16 +86,16 @@ public static class Convert
     /// <param name="lengthMin"></param>
     /// <param name="newValue"></param>
     /// <returns></returns>
-    public static string GenerateCode(string head, int lengthMin = 11, int? newValue = 1)
+    public static string GenerateCode(string head, int lengthMin = 11, int newValue = 1)
     {
-        var length = head.Length + newValue.ToString().Length;
+        var length = head.Length + newValue.ToString(CultureInfo.InvariantCulture).Length;
         if (length <= lengthMin)
         {
             length = lengthMin;
         }
 
         var newCode = head.PadRight(length, '0');
-        newCode = newCode.Remove(length - newValue.ToString().Length);
+        newCode = newCode.Remove(length - newValue.ToString(CultureInfo.InvariantCulture).Length);
         return $"{newCode}{newValue}";
     }
 }

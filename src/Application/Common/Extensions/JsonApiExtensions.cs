@@ -1,14 +1,10 @@
 // -----------------------------------------------------------------------------------
-// JsonApiExtensions.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Dynamic;
-using System.Linq;
-using System.Threading.Tasks;
 using JsonApiSerializer;
 using JsonApiSerializer.JsonApi;
 using JsonApiSerializer.JsonApi.WellKnown;
@@ -16,30 +12,6 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace NetCa.Application.Common.Extensions;
-
-/// <summary>
-/// JsonApiExtensionPaginated
-/// </summary>
-public static class JsonApiExtensionPaginated
-{
-    /// <summary>
-    /// CreateAsync
-    /// </summary>
-    /// <param name="source"></param>
-    /// <param name="meta"></param>
-    /// <param name="pageNumber"></param>
-    /// <param name="pageSize"></param>
-    /// <typeparam name="T"></typeparam>
-    /// <returns></returns>
-    public static async Task<DocumentRootJson<List<T>>> CreateAsync<T>(
-        IQueryable<T> source,
-        dynamic meta,
-        int pageNumber,
-        int pageSize)
-    {
-        return await JsonApiExtensions.ToJsonApiProjectTo(source, meta, pageNumber, pageSize);
-    }
-}
 
 /// <summary>
 /// JsonApiExtensions
@@ -59,7 +31,8 @@ public static class JsonApiExtensions
         IQueryable<T> data,
         dynamic meta,
         int pageNumber = 1,
-        int pageSize = 1)
+        int pageSize = 1
+    )
     {
         var totalItems = await data.CountAsync().ConfigureAwait(false);
         var items = await data.Skip((pageNumber - 1) * pageSize)
@@ -104,7 +77,8 @@ public static class JsonApiExtensions
         dynamic meta,
         int totalItems = 0,
         int pageNumber = 1,
-        int pageSize = 1)
+        int pageSize = 1
+    )
     {
         var totalPages = 1;
 

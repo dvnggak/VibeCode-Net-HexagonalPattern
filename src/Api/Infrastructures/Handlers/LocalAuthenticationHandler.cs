@@ -1,7 +1,6 @@
 // -----------------------------------------------------------------------------------
-// LocalAuthenticationHandler.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System.Security.Claims;
@@ -10,7 +9,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace NetCa.Api.Handlers;
+namespace NetCa.Api.Infrastructures.Handlers;
 
 /// <summary>
 /// LocalAuthenticationHandler
@@ -27,7 +26,7 @@ public class LocalAuthenticationHandler : AuthenticationHandler<AuthenticationSc
     /// </summary>
     public const string AuthScheme = "LocalAuth";
 
-    private readonly Claim _defaultUserIdClaim = new (
+    private readonly Claim _defaultUserIdClaim = new(
         ClaimTypes.NameIdentifier, UserId.ToString());
 
     /// <summary>

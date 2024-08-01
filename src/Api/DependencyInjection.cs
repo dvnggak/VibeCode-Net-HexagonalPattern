@@ -1,4 +1,9 @@
-﻿using System.Buffers;
+﻿// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
+using System.Buffers;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using JsonApiSerializer;
@@ -6,17 +11,18 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.AspNetCore.Mvc.Versioning;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using NetCa.Api.Filters;
-using NetCa.Api.Handlers;
-using NetCa.Api.Middlewares;
-using NetCa.Api.Processors;
 using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
+using NetCa.Api.Infrastructures.Filters;
+using NetCa.Api.Infrastructures.Handlers;
+using NetCa.Api.Infrastructures.Middlewares;
+using NetCa.Api.Infrastructures.Processors;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using NSwag;
@@ -41,20 +47,20 @@ public static class DependencyInjection
     public static IServiceCollection AddApiServices(
         this IServiceCollection services,
         IWebHostEnvironment environment,
-        AppSetting appSetting)
+        AppSetting appSetting
+    )
     {
         AppLoggingExtensions.LoggerFactory = services
             .BuildServiceProvider()
             .GetService<ILoggerFactory>();
 
-        services.AddApplicationInsightsTelemetry();
-        services.AddDatabaseDeveloperPageExceptionFilter();
         services.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
+        services.AddDatabaseDeveloperPageExceptionFilter();
+        services.AddApplicationInsightsTelemetry();
+
         services.AddSingleton(appSetting);
+
         services.AddHttpContextAccessor();
-        services.AddScoped<ApiDevelopmentFilterAttribute>();
-        services.AddScoped<ApiAuthenticationFilterAttribute>();
-        services.AddScoped<ApiAuthorizeFilterAttribute>();
 
         if (environment.EnvironmentName == EnvironmentConstants.NameTest)
         {
@@ -65,6 +71,14 @@ public static class DependencyInjection
             services.AddPermissions(appSetting);
         }
 
+        services.AddScoped<ApiAuthorizeFilterAttribute>();
+        services.AddScoped<ApiDevelopmentFilterAttribute>();
+
+        services.AddCors();
+        services.AddOptions();
+        services.AddHealthChecks(appSetting);
+        services.AddCompressionHandler();
+
         services.AddScoped(provider =>
         {
             var validationRules = provider.GetService<IEnumerable<FluentValidationRule>>();
@@ -72,28 +86,25 @@ public static class DependencyInjection
 
             return new FluentValidationSchemaProcessor(provider, validationRules, loggerFactory);
         });
-
-        services.AddMvcCore();
-
-        services.AddRouting(options =>
-        {
-            options.LowercaseUrls = true;
-            options.LowercaseQueryStrings = true;
-        });
+        services
+            .AddValidatorsFromAssemblyContaining<IApplicationDbContext>()
+            .AddFluentValidationClientsideAdapters();
 
         services
             .AddControllers(options =>
             {
                 var serializerSettings = new JsonApiSerializerSettings
                 {
-                    NullValueHandling = NullValueHandling.Include, DateTimeZoneHandling = DateTimeZoneHandling.Utc
+                    NullValueHandling = NullValueHandling.Include,
+                    DateTimeZoneHandling = DateTimeZoneHandling.Utc
                 };
 
                 var jsonApiFormatter = new NewtonsoftJsonOutputFormatter(
                     serializerSettings,
                     ArrayPool<char>.Shared,
                     new MvcOptions(),
-                    new MvcNewtonsoftJsonOptions());
+                    new MvcNewtonsoftJsonOptions()
+                );
 
                 options.OutputFormatters.RemoveType<NewtonsoftJsonOutputFormatter>();
                 options.OutputFormatters.Insert(0, jsonApiFormatter);
@@ -108,18 +119,6 @@ public static class DependencyInjection
                     NamingStrategy = new CamelCaseNamingStrategy()
                 };
             });
-
-        services
-            .AddValidatorsFromAssemblyContaining<IApplicationDbContext>()
-            .AddFluentValidationClientsideAdapters();
-
-        services.AddCors();
-
-        services.AddOptions();
-
-        services.AddCompressionHandler();
-
-        services.AddHealthCheck(appSetting);
 
         services.AddApiVersioning(options =>
         {
@@ -136,7 +135,15 @@ public static class DependencyInjection
             options.DefaultApiVersion = new ApiVersion(1, 0);
         });
 
-        services.Configure<ApiBehaviorOptions>(options => { options.SuppressModelStateInvalidFilter = true; });
+        services.Configure<RouteOptions>(options =>
+        {
+            options.LowercaseUrls = true;
+        });
+
+        services.Configure<ApiBehaviorOptions>(options =>
+        {
+            options.SuppressModelStateInvalidFilter = true;
+        });
 
         services.AddOpenApiDocument(
             (configure, sp) =>
@@ -160,7 +167,8 @@ public static class DependencyInjection
                         Name = "Authorization",
                         In = OpenApiSecurityApiKeyLocation.Header,
                         Description = "Type into the text box: Bearer {your JWT token}."
-                    });
+                    }
+                );
 
                 configure
                     .OperationProcessors
@@ -176,13 +184,13 @@ public static class DependencyInjection
                     };
                 };
 
-                // Add the fluent validations schema processor
                 var fluentValidationSchemaProcessor = sp.CreateScope()
                     .ServiceProvider
                     .GetRequiredService<FluentValidationSchemaProcessor>();
 
                 configure.SchemaSettings.SchemaProcessors.Add(fluentValidationSchemaProcessor);
-            });
+            }
+        );
 
         return services;
     }

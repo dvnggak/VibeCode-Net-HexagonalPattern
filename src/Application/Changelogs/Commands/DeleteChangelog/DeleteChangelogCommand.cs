@@ -1,11 +1,9 @@
-using System;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
+// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
 using Microsoft.Extensions.Logging;
-using NetCa.Application.Common.Interfaces;
-using NetCa.Application.Common.Models;
-using Z.EntityFramework.Plus;
 
 namespace NetCa.Application.Changelogs.Commands.DeleteChangelog;
 

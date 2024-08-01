@@ -1,18 +1,13 @@
 // -----------------------------------------------------------------------------------
-// Queryable.cs 2024
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Linq.Dynamic.Core.Exceptions;
 using Microsoft.Extensions.Logging;
-using NetCa.Application.Common.Extensions;
-using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Models;
 

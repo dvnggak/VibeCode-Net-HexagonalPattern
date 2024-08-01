@@ -1,7 +1,6 @@
 // -----------------------------------------------------------------------------------
-// UserAuthorizationService.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System;
@@ -40,7 +39,7 @@ public class UserAuthorizationService : IUserAuthorizationService
     private readonly string _authorization;
 
     private static readonly HttpClient _httpClient =
-        new (
+        new(
             new HttpHandler(new HttpClientHandler())
             {
                 UsingCircuitBreaker = true,
@@ -50,7 +49,7 @@ public class UserAuthorizationService : IUserAuthorizationService
             }
         );
 
-    private static readonly SemaphoreSlim SemaphoreSlim = new (1);
+    private static readonly SemaphoreSlim SemaphoreSlim = new(1);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UserAuthorizationService"/> class.
@@ -68,7 +67,7 @@ public class UserAuthorizationService : IUserAuthorizationService
         _logger = logger;
         _user = httpContextAccessor?.HttpContext?.User;
         _environment = environment;
-        _permissionName = (string)httpContextAccessor?.HttpContext?.Items["CurrentPolicyName"];
+        _permissionName = (string)httpContextAccessor?.HttpContext?.Items["policy"];
         _authorization = httpContextAccessor?.HttpContext?.Request.Headers["Authorization"];
         _isAuthenticated =
             httpContextAccessor?.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier)

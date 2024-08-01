@@ -1,10 +1,7 @@
 // -----------------------------------------------------------------------------------
-// MessagingExtensions.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
-
-using NetCa.Application.Common.Models;
 
 namespace NetCa.Application.Common.Extensions;
 

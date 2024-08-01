@@ -1,7 +1,6 @@
 // -----------------------------------------------------------------------------------
-// AppSetting.cs 2024
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -17,7 +16,7 @@ public record AppSetting
     /// Gets or sets app
     /// </summary>
     /// <returns></returns>
-    public App App { get; set; } = new ();
+    public App App { get; set; } = new();
 
     /// <summary>
     /// Gets or sets a value indicating whether isEnableAuth
@@ -47,13 +46,13 @@ public record AppSetting
     /// Gets or sets kestrel
     /// </summary>
     /// <returns></returns>
-    public Kestrel Kestrel { get; set; } = new ();
+    public Kestrel Kestrel { get; set; } = new();
 
     /// <summary>
     /// Gets or sets resiliency policy
     /// </summary>
     /// <returns></returns>
-    public ResiliencyPolicy ResiliencyPolicy { get; set; } = new ();
+    public ResiliencyPolicy ResiliencyPolicy { get; set; } = new();
 
     /// <summary>
     /// Gets or sets Environment
@@ -64,55 +63,55 @@ public record AppSetting
     /// Gets or sets connectionStrings
     /// </summary>
     /// <returns></returns>
-    public ConnectionStrings ConnectionStrings { get; set; } = new ();
+    public ConnectionStrings ConnectionStrings { get; set; } = new();
 
     /// <summary>
     /// Gets or sets databaseSettings
     /// </summary>
     /// <returns></returns>
-    public DatabaseSettings DatabaseSettings { get; set; } = new ();
+    public DatabaseSettings DatabaseSettings { get; set; } = new();
 
     /// <summary>
     /// Gets or sets messaging
     /// </summary>
     /// <returns></returns>
-    public Messaging Messaging { get; set; } = new ();
+    public Messaging Messaging { get; set; } = new();
 
     /// <summary>
     /// Gets or sets redis
     /// </summary>
     /// <returns></returns>
-    public Redis Redis { get; set; } = new ();
+    public Redis Redis { get; set; } = new();
 
     /// <summary>
     /// Gets or sets authorizationServer
     /// </summary>
     /// <returns></returns>
-    public AuthorizationServer AuthorizationServer { get; set; } = new ();
+    public AuthorizationServer AuthorizationServer { get; set; } = new();
 
     /// <summary>
     /// Gets or sets backgroundJob
     /// </summary>
     /// <returns></returns>
-    public BackgroundJob BackgroundJob { get; set; } = new ();
+    public BackgroundJob BackgroundJob { get; set; } = new();
 
     /// <summary>
     /// Gets or sets dataLifetime
     /// </summary>
     /// <returns></returns>
-    public DataLifetime DataLifetime { get; set; } = new ();
+    public DataLifetime DataLifetime { get; set; } = new();
 
     /// <summary>
     /// Gets or sets bot
     /// </summary>
     /// <returns></returns>
-    public Bot Bot { get; set; } = new ();
+    public Bot Bot { get; set; } = new();
 
     /// <summary>
     /// Gets or sets serverApi
     /// </summary>
     /// <returns></returns>
-    public ServerApi ServerApi { get; set; } = new ();
+    public ServerApi ServerApi { get; set; } = new();
 }
 
 /// <summary>
@@ -148,7 +147,7 @@ public record App
     /// Gets or sets appContact
     /// </summary>
     /// <value></value>
-    public AppContact AppContact { get; set; } = new ();
+    public AppContact AppContact { get; set; } = new();
 
     /// <summary>
     /// Gets or sets namespace
@@ -196,13 +195,13 @@ public record Kestrel
     /// Gets or sets minRequestBodyDataRate
     /// </summary>
     /// <value></value>
-    public MinRequestBodyDataRate MinRequestBodyDataRate { get; set; } = new ();
+    public MinRequestBodyDataRate MinRequestBodyDataRate { get; set; } = new();
 
     /// <summary>
     /// Gets or sets minResponseDataRate
     /// </summary>
     /// <value></value>
-    public MinResponseDataRate MinResponseDataRate { get; set; } = new ();
+    public MinResponseDataRate MinResponseDataRate { get; set; } = new();
 }
 
 /// <summary>
@@ -250,25 +249,25 @@ public record ResiliencyPolicy
     /// Gets or sets Bulkhead
     /// </summary>
     /// <value></value>
-    public Bulkhead Bulkhead { get; set; } = new ();
+    public Bulkhead Bulkhead { get; set; } = new();
 
     /// <summary>
     /// Gets or sets CircuitBreaker
     /// </summary>
     /// <value></value>
-    public CircuitBreaker CircuitBreaker { get; set; } = new ();
+    public CircuitBreaker CircuitBreaker { get; set; } = new();
 
     /// <summary>
     /// Gets or sets RateLimit
     /// </summary>
     /// <value></value>
-    public RateLimit RateLimit { get; set; } = new ();
+    public RateLimit RateLimit { get; set; } = new();
 
     /// <summary>
     /// Gets or sets Timeout
     /// </summary>
     /// <value></value>
-    public Timeout Timeout { get; set; } = new ();
+    public Timeout Timeout { get; set; } = new();
 }
 
 /// <summary>
@@ -442,7 +441,7 @@ public record Messaging
     /// Gets or sets configuration
     /// </summary>
     /// <value></value>
-    public Configuration Configuration { get; set; } = new ();
+    public Configuration Configuration { get; set; } = new();
 }
 
 /// <summary>
@@ -766,7 +765,7 @@ public record BackgroundJob
     /// Gets or sets persistentStore
     /// </summary>
     /// <returns></returns>
-    public PersistentStore PersistentStore { get; set; } = new ();
+    public PersistentStore PersistentStore { get; set; } = new();
 
     /// <summary>
     /// Gets or sets jobs
@@ -950,7 +949,7 @@ public record Bot
     /// Gets or sets cacheMsTeam
     /// </summary>
     /// <returns></returns>
-    public CacheMsTeam CacheMsTeam { get; set; } = new ();
+    public CacheMsTeam CacheMsTeam { get; set; } = new();
 }
 
 /// <summary>

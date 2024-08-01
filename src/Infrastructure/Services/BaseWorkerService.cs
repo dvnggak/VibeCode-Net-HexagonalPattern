@@ -1,7 +1,6 @@
 // -----------------------------------------------------------------------------------
-// BaseWorkerService.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System;
@@ -16,7 +15,7 @@ namespace NetCa.Infrastructure.Services;
 /// </summary>
 public abstract class BaseWorkerService : IHostedService, IDisposable
 {
-    private readonly CancellationTokenSource _stoppingCts = new ();
+    private readonly CancellationTokenSource _stoppingCts = new();
     private Task _executingTask;
     private bool _disposedValue;
 

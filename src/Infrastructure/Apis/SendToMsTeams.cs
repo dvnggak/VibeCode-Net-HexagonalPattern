@@ -1,7 +1,6 @@
 // -----------------------------------------------------------------------------------
-// SendToMsTeams.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System;
@@ -20,7 +19,7 @@ namespace NetCa.Infrastructure.Apis;
 /// </summary>
 public static class SendToMsTeams
 {
-    private static readonly HttpClient _httpClient = new (new HttpHandler(new HttpClientHandler()));
+    private static readonly HttpClient _httpClient = new(new HttpHandler(new HttpClientHandler()));
     private static readonly ILogger _logger = Log.ForContext(typeof(SendToMsTeams));
 
     /// <summary>

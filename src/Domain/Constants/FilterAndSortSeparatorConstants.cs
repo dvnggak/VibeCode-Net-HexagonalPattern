@@ -1,22 +1,29 @@
-// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
+// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
+using System.Text.RegularExpressions;
 
 namespace NetCa.Domain.Constants;
 
 /// <summary>
 /// FilterAndSortSeparatorConstants
 /// </summary>
-public abstract class FilterAndSortSeparatorConstants
+public abstract partial class FilterAndSortSeparatorConstants
 {
     /// <summary>
-    /// Comma Separator
+    /// Match a character in the set [^-0-9A-Za-z].
     /// </summary>
-    public const string EscapedCommaPattern = @"(?<!($|[^\\])(\\\\)*?\\),";
+    [GeneratedRegex(@"(?<!($|[^\\])(\\\\)*?\\),")]
+    public static partial Regex EscapedCommaPattern();
 
     /// <summary>
-    /// Pipe Separator
+    /// <summary>
+    /// Match a character in the set [^-0-9A-Za-z].
     /// </summary>
-    public const string EscapedPipePattern = @"(?<!($|[^\\])(\\\\)*?\\)\|";
+    [GeneratedRegex(@"(?<!($|[^\\])(\\\\)*?\\)\|")]
+    public static partial Regex EscapedPipePattern();
 
     /// <summary>
     /// Comma Separator

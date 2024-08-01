@@ -1,13 +1,12 @@
 // -----------------------------------------------------------------------------------
-// CorsOriginHandler.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using Microsoft.AspNetCore.Builder;
 using NetCa.Application.Common.Models;
 
-namespace NetCa.Api.Handlers;
+namespace NetCa.Api.Infrastructures.Handlers;
 
 /// <summary>
 /// CorsOriginHandler
@@ -22,11 +21,21 @@ public static class CorsOriginHandler
     public static void ApplyCorsOrigin(IApplicationBuilder builder, AppSetting appSetting)
     {
         var origin = appSetting.CorsOrigin;
-        builder.UseCors(
-            options => options.WithOrigins(origin)
-                .SetIsOriginAllowedToAllowWildcardSubdomains()
-                .AllowAnyMethod()
-                .AllowAnyHeader());
+        if (origin.Equals("*"))
+        {
+            builder.UseCors(
+                options => options.AllowAnyOrigin()
+                    .AllowAnyMethod()
+                    .AllowAnyHeader());
+        }
+        else
+        {
+            builder.UseCors(
+                options => options.WithOrigins(origin)
+                    .SetIsOriginAllowedToAllowWildcardSubdomains()
+                    .AllowAnyMethod()
+                    .AllowAnyHeader());
+        }
     }
 }
 

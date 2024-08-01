@@ -1,20 +1,19 @@
 // -----------------------------------------------------------------------------------
-// ControllerExtension.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Mvc;
-using NetCa.Api.Filters;
+using NetCa.Api.Infrastructures.Filters;
 using NetCa.Application.Dtos;
 using NSwag.Annotations;
 
-namespace NetCa.Api.Extensions;
+namespace NetCa.Api.Infrastructures.Extensions;
 
 /// <summary>
-/// ControllerExtension
+/// ControllerExtensions
 /// </summary>
 public static class ControllerExtension
 {
@@ -69,7 +68,7 @@ public static class ControllerExtension
                         urlExt = httpAttr4.Template;
                     }
 
-                    if (x.GetCustomAttribute<ApiUserGroupCustomAttribute>() is var groupAttr && groupAttr != null)
+                    if (x.GetCustomAttribute<ApiAuthorizeGroupAttribute>() is var groupAttr && groupAttr != null)
                     {
                         groups = [.. groupAttr.Group];
                     }

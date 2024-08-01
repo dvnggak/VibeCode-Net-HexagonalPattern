@@ -1,10 +1,8 @@
 // -----------------------------------------------------------------------------------
-// DateExtensions.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
-using System;
 using System.Globalization;
 
 namespace NetCa.Application.Common.Extensions;
@@ -14,17 +12,6 @@ namespace NetCa.Application.Common.Extensions;
 /// </summary>
 public static class DateExtensions
 {
-    /// <summary>
-    /// DateCompare
-    /// </summary>
-    /// <param name="date1"></param>
-    /// <param name="date2"></param>
-    /// <returns></returns>
-    public static int DateCompare(DateTime date1, DateTime date2)
-    {
-        return DateTime.Compare(date1, date2);
-    }
-
     /// <summary>
     /// IsDateFormat
     /// </summary>

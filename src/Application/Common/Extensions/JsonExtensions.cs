@@ -1,10 +1,8 @@
 // -----------------------------------------------------------------------------------
-// JsonExtensions.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
-using System;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -16,6 +14,8 @@ namespace NetCa.Application.Common.Extensions;
 /// </summary>
 public static class JsonExtensions
 {
+    private static readonly ILogger _logger = AppLoggingExtensions.CreateLogger("JsonExtensions");
+
     /// <summary>
     /// ErrorSerializerSettings
     /// </summary>
@@ -36,13 +36,12 @@ public static class JsonExtensions
     /// <summary>
     /// SerializerSettings
     /// </summary>
-    /// <param name="logger"></param>
     /// <returns></returns>
-    public static JsonSerializerSettings SerializerSettings(ILogger logger = null)
+    public static JsonSerializerSettings SerializerSettings()
     {
         return new JsonSerializerSettings
         {
-            Error = HandleDeserializationError(logger),
+            Error = HandleDeserializationError(),
             MissingMemberHandling = MissingMemberHandling.Ignore,
             ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
             ContractResolver = new DefaultContractResolver()
@@ -52,14 +51,13 @@ public static class JsonExtensions
     /// <summary>
     /// SyncSerializerSettings
     /// </summary>
-    /// <param name="logger"></param>
     /// <returns></returns>
-    public static JsonSerializerSettings SyncSerializerSettings(ILogger logger = null)
+    public static JsonSerializerSettings SyncSerializerSettings()
     {
         return new JsonSerializerSettings
         {
             ContractResolver = new DefaultContractResolver(),
-            Error = HandleDeserializationError(logger),
+            Error = HandleDeserializationError(),
             Formatting = Formatting.Indented
         };
     }
@@ -67,19 +65,18 @@ public static class JsonExtensions
     /// <summary>
     /// HandleDeserializationError
     /// </summary>
-    /// <param name="logger"></param>
     /// <returns></returns>
-    public static EventHandler<ErrorEventArgs> HandleDeserializationError(ILogger logger = null)
+    public static EventHandler<ErrorEventArgs> HandleDeserializationError()
     {
-        void HandleErrorParsing(object sender, ErrorEventArgs errorArgs)
-        {
-            var currentError = errorArgs.ErrorContext.Error.Message;
-
-            logger?.LogWarning("Error when serialize value: {message}", currentError);
-
-            errorArgs.ErrorContext.Handled = true;
-        }
-
         return HandleErrorParsing;
+    }
+
+    private static void HandleErrorParsing(object sender, ErrorEventArgs errorArgs)
+    {
+        var currentError = errorArgs.ErrorContext.Error.Message;
+
+        _logger?.LogWarning("Error when serialize value: {message}", currentError);
+
+        errorArgs.ErrorContext.Handled = true;
     }
 }

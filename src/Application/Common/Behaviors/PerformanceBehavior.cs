@@ -1,16 +1,10 @@
 // -----------------------------------------------------------------------------------
-// PerformanceBehavior.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System.Diagnostics;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using NetCa.Application.Common.Interfaces;
-using NetCa.Application.Common.Models;
-using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Behaviors;
 

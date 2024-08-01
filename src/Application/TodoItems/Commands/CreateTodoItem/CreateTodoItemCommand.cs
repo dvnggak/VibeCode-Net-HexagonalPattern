@@ -1,21 +1,16 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
+﻿// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
 
-using System;
 using System.Globalization;
-using System.Threading;
-using System.Threading.Tasks;
-using NetCa.Application.Common.Interfaces;
-using NetCa.Application.Dtos;
 
 namespace NetCa.Application.TodoItems.Commands.CreateTodoItem;
 
 /// <summary>
 /// CreateTodoItemCommand
 /// </summary>
-public class CreateTodoItemCommand : TodoItemDto, IRequest<Unit>
-{
-}
+public class CreateTodoItemCommand : TodoItemDto, IRequest<Unit> { }
 
 /// <summary>
 /// CreateTodoItemCommandHandler
@@ -39,17 +34,25 @@ public class CreateTodoItemCommandHandler : IRequestHandler<CreateTodoItemComman
     /// <summary>
     /// Handle
     /// </summary>
-    /// <param name="request"></param>
+    /// /// <param name="request"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<Unit> Handle(CreateTodoItemCommand request, CancellationToken cancellationToken)
+    public async Task<Unit> Handle(
+        CreateTodoItemCommand request,
+        CancellationToken cancellationToken
+    )
     {
-        await _context.ExecuteResiliencyAsync(() => HandleProcess(request, cancellationToken)).ConfigureAwait(false);
+        await _context
+            .ExecuteResiliencyAsync(() => HandleProcess(request, cancellationToken))
+            .ConfigureAwait(false);
 
         return Unit.Value;
     }
 
-    private async Task HandleProcess(CreateTodoItemCommand request, CancellationToken cancellationToken)
+    private async Task HandleProcess(
+        CreateTodoItemCommand request,
+        CancellationToken cancellationToken
+    )
     {
         var todoItem = _mapper.Map<TodoItem>(request);
 
@@ -69,15 +72,14 @@ public class CreateTodoItemCommandValidator : AbstractValidator<CreateTodoItemCo
     /// </summary>
     public CreateTodoItemCommandValidator()
     {
-        RuleFor(x => x.Title)
-            .MaximumLength(100);
+        RuleFor(x => x.Title).MaximumLength(100);
 
-        RuleFor(x => x.Description)
-            .MaximumLength(255);
+        RuleFor(x => x.Description).MaximumLength(255);
 
         RuleFor(x => x.StartDate)
             .NotEmpty()
-            .Must(IsValidDate).WithMessage("Value of {PropertyName} must format DateOnly. e.g. '2023-12-12'");
+            .Must(IsValidDate)
+            .WithMessage("Value of {PropertyName} must format DateOnly. e.g. '2023-12-12'");
     }
 
     private static bool IsValidDate(string args)

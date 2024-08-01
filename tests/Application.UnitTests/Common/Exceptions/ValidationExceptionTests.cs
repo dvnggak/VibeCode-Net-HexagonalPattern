@@ -1,4 +1,9 @@
-﻿using System;
+﻿// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
+using System;
 using System.Collections.Generic;
 using FluentAssertions;
 using FluentValidation.Results;
@@ -29,7 +34,7 @@ public class ValidationExceptionTests
     [Test]
     public void SingleValidationFailureCreatesASingleElementErrorDictionary()
     {
-        var failures = new List<ValidationFailure> { new ("Age", "must be over 18"), };
+        var failures = new List<ValidationFailure> { new("Age", "must be over 18"), };
 
         var actual = new ValidationException(failures).Errors;
 

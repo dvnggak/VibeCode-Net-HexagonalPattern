@@ -17,11 +17,12 @@
     <PackageReference Include="Quartz.Serialization.Json" />
     <PackageReference Include="Serilog.AspNetCore" />
   </ItemGroup>
-  
+
   <ItemGroup>
     <ProjectReference Include="..\Application\Application.csproj" />
+    <ProjectReference Include="..\Domain\Domain.csproj" />
   </ItemGroup>
-  
+
   <ItemGroup>
     <Folder Include="Migrations\" />
   </ItemGroup>

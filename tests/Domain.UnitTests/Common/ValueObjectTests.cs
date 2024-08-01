@@ -1,3 +1,8 @@
+// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
 using System.Collections.Generic;
 using System.Globalization;
 using FluentAssertions;
@@ -6,9 +11,9 @@ using NUnit.Framework;
 
 namespace NetCa.Domain.UnitTests.Common;
 
-    /// <summary>
-    /// ValueObjectTests
-    /// </summary>
+/// <summary>
+/// ValueObjectTests
+/// </summary>
 public class ValueObjectTests
 {
     /// <summary>

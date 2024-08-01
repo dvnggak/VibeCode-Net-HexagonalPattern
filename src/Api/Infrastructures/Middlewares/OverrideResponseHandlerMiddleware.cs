@@ -1,7 +1,6 @@
 // -----------------------------------------------------------------------------------
-// OverrideResponseHandlerMiddleware.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System.Diagnostics;
@@ -15,38 +14,25 @@ using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 using Newtonsoft.Json.Linq;
 
-namespace NetCa.Api.Middlewares;
+namespace NetCa.Api.Infrastructures.Middlewares;
 
 /// <summary>
 /// OverrideResponseHandlerMiddleware
 /// </summary>
-public class OverrideResponseHandlerMiddleware
+/// <remarks>
+/// Initializes a new instance of the <see cref="OverrideResponseHandlerMiddleware"/> class.
+/// </remarks>
+/// <param name="_next"></param>
+/// <param name="_redisService"></param>
+/// <param name="_appSetting"></param>
+/// <param name="_logger"></param>
+/// <returns></returns>
+public class OverrideResponseHandlerMiddleware(
+    RequestDelegate _next,
+    IRedisService _redisService,
+    AppSetting _appSetting,
+    ILogger<OverrideResponseHandlerMiddleware> _logger)
 {
-    private readonly IRedisService _redisService;
-    private readonly RequestDelegate _next;
-    private readonly ILogger _logger;
-    private readonly AppSetting _appSetting;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="OverrideResponseHandlerMiddleware"/> class.
-    /// </summary>
-    /// <param name="next"></param>
-    /// <param name="redisService"></param>
-    /// <param name="appSetting"></param>
-    /// <param name="logger"></param>
-    /// <returns></returns>
-    public OverrideResponseHandlerMiddleware(
-        RequestDelegate next,
-        IRedisService redisService,
-        AppSetting appSetting,
-        ILogger<OverrideResponseHandlerMiddleware> logger)
-    {
-        _next = next;
-        _appSetting = appSetting;
-        _redisService = redisService;
-        _logger = logger;
-    }
-
     /// <summary>
     /// InvokeAsync
     /// </summary>
@@ -69,18 +55,19 @@ public class OverrideResponseHandlerMiddleware
 
         try
         {
-            int statusCode;
-            string responseBody;
+            var statusCode = 0;
+            var responseBody = string.Empty;
             var policyName = string.Empty;
 
             var memStream = new MemoryStream();
+
             await using (memStream.ConfigureAwait(false))
             {
                 context.Response.Body = memStream;
 
                 await _next(context).ConfigureAwait(false);
 
-                policyName = (string)context.Items["CurrentPolicyName"];
+                policyName = (string)context.Items["policy"];
                 statusCode = context.Response.StatusCode;
                 memStream.Position = 0;
 

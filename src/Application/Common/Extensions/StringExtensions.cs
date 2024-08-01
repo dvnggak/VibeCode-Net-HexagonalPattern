@@ -1,13 +1,10 @@
 // -----------------------------------------------------------------------------------
-// StringExtensions.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
-using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -31,17 +28,17 @@ public static class StringExtensions
     /// <summary>
     /// Truncate
     /// </summary>
-    /// <param name="s"></param>
+    /// <param name="value"></param>
     /// <param name="maxChars"></param>
     /// <returns></returns>
-    public static string Truncate(string s, int maxChars)
+    public static string Truncate(string value, int maxChars)
     {
-        if (s == null)
+        if (value == null)
         {
             return null;
         }
 
-        return s.Length <= maxChars ? s : s[..maxChars];
+        return value.Length <= maxChars ? value : value[..maxChars];
     }
 
     /// <summary>
@@ -106,7 +103,7 @@ public static class StringExtensions
         }
 
         var beginString = str[..lastIndex];
-        var endString = str[(lastIndex + find.Length) ..];
+        var endString = str[(lastIndex + find.Length)..];
 
         return beginString + replace + endString;
     }

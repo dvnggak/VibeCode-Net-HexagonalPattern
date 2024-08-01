@@ -1,19 +1,13 @@
 ﻿// -----------------------------------------------------------------------------------
-// ExcelExtensions.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System.Data;
 using System.IO;
-using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 using ClosedXML.Excel;
 using Microsoft.AspNetCore.Http;
-using NetCa.Application.Common.Exceptions;
-using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Extensions;
 
@@ -72,7 +66,7 @@ public static class ExcelExtensions
 
                         var combinePattern = RegexConstants.Pattern.Replace(
                             "{pattern}",
-                            RegexConstants.Char + RegexConstants.Numeric + " " + RegexConstants.Symbol);
+                            RegexConstants.CharPattern + RegexConstants.NumericPattern + " " + RegexConstants.SymbolPattern);
                         var pattern = new Regex(combinePattern);
 
                         if (!string.IsNullOrWhiteSpace(row.Cells(activeCell).Select(x => x).FirstOrDefault()?.Value.ToString()))
@@ -82,7 +76,7 @@ public static class ExcelExtensions
 
                             if (!isMatch)
                             {
-                                throw new BadRequestException($"Only character [{RegexConstants.Char}], numeric [{RegexConstants.Numeric}], and symbol [{RegexConstants.Symbol}] can be accepted in cell {activeCell}");
+                                throw new BadRequestException($"Only character [{RegexConstants.CharPattern}], numeric [{RegexConstants.NumericPattern}], and symbol [{RegexConstants.SymbolPattern}] can be accepted in cell {activeCell}");
                             }
                         }
 

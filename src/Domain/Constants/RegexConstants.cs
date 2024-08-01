@@ -1,5 +1,7 @@
-// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
+// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
 
 using System.Text.RegularExpressions;
 
@@ -18,17 +20,17 @@ public abstract partial class RegexConstants
     /// <summary>
     /// RegexChar
     /// </summary>
-    public const string Char = "A-Za-z";
+    public const string CharPattern = "A-Za-z";
 
     /// <summary>
     /// RegexNumeric
     /// </summary>
-    public const string Numeric = "0-9";
+    public const string NumericPattern = "0-9";
 
     /// <summary>
     /// RegexSymbol
     /// </summary>
-    public const string Symbol = @"\&()@_:;/.-";
+    public const string SymbolPattern = @"\&()@_:;/.-";
 
     /// <summary>
     /// Match a character in the set [^0-9A-Za-z].
@@ -43,8 +45,14 @@ public abstract partial class RegexConstants
     public static partial Regex LowerCharNumeric();
 
     /// <summary>
+    /// Match a character in the set [^-0-9A-Za-z].
+    /// </summary>
+    [GeneratedRegex(@"[^0-9A-Za-z_]")]
+    public static partial Regex CharNumericUnderscore();
+
+    /// <summary>
     /// Match a character in the set [^ -0-9A-Za-z].
     /// </summary>
-    [GeneratedRegex(@"[^0-9A-Za-z -]")]
-    public static partial Regex CharNumericHyphenSpace();
+    [GeneratedRegex(@"[^0-9A-Za-z _]")]
+    public static partial Regex CharNumericUnderscoreSpace();
 }

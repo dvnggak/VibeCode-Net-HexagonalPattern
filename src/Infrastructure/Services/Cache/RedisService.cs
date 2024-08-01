@@ -1,7 +1,6 @@
 // -----------------------------------------------------------------------------------
-// RedisService.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System;
@@ -27,7 +26,7 @@ public class RedisService : BaseService, IRedisService
 {
     private readonly ILogger<RedisService> _logger;
     private readonly AppSetting _appSetting;
-    private readonly Lazy<ConnectionMultiplexer> _lazyConnection = new (() => ConnectionMultiplexer.Connect(Options));
+    private readonly Lazy<ConnectionMultiplexer> _lazyConnection = new(() => ConnectionMultiplexer.Connect(Options));
 
     private static ConfigurationOptions Options { get; set; }
 

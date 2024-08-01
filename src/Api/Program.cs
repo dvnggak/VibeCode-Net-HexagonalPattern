@@ -1,31 +1,52 @@
-﻿using System.Globalization;
+﻿// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Rewrite;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NetCa.Api;
-using NetCa.Api.Handlers;
-using NetCa.Api.Middlewares;
+using NetCa.Api.Infrastructures.Extensions;
+using NetCa.Api.Infrastructures.Handlers;
+using NetCa.Api.Infrastructures.Middlewares;
 using NetCa.Application;
 using NetCa.Application.Common.Models;
-using NetCa.Domain.Constants;
+using NetCa.Api.Infrastructures.Middlewares;
 using NSwag;
 using Serilog;
 using Serilog.Filters;
 
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Configuration.AddJsonFile("appsettings.json", optional: true, true);
+builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
+
+builder
+    .Host
+    .UseSerilog(
+        (hostingContext, loggerConfiguration) =>
+        {
+            loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration);
+            loggerConfiguration
+                .Filter
+                .ByExcluding(Matching.FromSource<ExceptionHandlerMiddleware>());
+        }
+    );
+
+builder.Configuration.AddJsonFile("appsettings.json", true, true);
 builder
     .Configuration
-    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, false);
-builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, true);
+    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", true, false);
+builder.Configuration.AddJsonFile("appsettings.Local.json", true, true);
 builder.Configuration.AddEnvironmentVariables();
 builder.Configuration.AddCommandLine(args);
 
@@ -36,13 +57,16 @@ builder
     .UseKestrel(option =>
     {
         option.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(
-            appSetting.Kestrel.KeepAliveTimeoutInM);
+            appSetting.Kestrel.KeepAliveTimeoutInM
+        );
         option.Limits.MinRequestBodyDataRate = new MinDataRate(
             appSetting.Kestrel.MinRequestBodyDataRate.BytesPerSecond,
-            TimeSpan.FromSeconds(appSetting.Kestrel.MinRequestBodyDataRate.GracePeriod));
+            TimeSpan.FromSeconds(appSetting.Kestrel.MinRequestBodyDataRate.GracePeriod)
+        );
         option.Limits.MinResponseDataRate = new MinDataRate(
             appSetting.Kestrel.MinResponseDataRate.BytesPerSecond,
-            TimeSpan.FromSeconds(appSetting.Kestrel.MinResponseDataRate.GracePeriod));
+            TimeSpan.FromSeconds(appSetting.Kestrel.MinResponseDataRate.GracePeriod)
+        );
         option.AddServerHeader = false;
     });
 
@@ -50,39 +74,16 @@ builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Environment, appSetting);
 builder.Services.AddApiServices(builder.Environment, appSetting);
 
-builder.Services.AddMvc(options => options.EnableEndpointRouting = false);
-
 if (!appSetting.IsEnableDetailError)
 {
-    Log.Debug("Activate exception middleware");
+    Log.Debug("Activating exception middleware.");
+
     builder.Services.AddExceptionHandler<CustomExceptionHandler>();
 }
 else
 {
-    Log.Warning("Enable detail error response");
+    Log.Warning("Enabling detail error response.");
 }
-
-var memoryCache = builder.Services.BuildServiceProvider().GetService<IMemoryCache>();
-var sink = new LogEventSinkHandler(appSetting, memoryCache);
-
-builder
-    .Host
-    .UseSerilog(
-        (hostingContext, loggerConfiguration) =>
-        {
-            // This is configuration serilog option using abstraction app setting
-            loggerConfiguration.ReadFrom.Configuration(hostingContext.Configuration);
-            loggerConfiguration
-                .Filter
-                .ByExcluding(
-                    Matching.FromSource<Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware>());
-
-            loggerConfiguration
-                .ReadFrom
-                .Configuration(hostingContext.Configuration)
-                .WriteTo
-                .Sink(sink);
-        });
 
 var app = builder.Build();
 
@@ -91,10 +92,9 @@ app.UseCorsOriginHandler(appSetting);
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsHandler(app.Environment, appSetting);
-    app.UseDeveloperExceptionPage();
     app.UseMigrationsEndPoint();
-
-    RegisteredServicesPage(app, builder.Services);
+    app.UseHttpsRedirection();
+    app.UseDeveloperExceptionPage();
 
     var option = new RewriteOptions();
 
@@ -107,36 +107,15 @@ else
 }
 
 app.UseHealthCheck();
-app.UseHttpsRedirection();
-app.UseResponseCompression();
-
-if (appSetting.IsEnableAuth)
-{
-    Log.Information("Activate auth middleware");
-
-    if (builder.Environment.EnvironmentName == EnvironmentConstants.NameTest)
-    {
-        app.UseLocalAuthHandler();
-    }
-    else
-    {
-        app.UseAuthHandler();
-    }
-}
-else
-{
-    Log.Warning("Disable Auth middleware");
-}
-
-app.UseOverrideRequestHandler();
-app.UseOverrideResponseHandler();
+app.UseStaticFiles();
 
 app.UseOpenApi(
     x =>
         x.PostProcess = (document, _) =>
         {
-            document.Schemes = new[] { OpenApiSchema.Https, OpenApiSchema.Http };
-        });
+            document.Schemes = [OpenApiSchema.Https, OpenApiSchema.Http];
+        }
+);
 
 app.UseSwaggerUi(settings =>
 {
@@ -144,51 +123,38 @@ app.UseSwaggerUi(settings =>
     settings.EnableTryItOut = true;
 });
 
-app.UseExceptionHandler(options => { });
+if (appSetting.IsEnableAuth)
+{
+    app.UseAuthenticationHandler();
+}
+else
+{
+    Log.Warning("The authentication middleware is disabled.");
+}
 
-app.UseMvc();
+app.UseResponseCompression();
+app.UseOverrideRequestHandler();
+app.UseOverrideResponseHandler();
 
+app.UseExceptionHandler(_ => { });
 app.UseForwardedHeaders(new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.All });
 
+app.MapControllers();
+app.MapDefaultControllerRoute();
+app.MapEndpoints();
+app.MapRazorPages();
+
+#pragma warning restore ASP0014
 Log.Information("Starting host");
 
 app.Run();
 
-void RegisteredServicesPage(IApplicationBuilder appBuilder, IServiceCollection services)
-{
-    appBuilder.Map(
-        "/services",
-        build =>
-            build.Run(async context =>
-            {
-                var sb = new StringBuilder();
-                sb.Append("<h1>Registered Services</h1>");
-                sb.Append("<table><thead>");
-                sb.Append("<tr><th>Type</th><th>Lifetime</th><th>Instance</th></tr>");
-                sb.Append("</thead><tbody>");
-
-                foreach (var svc in services)
-                {
-                    sb.Append("<tr>");
-                    sb.Append(CultureInfo.InvariantCulture, $"<td>{svc.ServiceType.FullName}</td>");
-                    sb.Append(CultureInfo.InvariantCulture, $"<td>{svc.Lifetime}</td>");
-                    sb.Append(
-                        CultureInfo.InvariantCulture,
-                        $"<td>{svc.ImplementationType?.FullName}</td>");
-                    sb.Append("</tr>");
-                }
-
-                sb.Append("</tbody></table>");
-                await context.Response.WriteAsync(sb.ToString()).ConfigureAwait(false);
-            }));
-}
-
 namespace NetCa.Api
 {
     /// <summary>
-    /// Program
+    ///     Program
     /// </summary>
-    public partial class Program
+    public class Program
     {
     }
 }

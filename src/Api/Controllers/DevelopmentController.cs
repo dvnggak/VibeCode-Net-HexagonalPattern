@@ -1,15 +1,14 @@
 // -----------------------------------------------------------------------------------
-// DevelopmentController.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System.Net;
 using System.Threading;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using NetCa.Api.Extensions;
-using NetCa.Api.Filters;
+using NetCa.Api.Infrastructures.Extensions;
+using NetCa.Api.Infrastructures.Filters;
 using NetCa.Application.Common.Extensions;
 using NetCa.Application.Development.Commands;
 using NetCa.Application.Dtos;
@@ -57,7 +56,7 @@ public class DevelopmentController : ApiControllerBase
         Description = ApiConstants.ApiErrorDescription.InternalServerError)]
     public async Task<DocumentRootJson<ResponsePermissionUmsVm>> CreatePermissionsUms(
         [BindRequired] Guid applicationId,
-        [FromQuery] [BindRequired] Guid serviceId,
+        [FromQuery][BindRequired] Guid serviceId,
         CancellationToken cancellationToken)
     {
         var controllerActionList = ControllerExtension.GetControllerList();
@@ -103,7 +102,7 @@ public class DevelopmentController : ApiControllerBase
         Description = ApiConstants.ApiErrorDescription.InternalServerError)]
     public async Task<DocumentRootJson<ResponseGroupRoleUmsVm>> CreateGroupsUms(
         [BindRequired] Guid applicationId,
-        [FromQuery] [BindRequired] Guid serviceId,
+        [FromQuery][BindRequired] Guid serviceId,
         CancellationToken cancellationToken)
     {
         var controllerActionList = ControllerExtension.GetControllerList();

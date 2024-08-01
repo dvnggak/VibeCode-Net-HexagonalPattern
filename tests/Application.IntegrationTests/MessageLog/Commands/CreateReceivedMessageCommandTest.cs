@@ -1,3 +1,8 @@
+// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
 using NetCa.Application.MessageLog.Create;
 using NetCa.Domain.Entities;
 using static NetCa.Application.IntegrationTests.Testing;

@@ -1,13 +1,10 @@
-﻿using System;
+﻿// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using NetCa.Application.Common.Extensions;
-using NetCa.Application.Common.Interfaces;
-using NetCa.Application.Common.Models;
-using NetCa.Application.Dtos;
 
 namespace NetCa.Application.Development.Commands;
 

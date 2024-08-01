@@ -1,7 +1,6 @@
 // -----------------------------------------------------------------------------------
-// UserAuthorizationHandlerService.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System;
@@ -25,7 +24,7 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
     private readonly ILogger<UserAuthorizationHandlerService> _logger;
 
     private static readonly HttpClient _httpClient =
-        new (
+        new(
             new HttpHandler(new HttpClientHandler())
             {
                 UsingCircuitBreaker = true,
@@ -35,7 +34,7 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
             }
         );
 
-    private static readonly SemaphoreSlim SemaphoreSlim = new (1);
+    private static readonly SemaphoreSlim SemaphoreSlim = new(1);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UserAuthorizationHandlerService"/> class.
@@ -87,7 +86,7 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
             .FirstOrDefault(i => i.Type == UserAttributeConstants.ClientId)
             ?.Value;
 
-        var url = $"api/authorize/{userId}/{clientId}/{requirement.PermissionName}";
+        var url = $"api/authorize/{userId}/{clientId}/{requirement.Name}";
 
         var response = await _httpClient
             .GetAsync(new Uri(_httpClient.BaseAddress + url))
@@ -100,25 +99,4 @@ public class UserAuthorizationHandlerService : AuthorizationHandler<Permission>
             context.Succeed(requirement);
         }
     }
-}
-
-/// <summary>
-/// Permission
-/// </summary>
-public class Permission : IAuthorizationRequirement
-{
-    /// <summary>
-    /// Initializes a new instance of the <see cref="Permission"/> class.
-    /// </summary>
-    /// <param name="permissionName"></param>
-    public Permission(string permissionName)
-    {
-        PermissionName = permissionName;
-    }
-
-    /// <summary>
-    /// Gets or sets permissionName
-    /// </summary>
-    /// <value></value>
-    public string PermissionName { get; set; }
 }

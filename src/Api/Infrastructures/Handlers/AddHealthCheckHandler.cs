@@ -1,7 +1,6 @@
 // -----------------------------------------------------------------------------------
-// AddHealthCheckHandler.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using System.Diagnostics;
@@ -23,7 +22,7 @@ using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Domain.Constants;
 
-namespace NetCa.Api.Handlers;
+namespace NetCa.Api.Infrastructures.Handlers;
 
 /// <summary>
 /// AddHealthCheckHandler
@@ -37,7 +36,7 @@ public static class AddHealthCheckHandler
     /// </summary>
     /// <param name="services"></param>
     /// <param name="appSetting"></param>
-    public static void AddHealthCheck(this IServiceCollection services, AppSetting appSetting)
+    public static void AddHealthChecks(this IServiceCollection services, AppSetting appSetting)
     {
         services.AddHealthChecks().AddCheck<SystemCpuHealthCheck>(HealthCheckConstants.CpuUsage);
         services
@@ -52,25 +51,31 @@ public static class AddHealthCheckHandler
                 name: HealthCheckConstants.DatabaseName,
                 healthQuery: _healthQuery,
                 failureStatus: HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds)
+            );
 
         foreach (var eventHub in appSetting.Messaging.AzureEventHubs)
         {
-            services.AddHealthChecks()
+            services
+                .AddHealthChecks()
                 .AddAzureBlobStorage(
                     connectionString: eventHub.StorageAccount,
                     name: $"{HealthCheckConstants.StorageAccountEventHub}_{eventHub.Name}",
                     failureStatus: HealthStatus.Degraded,
-                    timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds));
+                    timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds)
+                );
 
             foreach (var topic in eventHub.Topics)
             {
-                services.AddHealthChecks()
+                services
+                    .AddHealthChecks()
                     .AddAzureEventHub(
-                        clientFactory: _ => new EventHubProducerClient(eventHub.ConnectionString, topic.Value),
+                        clientFactory: _ =>
+                            new EventHubProducerClient(eventHub.ConnectionString, topic.Value),
                         name: $"{HealthCheckConstants.EventHub}_{eventHub.Name}_{topic.Name}",
                         HealthStatus.Degraded,
-                        timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds));
+                        timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds)
+                    );
             }
         }
 
@@ -80,7 +85,8 @@ public static class AddHealthCheckHandler
                 appSetting.Redis.Server,
                 HealthCheckConstants.RedisName,
                 HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds)
+            );
 
         var gateWay = new Uri(appSetting.AuthorizationServer.Gateway);
         void GateWaySetup(TcpHealthCheckOptions x) => x.AddHost(gateWay.Host, 443);
@@ -90,7 +96,8 @@ public static class AddHealthCheckHandler
                 GateWaySetup,
                 HealthCheckConstants.GateWayName,
                 HealthStatus.Degraded,
-                timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds));
+                timeout: TimeSpan.FromSeconds(HealthCheckConstants.TimeoutInSeconds)
+            );
     }
 
     /// <summary>
@@ -105,7 +112,8 @@ public static class AddHealthCheckHandler
             {
                 Predicate = _ => true,
                 ResponseWriter = UiResponseWriter.WriteHealthCheckUiResponse
-            });
+            }
+        );
     }
 }
 
@@ -122,7 +130,8 @@ public class SystemCpuHealthCheck : IHealthCheck
     /// <returns></returns>
     public async Task<HealthCheckResult> CheckHealthAsync(
         HealthCheckContext context,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         var startTime = DateTime.UtcNow;
         var startCpuUsage = Process.GetCurrentProcess().TotalProcessorTime;
@@ -157,7 +166,8 @@ public class SystemMemoryHealthCheck : IHealthCheck
     /// <returns></returns>
     public async Task<HealthCheckResult> CheckHealthAsync(
         HealthCheckContext context,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         var metrics = MemoryMetricsClient.GetMetrics();
         var percentUsed = 100 * metrics.Used / metrics.Total;
@@ -184,19 +194,12 @@ public class SystemMemoryHealthCheck : IHealthCheck
 /// <summary>
 /// UmsHealthCheck
 /// </summary>
-public class UmsHealthCheck : IHealthCheck
+/// <remarks>
+/// Initializes a new instance of the <see cref="UmsHealthCheck"/> class.
+/// </remarks>
+/// <param name="_userAuthorizationService">Set userAuthorizationService to get User's Attributes</param>
+public class UmsHealthCheck(IUserAuthorizationService _userAuthorizationService) : IHealthCheck
 {
-    private readonly IUserAuthorizationService _userAuthorizationService;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="UmsHealthCheck"/> class.
-    /// </summary>
-    /// <param name="userAuthorizationService">Set userAuthorizationService to get User's Attributes</param>
-    public UmsHealthCheck(IUserAuthorizationService userAuthorizationService)
-    {
-        _userAuthorizationService = userAuthorizationService;
-    }
-
     /// <summary>
     /// CheckHealthAsync
     /// </summary>
@@ -205,7 +208,8 @@ public class UmsHealthCheck : IHealthCheck
     /// <returns></returns>
     public async Task<HealthCheckResult> CheckHealthAsync(
         HealthCheckContext context,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         var status = HealthStatus.Healthy;
 
@@ -292,10 +296,12 @@ public static class MemoryMetricsClient
         {
             Total = Math.Round(
                 double.Parse(totalMemoryParts[1], CultureInfo.InvariantCulture) / 1024,
-                0),
+                0
+            ),
             Free = Math.Round(
                 double.Parse(freeMemoryParts[1], CultureInfo.InvariantCulture) / 1024,
-                0)
+                0
+            )
         };
         metrics.Used = metrics.Total - metrics.Free;
 
@@ -331,7 +337,12 @@ public static class MemoryMetricsClient
 /// <summary>
 /// UiHealthReport
 /// </summary>
-public class UiHealthReport
+/// <remarks>
+/// Initializes a new instance of the <see cref="UiHealthReport"/> class.
+/// </remarks>
+/// <param name="entries"></param>
+/// <param name="totalDuration"></param>
+public class UiHealthReport(Dictionary<string, UiHealthReportEntry> entries, TimeSpan totalDuration)
 {
     /// <summary>
     /// Gets or sets status
@@ -341,23 +352,12 @@ public class UiHealthReport
     /// <summary>
     /// Gets or sets totalDuration
     /// </summary>
-    public TimeSpan TotalDuration { get; set; }
+    public TimeSpan TotalDuration { get; set; } = totalDuration;
 
     /// <summary>
     /// Gets entries
     /// </summary>
-    public Dictionary<string, UiHealthReportEntry> Entries { get; }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="UiHealthReport"/> class.
-    /// </summary>
-    /// <param name="entries"></param>
-    /// <param name="totalDuration"></param>
-    public UiHealthReport(Dictionary<string, UiHealthReportEntry> entries, TimeSpan totalDuration)
-    {
-        Entries = entries;
-        TotalDuration = totalDuration;
-    }
+    public Dictionary<string, UiHealthReportEntry> Entries { get; } = entries;
 
     /// <summary>
     /// CreateFrom
@@ -418,7 +418,8 @@ public class UiHealthReport
                     Description = exception.Message,
                     Duration = TimeSpan.FromSeconds(0),
                     Status = UiHealthStatus.Unhealthy
-                });
+                }
+            );
 
         return uiReport;
     }
@@ -486,8 +487,8 @@ public class UiHealthReportEntry
 /// </summary>
 public static class UiResponseWriter
 {
-    private static readonly byte[] EmptyResponse = { (byte)'{', (byte)'}' };
-    private static readonly Lazy<JsonSerializerOptions> Options = new (CreateJsonOptions);
+    private static readonly byte[] EmptyResponse = [(byte)'{', (byte)'}'];
+    private static readonly Lazy<JsonSerializerOptions> Options = new(CreateJsonOptions);
 
     /// <summary>
     /// WriteHealthCheckUIResponse
@@ -497,36 +498,36 @@ public static class UiResponseWriter
     /// <returns></returns>
     public static async Task WriteHealthCheckUiResponse(
         HttpContext httpContext,
-        HealthReport report)
+        HealthReport report
+    )
     {
-        if (report != null)
-        {
-            httpContext.Response.ContentType = HeaderConstants.Json;
-
-            var uiReport = UiHealthReport.CreateFrom(report);
-
-            var responseStream = new MemoryStream();
-            await using (responseStream.ConfigureAwait(false))
-            {
-                if (uiReport.Status != UiHealthStatus.Healthy)
-                {
-                    httpContext.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                }
-
-                await JsonSerializer
-                    .SerializeAsync(responseStream, uiReport, Options.Value)
-                    .ConfigureAwait(false);
-
-                await httpContext
-                    .Response
-                    .BodyWriter
-                    .WriteAsync(responseStream.ToArray())
-                    .ConfigureAwait(false);
-            }
-        }
-        else
+        if (report == null)
         {
             await httpContext.Response.BodyWriter.WriteAsync(EmptyResponse).ConfigureAwait(false);
+            return;
+        }
+
+        httpContext.Response.ContentType = HeaderConstants.Json;
+
+        var uiReport = UiHealthReport.CreateFrom(report);
+
+        var stream = new MemoryStream();
+        await using (stream.ConfigureAwait(false))
+        {
+            if (uiReport.Status != UiHealthStatus.Healthy)
+            {
+                httpContext.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+            }
+
+            await JsonSerializer
+                .SerializeAsync(stream, uiReport, Options.Value)
+                .ConfigureAwait(false);
+
+            await httpContext
+                .Response
+                .BodyWriter
+                .WriteAsync(stream.ToArray())
+                .ConfigureAwait(false);
         }
     }
 
@@ -562,7 +563,8 @@ internal sealed class TimeSpanConverter : JsonConverter<TimeSpan>
     public override TimeSpan Read(
         ref Utf8JsonReader reader,
         Type typeToConvert,
-        JsonSerializerOptions options)
+        JsonSerializerOptions options
+    )
     {
         return default;
     }

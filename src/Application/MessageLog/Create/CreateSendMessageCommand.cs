@@ -1,7 +1,9 @@
-﻿using System.Threading;
-using System.Threading.Tasks;
+﻿// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
 using Microsoft.Extensions.Logging;
-using NetCa.Application.Common.Interfaces;
 
 namespace NetCa.Application.MessageLog.Create;
 

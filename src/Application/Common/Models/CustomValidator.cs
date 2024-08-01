@@ -1,15 +1,11 @@
 // -----------------------------------------------------------------------------------
-// CustomValidator.cs 2024
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using NetCa.Domain.Constants;
 
 namespace NetCa.Application.Common.Models;
 
@@ -33,18 +29,26 @@ public static class CustomValidator
     /// <summary>
     /// IsValidGuid
     /// </summary>
-    /// <param name="arg"></param>
+    /// <param name="notEmpty"></param>
     /// <returns></returns>
-    internal static bool IsValidGuid(string arg)
+    internal static Func<string, bool> IsValidGuid(bool notEmpty = false)
     {
-        try
+        return (x) =>
         {
-            return !string.IsNullOrEmpty(arg) && Guid.TryParse(arg, out _);
-        }
-        catch
-        {
-            return false;
-        }
+            if (x == null)
+            {
+                return !notEmpty;
+            }
+
+            try
+            {
+                return !string.IsNullOrEmpty(x) && Guid.TryParse(x, out _);
+            }
+            catch
+            {
+                return false;
+            }
+        };
     }
 
     /// <summary>
@@ -82,7 +86,8 @@ public static class CustomValidator
     /// <returns></returns>
     internal static bool MaximumLengthBase64(
         string arg,
-        int maxLength = ValidationConstants.MaximumLengthBase64)
+        int maxLength = ValidationConstants.MaximumLengthBase64
+    )
     {
         var length = Encoding.UTF8.GetByteCount(arg);
 
@@ -97,7 +102,8 @@ public static class CustomValidator
     /// <returns></returns>
     internal static bool MaximumFileSize(
         long size,
-        int maxLength = ValidationConstants.MaximumFileSize)
+        int maxLength = ValidationConstants.MaximumFileSize
+    )
     {
         return size <= maxLength;
     }
@@ -140,7 +146,11 @@ public static class CustomValidator
             .Pattern
             .Replace(
                 "{pattern}",
-                RegexConstants.Char + RegexConstants.Numeric + " " + RegexConstants.Symbol);
+                RegexConstants.CharPattern
+                    + RegexConstants.NumericPattern
+                    + " "
+                    + RegexConstants.SymbolPattern
+            );
 
         var pattern = new Regex(combinePattern);
         var isMatch = pattern.IsMatch(value);
@@ -170,7 +180,8 @@ public static class CustomValidator
     /// <returns></returns>
     internal static IRuleBuilderOptions<T, TProperty> In<T, TProperty>(
         this IRuleBuilder<T, TProperty> ruleBuilder,
-        params TProperty[] validOptions)
+        params TProperty[] validOptions
+    )
     {
         string formatted;
 
@@ -178,7 +189,8 @@ public static class CustomValidator
         {
             throw new ArgumentException(
                 "At least one valid option is expected",
-                nameof(validOptions));
+                nameof(validOptions)
+            );
         }
         else if (validOptions.Length == 1)
         {

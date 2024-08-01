@@ -1,12 +1,10 @@
 ﻿// -----------------------------------------------------------------------------------
-// DependencyInjection.cs 2023
-// Copyright DAD RnD. All rights reserved.
-// DAD Helpdesk (helpdesk.mobweb@unitedtractors.com)
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
 // -----------------------------------------------------------------------------------
 
 using Microsoft.Extensions.DependencyInjection;
 using NetCa.Application.Common.Behaviors;
-using NetCa.Application.Common.Interfaces;
 using Scrutor;
 
 namespace NetCa.Application;

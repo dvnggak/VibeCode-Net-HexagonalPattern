@@ -7,6 +7,7 @@
     <Rule Id="S1172" Action="None" />
     <Rule Id="S1854" Action="None" />
     <Rule Id="S1858" Action="Warning" />
+    <Rule Id="S2094" Action="None" />
     <Rule Id="S2148" Action="Warning" />
     <Rule Id="S2259" Action="None" />
     <Rule Id="S3052" Action="Warning" />

@@ -1,10 +1,12 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
+﻿// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
 
 using System.Net;
 using System.Threading;
 using Microsoft.AspNetCore.Mvc;
-using NetCa.Api.Filters;
+using NetCa.Api.Infrastructures.Filters;
 using NetCa.Application.Common.Extensions;
 using NetCa.Application.Common.Vms;
 using NetCa.Application.TodoItems.Commands.CreateTodoItem;

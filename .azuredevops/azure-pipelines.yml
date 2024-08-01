@@ -90,6 +90,7 @@ stages:
       - template: web-mobile/backend/dotnet-pipelines.yaml@AzurePipelines
         parameters:
           RUN-TEST: false
+          USING-KV: false
           EXPORT-SCRIPT-KEY:
             export DATABASE_CONNECTION="$(DATABASE-CONNECTION-DEV)" &&
             export EVENTHUB_CONNECTION_UCP="$(EVENTHUB-CONNECTION-UCP-DEV)" &&
@@ -98,6 +99,8 @@ stages:
             export APIM_SECRET="$(APIM-SECRET-DEV)" &&
             export INSIGHT_KEY="$(INSIGHT-KEY-DEV)" &&
             export ENVIRONMENT="Development"
+          APIM-FOLDER-NAME: "apim"
+          USING-DAD-REG: true
           VARIABLES:
             - group: AKS
             - name: name-space
@@ -151,6 +154,7 @@ stages:
       - template: web-mobile/backend/dotnet-pipelines.yaml@AzurePipelines
         parameters:
           ENVIRONMENT: Test
+          USING-KV: false
           EXPORT-SCRIPT-KEY:
             export DATABASE_CONNECTION="$(DATABASE-CONNECTION-TEST)" &&
             export EVENTHUB_CONNECTION_UCP="$(EVENTHUB-CONNECTION-UCP-TEST)" &&
@@ -159,6 +163,8 @@ stages:
             export APIM_SECRET="$(APIM-SECRET-TEST)" &&
             export INSIGHT_KEY="$(INSIGHT-KEY-TEST)" &&
             export ENVIRONMENT="Test"
+          APIM-FOLDER-NAME: "apim"
+          USING-DAD-REG: true
           VARIABLES:
             - group: AKS
             - name: name-space
@@ -211,6 +217,7 @@ stages:
       - template: web-mobile/backend/dotnet-pipelines.yaml@AzurePipelines
         parameters:
           ENVIRONMENT: Production
+          USING-KV: false
           EXPORT-SCRIPT-KEY:
             export DATABASE_CONNECTION="$(DATABASE-CONNECTION-PROD)" &&
             export EVENTHUB_CONNECTION_UCP="$(EVENTHUB-CONNECTION-UCP-PROD)" &&
@@ -219,6 +226,8 @@ stages:
             export APIM_SECRET="$(APIM-SECRET-PROD)" &&
             export INSIGHT_KEY="$(INSIGHT-KEY-PROD)" &&
             export ENVIRONMENT="Production"
+          APIM-FOLDER-NAME: "apim"
+          USING-DAD-REG: true
           VARIABLES:
             - group: AKS
             - name: name-space

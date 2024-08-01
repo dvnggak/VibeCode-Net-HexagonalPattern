@@ -1,3 +1,8 @@
+// -----------------------------------------------------------------------------------
+// Copyright DAD RnD 2024. All rights reserved.
+// United Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)
+// -----------------------------------------------------------------------------------
+
 using System.Threading;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
@@ -9,7 +14,7 @@ using Polly.Bulkhead;
 using Polly.CircuitBreaker;
 using Polly.RateLimit;
 
-namespace NetCa.Api.Handlers;
+namespace NetCa.Api.Infrastructures.Handlers;
 
 /// <summary>
 /// CustomExceptionHandler
@@ -31,7 +36,7 @@ public class CustomExceptionHandler : IExceptionHandler
     {
         _logger = logger;
         // Register known exception types and handlers.
-        _exceptionHandlers = new ()
+        _exceptionHandlers = new()
         {
             { typeof(ValidationException), HandleValidationException },
             { typeof(BadRequestException), HandleBadRequestException },
