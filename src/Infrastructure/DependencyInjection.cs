@@ -4,15 +4,9 @@
 // -----------------------------------------------------------------------------------
 
 using System;
-using System.IO;
 using System.Linq;
-using System.Security.Cryptography.X509Certificates;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +15,6 @@ using NetCa.Application.Common.Interfaces;
 using NetCa.Application.Common.Models;
 using NetCa.Infrastructure.Data;
 using NetCa.Infrastructure.Data.Interceptors;
-using NetCa.Infrastructure.Extensions;
 using NetCa.Infrastructure.Services;
 using NetCa.Infrastructure.Services.Cache;
 using NetCa.Infrastructure.Services.Messages;
@@ -197,12 +190,14 @@ public static class DependencyInjection
     )
     {
         services.AddEndpointsApiExplorer();
+        services.AddScoped<IUserAuthorizationService, UserAuthorizationService>();
 
         services.AddDistributedMemoryCache();
         services.AddMemoryCache();
         services.AddSingleton<ICache, CacheService>();
 
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IAuthorizationHandler, UserAuthorizationHandlerService>();
 
         services.AddDatabaseServices(environment, appSetting);
 

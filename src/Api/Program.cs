@@ -18,7 +18,6 @@ using NetCa.Api.Infrastructures.Handlers;
 using NetCa.Api.Infrastructures.Middlewares;
 using NetCa.Application;
 using NetCa.Application.Common.Models;
-using NetCa.Api.Infrastructures.Middlewares;
 using NSwag;
 using Serilog;
 using Serilog.Filters;

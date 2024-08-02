@@ -4,13 +4,14 @@
 // -----------------------------------------------------------------------------------
 
 using System.Globalization;
+using NetCa.Application.Common.Mappings;
 
 namespace NetCa.Application.Dtos;
 
 /// <summary>
 /// TodoItemDto
 /// </summary>
-public class TodoItemDto
+public class TodoItemDto : IMapFrom<TodoItem>
 {
     /// <summary>
     /// Gets or sets Title
@@ -35,8 +36,9 @@ public class TodoItemDto
     public void Mapping(Profile profile)
     {
         profile.CreateMap<TodoItemDto, TodoItem>()
-            .ForMember(dest => dest.StartDate,
+            .ForMember(
+                dest => dest.StartDate,
                 conf => conf.MapFrom(
-                    src => DateOnly.Parse(src.StartDate, new DateTimeFormatInfo())));
+                    src => DateTime.Parse(src.StartDate, new DateTimeFormatInfo())));
     }
 }
