@@ -44,6 +44,12 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.name
+            - name: DOTNET_GCHeapHardLimitPercent
+              value: "85"
+            - name: DOTNET_GCServer
+              value: "0"
+            - name: DOTNET_GC_CONSERVE_MEMORY
+              value: "1"
           envFrom:
             - configMapRef:
                 name: netca-configmap
