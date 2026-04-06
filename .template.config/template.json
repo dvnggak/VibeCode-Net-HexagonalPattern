@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "DAD RnD",
+  "classifications": [
+    "API",
+    "Aspire",
+    "Clean Architecture",
+    "Modular",
+    "Web API"
+  ],
+  "name": "NetCa Clean Architecture Solution",
+  "description": "A Clean Architecture Modular Solution Template for Web API built with ASP.NET Core and Aspire.",
+  "identity": "NetCa.Solution.CSharp",
+  "groupIdentity": "NetCa.Solution",
+  "shortName": "net-ca",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "NetCa",
+  "preferNameDirectory": true,
+  "symbols": {
+    "kestrelHttpPort": {
+      "type": "parameter",
+      "datatype": "integer",
+      "description": "Port number to use for the HTTP endpoint in launchSettings.json."
+    },
+    "kestrelHttpPortGenerated": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 5000,
+        "high": 5300
+      }
+    },
+    "kestrelHttpPortReplacer": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "kestrelHttpPort",
+        "fallbackVariableName": "kestrelHttpPortGenerated"
+      },
+      "replaces": "5000"
+    },
+    "kestrelHttpsPort": {
+      "type": "parameter",
+      "datatype": "integer",
+      "description": "Port number to use for the HTTPS endpoint in launchSettings.json."
+    },
+    "kestrelHttpsPortGenerated": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 7000,
+        "high": 7300
+      }
+    },
+    "kestrelHttpsPortReplacer": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "kestrelHttpsPort",
+        "fallbackVariableName": "kestrelHttpsPortGenerated"
+      },
+      "replaces": "5001"
+    },
+    "appHostHttpPort": {
+      "type": "parameter",
+      "datatype": "integer",
+      "description": "Port number to use for the HTTP endpoint in launchSettings.json of the AppHost project."
+    },
+    "appHostHttpPortGenerated": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 15000,
+        "high": 15300
+      }
+    },
+    "appHostHttpPortReplacer": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "appHostHttpPort",
+        "fallbackVariableName": "appHostHttpPortGenerated"
+      },
+      "replaces": "15000"
+    },
+    "appHostHttpsPort": {
+      "type": "parameter",
+      "datatype": "integer",
+      "description": "Port number to use for the HTTPS endpoint in launchSettings.json of the AppHost project."
+    },
+    "appHostHttpsPortGenerated": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 17000,
+        "high": 17300
+      }
+    },
+    "appHostHttpsPortReplacer": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "appHostHttpsPort",
+        "fallbackVariableName": "appHostHttpsPortGenerated"
+      },
+      "replaces": "17000"
+    },
+    "Database": {
+      "type": "parameter",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "postgresql",
+          "description": "PostgreSQL"
+        },
+        {
+          "choice": "sqlserver",
+          "description": "SQL Server"
+        }
+      ],
+      "defaultValue": "sqlserver",
+      "description": "The database type to use."
+    },
+    "UsePostgreSQL": {
+      "type": "computed",
+      "value": "(Database == \"postgresql\")"
+    },
+    "UseSqlServer": {
+      "type": "computed",
+      "value": "(Database == \"sqlserver\")"
+    }
+  },
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "exclude": [
+        ".template.config/**/*",
+        "**/*.filelist",
+        "**/*.user",
+        "**/*.lock.json",
+        "**/.DS_Store",
+        "*.nuspec",
+        ".git/**/*",
+        ".idea/**/*",
+        ".vscode/**/*",
+        "**/bin/**",
+        "**/obj/**",
+        "src/Web/appsettings.Local.json",
+        "src/AppHost/appsettings.Local.json",
+        "src/Web/appsettings.json",
+        "src/Web/appsettings.PostgreSQL.json",
+        "src/Web/appsettings.SQLServer.json",
+        "src/AppHost/appsettings.json",
+        "src/AppHost/appsettings.PostgreSQL.json",
+        "src/AppHost/appsettings.SQLServer.json",
+        "tests/Web.IntegrationTests/appsettings.json",
+        "tests/Web.IntegrationTests/appsettings.Local.json",
+        "tests/Web.IntegrationTests/appsettings.PostgreSQL.json",
+        "tests/Web.IntegrationTests/appsettings.SQLServer.json",
+        "tests/Modules/ChangesLog/ChangesLog.Tests/appsettings.json",
+        "tests/Modules/ChangesLog/ChangesLog.Tests/appsettings.Local.json",
+        "tests/Modules/ChangesLog/ChangesLog.Tests/appsettings.PostgreSQL.json",
+        "tests/Modules/ChangesLog/ChangesLog.Tests/appsettings.SQLServer.json",
+        "tests/Modules/Catalog/Catalog.Infrastructure.Tests/appsettings.json",
+        "tests/Modules/Catalog/Catalog.Infrastructure.Tests/appsettings.Local.json",
+        "tests/Modules/Catalog/Catalog.Infrastructure.Tests/appsettings.PostgreSQL.json",
+        "tests/Modules/Catalog/Catalog.Infrastructure.Tests/appsettings.SQLServer.json",
+        "src/Modules/Catalog/Catalog.Infrastructure/Persistence/Migrations/Postgres/**",
+        "src/Modules/Catalog/Catalog.Infrastructure/Persistence/Migrations/SqlServer/**",
+        "src/Modules/ChangesLog/ChangesLog.Infrastructure/Persistence/Migrations/Postgres/**",
+        "src/Modules/ChangesLog/ChangesLog.Infrastructure/Persistence/Migrations/SqlServer/**"
+      ],
+      "rename": {
+        "README-template.md": "README.md"
+      },
+      "modifiers": [
+        {
+          "condition": "(UsePostgreSQL)",
+          "include": [
+            "src/Web/appsettings.PostgreSQL.json",
+            "src/AppHost/appsettings.PostgreSQL.json",
+            "tests/Web.IntegrationTests/appsettings.PostgreSQL.json",
+            "tests/Modules/ChangesLog/ChangesLog.Tests/appsettings.PostgreSQL.json",
+            "tests/Modules/Catalog/Catalog.Infrastructure.Tests/appsettings.PostgreSQL.json",
+            "src/Modules/Catalog/Catalog.Infrastructure/Persistence/Migrations/Postgres/**",
+            "src/Modules/ChangesLog/ChangesLog.Infrastructure/Persistence/Migrations/Postgres/**"
+          ],
+          "rename": {
+            "src/Web/appsettings.PostgreSQL.json": "src/Web/appsettings.json",
+            "src/AppHost/appsettings.PostgreSQL.json": "src/AppHost/appsettings.json",
+            "tests/Web.IntegrationTests/appsettings.PostgreSQL.json": "tests/Web.IntegrationTests/appsettings.json",
+            "tests/Modules/ChangesLog/ChangesLog.Tests/appsettings.PostgreSQL.json": "tests/Modules/ChangesLog/ChangesLog.Tests/appsettings.json",
+            "tests/Modules/Catalog/Catalog.Infrastructure.Tests/appsettings.PostgreSQL.json": "tests/Modules/Catalog/Catalog.Infrastructure.Tests/appsettings.json"
+          }
+        },
+        {
+          "condition": "(UseSqlServer)",
+          "include": [
+            "src/Web/appsettings.SQLServer.json",
+            "src/AppHost/appsettings.SQLServer.json",
+            "tests/Web.IntegrationTests/appsettings.SQLServer.json",
+            "tests/Modules/ChangesLog/ChangesLog.Tests/appsettings.SQLServer.json",
+            "tests/Modules/Catalog/Catalog.Infrastructure.Tests/appsettings.SQLServer.json",
+            "src/Modules/Catalog/Catalog.Infrastructure/Persistence/Migrations/SqlServer/**",
+            "src/Modules/ChangesLog/ChangesLog.Infrastructure/Persistence/Migrations/SqlServer/**"
+          ],
+          "rename": {
+            "src/Web/appsettings.SQLServer.json": "src/Web/appsettings.json",
+            "src/AppHost/appsettings.SQLServer.json": "src/AppHost/appsettings.json",
+            "tests/Web.IntegrationTests/appsettings.SQLServer.json": "tests/Web.IntegrationTests/appsettings.json",
+            "tests/Modules/ChangesLog/ChangesLog.Tests/appsettings.SQLServer.json": "tests/Modules/ChangesLog/ChangesLog.Tests/appsettings.json",
+            "tests/Modules/Catalog/Catalog.Infrastructure.Tests/appsettings.SQLServer.json": "tests/Modules/Catalog/Catalog.Infrastructure.Tests/appsettings.json"
+          }
+        }
+      ]
+    }
+  ]
+}

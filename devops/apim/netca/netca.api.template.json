@@ -20,7 +20,7 @@
       "properties": {
         "isCurrent": true,
         "subscriptionRequired": true,
-        "displayName": "DAD-NETCA",
+        "displayName": "netca",
         "path": "dad/netca",
         "protocols": [
           "https"

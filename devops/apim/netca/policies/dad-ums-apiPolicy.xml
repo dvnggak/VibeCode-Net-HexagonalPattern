@@ -27,9 +27,9 @@
     </cors>
     <choose>
       <when condition="@(context.Request.OriginalUrl.Host == "apigateway.unitedtractors.com")">
-        <set-variable name="dad-netca-calls" value="{{dad-netca-calls}}" />
-        <set-variable name="dad-netca-new-period" value="{{dad-netca-new-period}}" />
-        <rate-limit-by-key calls="@(int.Parse(context.Variables.GetValueOrDefault<string>("dad-netca-calls")))" renewal-period="@(int.Parse(context.Variables.GetValueOrDefault<string>("dad-netca-new-period")))" counter-key="@(context.Request.IpAddress)" />
+        <set-variable name="netca-calls" value="{{netca-calls}}" />
+        <set-variable name="netca-new-period" value="{{netca-new-period}}" />
+        <rate-limit-by-key calls="@(int.Parse(context.Variables.GetValueOrDefault<string>("netca-calls")))" renewal-period="@(int.Parse(context.Variables.GetValueOrDefault<string>("netca-new-period")))" counter-key="@(context.Request.IpAddress)" />
       </when>
     </choose>
     <set-header name="Client-Id" exists-action="override">
@@ -47,11 +47,26 @@
     <set-header name="Access-Control-Allow-Origin" exists-action="override">
       <value>*</value>
     </set-header>
-    <set-header name="Access-Control-Allow-Headers" exists-action="override">
-      <value>*</value>
+    <set-header name="x-request-id" exists-action="skip">
+        <value>@(Guid.NewGuid().ToString())</value>
     </set-header>
-    <set-header name="Access-Control-Allow-Methods" exists-action="override">
-      <value>*</value>
+    <set-header name="x-b3-traceid" exists-action="skip">
+        <value>@(Guid.NewGuid().ToString("N").Substring(0, 16))</value>
+    </set-header>
+    <set-header name="x-b3-spanid" exists-action="skip">
+        <value>@(Guid.NewGuid().ToString("N").Substring(0, 16))</value>
+    </set-header>
+    <set-header name="x-b3-sampled" exists-action="skip">
+        <value>1</value>
+    </set-header>
+    <set-header name="x-ot-span-context" exists-action="skip">
+        <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <set-header name="x-app-source" exists-action="skip">
+        <value>apim</value>
+    </set-header>
+    <set-header name="x-app-version" exists-action="skip">
+        <value>v1</value>
     </set-header>
   </outbound>
   <on-error>

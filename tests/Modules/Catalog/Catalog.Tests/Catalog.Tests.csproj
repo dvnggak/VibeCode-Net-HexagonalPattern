@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+    <RootNamespace>NetCa.Modules.Catalog.Tests</RootNamespace>
+    <AssemblyName>NetCa.Modules.Catalog.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="FastEndpoints" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="../../../../src/Modules/Catalog/Catalog.Domain/Catalog.Domain.csproj" />
+    <ProjectReference Include="../../../../src/Modules/Catalog/Catalog.Application/Catalog.Application.csproj" />
+    <ProjectReference Include="../../../../src/Modules/Base/Base.Application/Base.Application.csproj" />
+  </ItemGroup>
+
+</Project>
+

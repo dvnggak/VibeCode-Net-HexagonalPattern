@@ -316,7 +316,7 @@ dotnet_diagnostic.IDE0062.severity = warning
 
 # IDE0073: File header
 dotnet_diagnostic.IDE0073.severity = warning
-file_header_template = -----------------------------------------------------------------------------------\nCopyright DAD RnD 2024. All rights reserved.\nUnited Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)\n-----------------------------------------------------------------------------------
+file_header_template = -----------------------------------------------------------------------------------\nFilename: {filename}\nCopyright (c) DAD RnD ${CurrentDate.Year}. All rights reserved.\nUnited Tractors DAD Mobile Web Help Desk (helpdesk.mobweb@unitedtractors.com)\n-----------------------------------------------------------------------------------
 
 # IDE0161: Convert to file-scoped namespace
 dotnet_diagnostic.IDE0161.severity = warning

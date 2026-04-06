@@ -12,8 +12,8 @@
   "resources": [
     {
       "properties": {
-        "title": "DAD-NETCA",
-        "description": "DAD-NETCA",
+        "title": "netca",
+        "description": "netca",
         "tls": {
           "validateCertificateChain": true,
           "validateCertificateName": true
@@ -21,7 +21,7 @@
         "url": "[parameters('BackEndUrl')]",
         "protocol": "http"
       },
-      "name": "[concat(parameters('ApimServiceName'), '/DAD-NETCA')]",
+      "name": "[concat(parameters('ApimServiceName'), '/netca')]",
       "type": "Microsoft.ApiManagement/service/backends",
       "apiVersion": "2021-01-01-preview",
       "dependsOn": []

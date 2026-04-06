@@ -17,10 +17,10 @@
       "properties": {
         "tags": [],
         "secret": false,
-        "displayName": "dad-netca-calls",
+        "displayName": "netca-calls",
         "value": "[parameters('RateLimitCalls')]"
       },
-      "name": "[concat(parameters('ApimServiceName'), '/dad-netca-calls')]",
+      "name": "[concat(parameters('ApimServiceName'), '/netca-calls')]",
       "type": "Microsoft.ApiManagement/service/properties",
       "apiVersion": "2019-01-01"
     },
@@ -28,10 +28,10 @@
       "properties": {
         "tags": [],
         "secret": false,
-        "displayName": "dad-netca-new-period",
+        "displayName": "netca-new-period",
         "value": "[parameters('RateLimitNewPeriod')]"
       },
-      "name": "[concat(parameters('ApimServiceName'), '/dad-netca-new-period')]",
+      "name": "[concat(parameters('ApimServiceName'), '/netca-new-period')]",
       "type": "Microsoft.ApiManagement/service/properties",
       "apiVersion": "2019-01-01"
     }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+
+    <id>NetCa.Solution.Template</id>
+    <version>0.0.0</version>
+    <title>NetCa Clean Architecture Solution Template</title>
+    <authors>DAD RnD</authors>
+    <description>A Clean Architecture Modular Solution Template for Web API built with ASP.NET Core and Aspire.</description>
+    <summary>
+      A Clean Architecture Modular Solution Template for Web API built with ASP.NET Core and Aspire.
+    </summary>
+    <releaseNotes></releaseNotes>
+
+    <license type="expression">MIT</license>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <tags>clean-architecture project template csharp dotnet modular webapi aspire</tags>
+    <readme>README.md</readme>
+
+    <packageTypes>
+      <packageType name="Template" />
+    </packageTypes>
+
+  </metadata>
+
+  <files>
+    <file src="README.md" />
+    <file src=".\**" target="content" exclude="**\node_modules\**;**\bin\**;**\obj\**;.\.vs\**;.\.vscode\**;.\.git\**;.\.github\**;.\.idea\**;.\.husky\**;.\CODE_OF_CONDUCT.md;.\LICENSE;.\README.md;.\NetCa.nuspec;.\renovate.json;.\**\.DS_Store;" />
+  </files>
+
+</package>

@@ -519,8 +519,38 @@ FodyWeavers.xsd
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudio,visualstudiocode,jetbrains+all,dotnetcore
 
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+
+# SQLite temporary / WAL files
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+
+# SQLite backups
+*.db.bak
+*.sqlite.bak
+
+
 # Environment Variable
 .env
 .env.*
 **/appsettings.Local.json
 **/appsettings.Test.Local.json
+# .NET Aspire Manifest
+aspire-manifest.json
+
+# Aspirate Generated Output
+.aspirate/
+**/aspire-output/
+**/aspirate-output/
+
+# Sensitive Information (jika ada)
+
+.agent
+.agents

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/ide.host",
+  "icon": "icon.png",
+  "order": 0,
+  "symbolInfo": [
+    {
+      "id": "Database",
+      "name": {
+        "text": "Database"
+      },
+      "description": {
+        "text": "Select the database type."
+      },
+      "isVisible": true
+    }
+  ]
+}

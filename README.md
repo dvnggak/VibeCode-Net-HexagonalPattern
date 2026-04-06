@@ -50,6 +50,10 @@ This layer is a REST API. This layer depends on both the Application and Infrast
 dotnet test <name-service>.sln
 ```
 
+## API Versioning
+
+See [API Versioning Guide](API_VERSIONING.md) for details on query-parameter versioning and release strategies.
+
 ## Source
 
 This project base on [JasonGT](https://github.com/JasonGT/CleanArchitecture)

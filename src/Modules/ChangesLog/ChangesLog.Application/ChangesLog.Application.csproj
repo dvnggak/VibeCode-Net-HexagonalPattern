@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>NetCa.Modules.ChangesLog.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ChangesLog.Domain\ChangesLog.Domain.csproj" />
+    <ProjectReference Include="..\..\Base\Base.Application\Base.Application.csproj" />
+  </ItemGroup>
+
+</Project>

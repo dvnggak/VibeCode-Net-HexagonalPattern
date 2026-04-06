@@ -28,5 +28,18 @@
 */DevOps/**
 */tests/**
 */Tests/**
+# SQLite
+*.db
+*.db-wal
+*.db-shm
+# .NET Aspire Manifest
+aspire-manifest.json
+
+# Aspirate Generated Output
+.aspirate/
+**/aspire-output/
+
+# Sensitive Information (jika ada)
+.aspirate/*.settings.json
 LICENSE
 README.md

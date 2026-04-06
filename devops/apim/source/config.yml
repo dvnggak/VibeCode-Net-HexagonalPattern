@@ -12,8 +12,8 @@ apis:
     revisionDescription: NETCA first revision
     products: DAD
 backends:
-  - title: DAD-NETCA
-    description: DAD-NETCA
+  - title: netca
+    description: netca
     url: https://localhost
     protocol: http
     tls:
