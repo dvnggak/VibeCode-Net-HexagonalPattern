@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NetCa.Modules.Base.Application.Common.Interfaces;
 using NetCa.Modules.Base.Application.Common.Models;
+using NetCa.Modules.Base.Infrastructure.Messaging;
 using NetCa.Modules.Base.Infrastructure.Messaging.EventHubs;
 using NetCa.Modules.Base.Infrastructure.Services.Cache;
 
@@ -53,6 +54,11 @@ public static class DependencyInjection
                 var logger = sp.GetRequiredService<ILogger<EventHubSubscriber>>();
                 return new EventHubSubscriber(appSetting.MessagingSettings, logger);
             });
+        }
+        else
+        {
+            services.AddSingleton<IMessagePublisher, NullMessagePublisher>();
+            services.AddSingleton<IMessageSubscriber, NullMessageSubscriber>();
         }
     }
 }

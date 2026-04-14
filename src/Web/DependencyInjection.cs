@@ -22,6 +22,7 @@ internal static class DependencyInjection
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddSingleton(appSetting);
         services.AddHostedService<MessagingBackgroundService>();
+        services.AddTransient<TracingHeaderHandler>();
 
         if (environment.EnvironmentName == "Test")
         {

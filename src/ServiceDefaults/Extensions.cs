@@ -64,9 +64,7 @@ public static class Extensions
         {
             healthCheckBuilder.AddNpgSql(connectionString, name: "db", tags: ["ready"]);
         }
-#endif
-
-#if UseSqlServer
+#elif UseSqlServer
         if (!string.IsNullOrWhiteSpace(connectionString))
         {
             healthCheckBuilder.AddSqlServer(connectionString, name: "db", tags: ["ready"]);

@@ -65,6 +65,29 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChangesLog.Tests", "tests\M
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Base.Infrastructure", "src\Modules\Base\Base.Infrastructure\Base.Infrastructure.csproj", "{16EC09A1-E223-4EE5-A093-BD6D72E7242C}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "devops", "devops", "{8B141D6B-81CE-4501-91F0-B796AAA8B27F}"
+	ProjectSection(SolutionItems) = preProject
+		devops\apim\netca\dad-ums.api.template.json = devops\apim\netca\dad-ums.api.template.json
+		devops\apim\netca\dad-ums.namedValues.template.json = devops\apim\netca\dad-ums.namedValues.template.json
+		devops\apim\netca\netca.api.template.json = devops\apim\netca\netca.api.template.json
+		devops\apim\netca\netca.backends.template.json = devops\apim\netca\netca.backends.template.json
+		devops\apim\netca\netca.namedValues.template.json = devops\apim\netca\netca.namedValues.template.json
+		devops\apim\netca\netca.productAPIs.template.json = devops\apim\netca\netca.productAPIs.template.json
+		devops\apim\netca\netca.products.template.json = devops\apim\netca\netca.products.template.json
+		devops\apim\netca\policies\Backend-Policy.xml = devops\apim\netca\policies\Backend-Policy.xml
+		devops\apim\netca\policies\dad-ums-apiPolicy.xml = devops\apim\netca\policies\dad-ums-apiPolicy.xml
+		devops\apim\netca\ut-apim-master.template.json = devops\apim\netca\ut-apim-master.template.json
+		devops\apim\netca\ut-apim-parameters.json = devops\apim\netca\ut-apim-parameters.json
+		devops\apim\source\config.yml = devops\apim\source\config.yml
+		devops\configmap-example.yml = devops\configmap-example.yml
+		devops\docker-compose.dcproj = devops\docker-compose.dcproj
+		devops\docker-compose.override.yml = devops\docker-compose.override.yml
+		devops\docker-compose.yml = devops\docker-compose.yml
+		devops\Dockerfile = devops\Dockerfile
+		devops\kubernetes-example.yml = devops\kubernetes-example.yml
+		devops\secret-example.yml = devops\secret-example.yml
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

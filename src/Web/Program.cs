@@ -88,6 +88,7 @@ else
     }
 }
 
+app.UseMiddleware<UpstreamAppInfoTracingMiddleware>();
 app.UseExceptionHandler();
 app.UseMiddleware<IdempotentRequestHandlerMiddleware>();
 app.UseFastEndpointsConfigured(
